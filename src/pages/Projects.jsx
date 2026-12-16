@@ -1,7 +1,9 @@
+import { useLocation } from "react-router-dom";
 import ProjectCard from "../components/ProjectCard.jsx";
 import { projects } from "../data/projects.js";
 
 export default function Projects() {
+  const { hash } = useLocation();
   return (
     <main>
       <div className="pagehead">
@@ -11,7 +13,7 @@ export default function Projects() {
       <section className="first">
         <div className="grid">
           {projects.map((p) => (
-            <ProjectCard key={p.id} project={p} variant="full" />
+            <ProjectCard key={p.id} project={p} highlighted={hash === `#${p.id}`} />
           ))}
         </div>
       </section>

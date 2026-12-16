@@ -16,21 +16,25 @@ test("Home shows the title and never the word Contract", () => {
   assert.ok(html.includes("Forward Deployed Engineer at DevRev"));
   assert.ok(!/contract/i.test(html));
 });
-test("Home order: Experience, Projects, Education, Tools, Beyond code", () => {
+test("Home order: Projects, Experience, Education, Tools, Beyond code", () => {
   const html = page(<Home />);
-  const idx = ["<h2>Experience", "<h2>Projects", "<h2>Education", "<h2>Tools", "<h2>Beyond code"].map((s) => html.indexOf(s));
+  const idx = ["<h2>Selected projects", "<h2>Experience", "<h2>Education", "<h2>Tools", "<h2>Beyond code"].map((s) => html.indexOf(s));
   assert.ok(idx.every((i) => i > 0), JSON.stringify(idx));
   assert.deepEqual([...idx].sort((a, b) => a - b), idx);
 });
-test("Home previews three projects and links to the full pages", () => {
+test("Home previews two projects and links to the full pages", () => {
   const html = page(<Home />);
-  assert.equal(count(html, /<a class="card/g), 3);
+  assert.equal(count(html, /<a class="cover/g), 2);
+  for (const id of ["aroven", "autovoyce"]) {
+    assert.ok(html.includes(`href="/projects#${id}"`));
+    assert.ok(page(<Projects />).includes(`id="${id}"`));
+  }
   assert.match(html, /href="\/projects"[^>]*>All projects</);
   assert.match(html, /href="\/experience"[^>]*>Full experience</);
 });
 test("Home hero has the resume button and an email icon (no Email me button)", () => {
   const html = page(<Home />);
-  assert.match(html, /href="\/resume\.pdf"[^>]*>Download resume</);
+  assert.match(html, /href="\/resume\.pdf"[^>]*>Resume</);
   assert.match(html, /aria-label="Email me"/);
   assert.ok(!html.includes(">Email me<"));
 });
@@ -42,10 +46,10 @@ test("Home has no landing-page stat row; the numbers sit in the experience lines
 });
 test("Home hero puts the icons on the same row as the resume button", () => {
   const html = page(<Home />);
-  const row = html.match(/<div class="acts">(.*?)<img class="photo/s)?.[1] ?? "";
-  assert.ok(row.includes("Download resume"), "resume button in the actions row");
+  const row = html.match(/<div class="acts">(.*?)<\/div>\s*<\/div>\s*<\/div>/s)?.[1] ?? "";
+  assert.ok(row.includes("Resume"), "resume button in the actions row");
   assert.ok(row.includes('class="soc'), "icons in the same row");
-  assert.ok(row.indexOf("Download resume") < row.indexOf('class="soc'));
+  assert.ok(row.indexOf("Resume") < row.indexOf('class="soc'));
 });
 test("Education and Tools use the two-column list layout on wide screens", () => {
   const html = page(<Home />);
@@ -61,8 +65,10 @@ test("Projects page lists all seven projects", () => {
   assert.equal(count(html, /class="card/g), 7);
   assert.ok(!html.includes("rickroll"));
 });
-test("Footer shows email as an icon like the others, plus all four social links", () => {
+test("Footer offers mail, copy address and all four social links", () => {
   const html = page(<Footer />);
+  assert.match(html, /aria-label="Copy email address"/);
+  assert.match(html, /role="status"/);
   assert.ok(!html.includes(">Email me<"));
   assert.match(html, /aria-label="Email me"/);
   assert.ok(html.includes('href="mailto:sanketsonkusare01@gmail.com"'));
@@ -80,19 +86,25 @@ test("real pages do not redirect", () => {
   for (const p of ["/", "/experience", "/projects"]) assert.equal(redirectFor(p), undefined, p);
 });
 
-test("Home shows GitHub activity between the hero and Experience, linking to the profile", () => {
+test("Home shows GitHub activity after selected work, linking to the profile", () => {
   const html = page(<Home />);
-  const g = html.indexOf(">GitHub activity<"), e = html.indexOf(">Experience<");
-  assert.ok(g > 0 && g < e, "GitHub activity sits above Experience");
+  const g = html.indexOf(">GitHub activity<"), w = html.indexOf(">Selected work<");
+  assert.ok(w > 0 && g > w);
   assert.match(html, /href="https:\/\/github\.com\/sanketsonkusare"[^>]*target="_blank"[^>]*rel="noopener noreferrer"[^>]*>@sanketsonkusare</);
 });
 
 test("Hero says what Sanket is doing now, linking Aroven", () => {
   const html = page(<Home />);
-  assert.match(html, /Currently building <a[^>]*href="https:\/\/www\.aroven\.fit\/"[^>]*>Aroven<\/a> and learning to scale AI architectures/);
+  assert.match(html, /Currently building <a[^>]*href="https:\/\/www\.aroven\.fit\/"[^>]*>Aroven<\/a>/);
 });
-test("Home shows Selected work between Experience and Projects", () => {
+test("Home shows Selected work after Projects and Experience", () => {
   const html = page(<Home />);
-  const e = html.indexOf(">Experience<"), w = html.indexOf(">Selected work<"), p = html.indexOf(">Projects<");
-  assert.ok(e > 0 && w > e && p > w);
+  const e = html.indexOf(">Experience<"), w = html.indexOf(">Selected work<"), p = html.indexOf(">Selected projects<");
+  assert.ok(p > 0 && w > e && e > p);
+});
+
+test("Projects highlights only the card linked by the current route", () => {
+  const html = renderToStaticMarkup(<StaticRouter location="/projects#autovoyce"><Projects /></StaticRouter>);
+  assert.equal(count(html, /data-highlighted="true"/g), 1);
+  assert.match(html, /id="autovoyce" data-highlighted="true"/);
 });

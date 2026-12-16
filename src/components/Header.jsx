@@ -1,11 +1,10 @@
 import { Link, NavLink } from "react-router-dom";
-import ThemeToggle from "./ThemeToggle.jsx";
 import Logo from "./Logo.jsx";
 import { profile } from "../data/profile.js";
 
 const active = ({ isActive }) => (isActive ? "on" : undefined);
 
-export default function Header({ theme, onToggle }) {
+export default function Header() {
   return (
     <header>
       <div className="bar">
@@ -15,7 +14,7 @@ export default function Header({ theme, onToggle }) {
         <nav aria-label="Main">
           <NavLink to="/experience" className={active}>Experience</NavLink>
           <NavLink to="/projects" className={active}>Projects</NavLink>
-          <ThemeToggle theme={theme} onToggle={onToggle} />
+          <a className="contact" href={`mailto:${profile.email}`}>Contact <span aria-hidden="true">↗</span></a>
         </nav>
       </div>
     </header>

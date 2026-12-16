@@ -1,3 +1,4 @@
+import ProjectCover from "./ProjectCover.jsx";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -25,9 +26,9 @@ test("ThemeToggle contains both a sun and a moon icon", () => {
   assert.ok(html.includes("i-sun") && html.includes("i-moon"));
 });
 
-test("Header has Experience, Projects, then the theme button", () => {
+test("Header has Experience, Projects, then the contact link", () => {
   const html = inRouter(<Header theme="dark" onToggle={() => {}} />);
-  const e = html.indexOf(">Experience<"), p = html.indexOf(">Projects<"), t = html.indexOf('class="tbtn"');
+  const e = html.indexOf(">Experience<"), p = html.indexOf(">Projects<"), t = html.indexOf('href="mailto:sanketsonkusare01@gmail.com"');
   assert.ok(e > 0 && p > e && t > p);
   assert.match(html, /href="\/experience"/);
   assert.match(html, /href="\/projects"/);
@@ -64,7 +65,7 @@ test("SocialIcons links describe themselves with their hover card for screen rea
   for (const id of ids) assert.ok(html.includes(`id="${id}"`), id);
 });
 test("ProjectCard screenshots are decorative so the title is not read twice", () => {
-  const html = inRouter(<ProjectCard project={projects[0]} variant="preview" />);
+  const html = inRouter(<ProjectCard project={projects[0]} />);
   assert.match(html, /<img[^>]*alt=""/);
 });
 
@@ -110,11 +111,11 @@ test("ProjectCard external links are safe", () => {
   const html = inRouter(<ProjectCard project={projects[1]} variant="full" />);
   assert.equal(count(html, /target="_blank"/g), count(html, /rel="noopener noreferrer"/g));
 });
-test("ProjectCard preview variant links to /projects and shows the featured tag", () => {
-  const html = inRouter(<ProjectCard project={projects[0]} variant="preview" />);
-  assert.match(html, /href="\/projects"/);
-  assert.ok(html.includes("Featured"));
-  assert.ok(html.includes("card wide"));
+test("ProjectCard preview links to its matching project and shows the featured tag", () => {
+  const html = inRouter(<ProjectCover project={projects[0]} />);
+  assert.match(html, /href="\/projects#aroven"/);
+  assert.match(inRouter(<ProjectCard project={projects[0]} />), /id="aroven"/);
+  assert.ok(inRouter(<ProjectCard project={projects[0]} />).includes("Featured"));
 });
 
 test("GitHubActivity draws one cell per day, a total and a legend", () => {

@@ -1,3 +1,4 @@
+import { profile } from "../data/profile.js";
 import Section from "../components/Section.jsx";
 import Timeline from "../components/Timeline.jsx";
 import EducationList from "../components/EducationList.jsx";
@@ -8,7 +9,7 @@ export default function Experience() {
     <main>
       <div className="pagehead">
         <h1>Experience</h1>
-        <p>Where I've worked and what I built there.</p>
+        <p>{profile.bio.before}{profile.bio.strong}{profile.bio.after}</p>
       </div>
       <section className="first">
         <Timeline items={experience} detailed />

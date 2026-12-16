@@ -1,7 +1,7 @@
 import Hero from "../components/Hero.jsx";
 import Section from "../components/Section.jsx";
 import Timeline from "../components/Timeline.jsx";
-import ProjectCard from "../components/ProjectCard.jsx";
+import ProjectCover from "../components/ProjectCover.jsx";
 import EducationList from "../components/EducationList.jsx";
 import ToolsList from "../components/ToolsList.jsx";
 import GitHubActivity from "../components/GitHubActivity.jsx";
@@ -19,8 +19,12 @@ export default function Home() {
   return (
     <main>
       <Hero />
-      <Section title="GitHub activity" link={{ href: github.href, label: github.handle }}>
-        <GitHubActivity username={githubUser} />
+      <Section title="Selected projects" link={{ to: "/projects", label: "All projects" }}>
+        <div className="grid pv">
+          {projects.slice(0, 2).map((p) => (
+            <ProjectCover key={p.id} project={p} />
+          ))}
+        </div>
       </Section>
       <Section title="Experience" link={{ to: "/experience", label: "Full experience" }}>
         <Timeline items={experience} />
@@ -32,12 +36,8 @@ export default function Home() {
           ))}
         </div>
       </Section>
-      <Section title="Projects" link={{ to: "/projects", label: "All projects" }}>
-        <div className="grid pv">
-          {projects.slice(0, 3).map((p) => (
-            <ProjectCard key={p.id} project={p} variant="preview" />
-          ))}
-        </div>
+      <Section title="GitHub activity" link={{ href: github.href, label: github.handle }}>
+        <GitHubActivity username={githubUser} />
       </Section>
       <Section title="Education">
         <EducationList />

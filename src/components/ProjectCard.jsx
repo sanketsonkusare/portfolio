@@ -1,8 +1,6 @@
-import { Link } from "react-router-dom";
-
 const ext = { target: "_blank", rel: "noopener noreferrer" };
 
-export default function ProjectCard({ project: p, variant = "full" }) {
+export default function ProjectCard({ project: p, highlighted }) {
   const cls = p.featured ? "card wide" : "card";
   const image = (
     <div className="im">
@@ -16,21 +14,8 @@ export default function ProjectCard({ project: p, variant = "full" }) {
     </h3>
   );
 
-  if (variant === "preview") {
-    return (
-      <Link className={cls} to="/projects">
-        {image}
-        <div className="bd">
-          {title}
-          <p>{p.preview}</p>
-          <div className="st">{p.previewStack}</div>
-        </div>
-      </Link>
-    );
-  }
-
   return (
-    <article className={cls}>
+    <article className={cls} id={p.id} data-highlighted={highlighted || undefined}>
       {image}
       <div className="bd">
         {title}

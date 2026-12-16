@@ -1,4 +1,4 @@
-import photo from "../assets/photo.jpg";
+import photo from "../assets/portrait.webp";
 
 export const profile = {
   name: "Sanket Sonkusare",
@@ -8,7 +8,6 @@ export const profile = {
   email: "sanketsonkusare01@gmail.com",
   resumeUrl: "/resume.pdf",
   photo,
-  // Bio pieces: the bold part is rendered with <b>.
   bio: {
     before: "I build ",
     strong: "AI and data systems",
@@ -16,7 +15,7 @@ export const profile = {
       ". At DevRev, I develop connectors and workflows that bring customer data from BigQuery and Snowflake into the platform. Previously, I built multi-agent RAG systems at Scrobits.",
   },
   // "Currently" line under the location in the hero.
-  currently: { before: "Currently building ", link: { label: "Aroven", href: "https://www.aroven.fit/" }, after: " and learning to scale AI architectures." },
+  currently: { before: "Currently building ", link: { label: "Aroven", href: "https://www.aroven.fit/" } },
   beyondCode: {
     label: "Outside work",
     text: "Fitness is a big part of my life: I won a silver medal in university bodybuilding. I also play the flute, which is how I switch off after a long day of building.",

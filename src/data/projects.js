@@ -16,7 +16,7 @@ export const projects = [
     image: aroven,
     stack: "Workouts, nutrition, check-ins, coaching analytics",
     previewStack: "Fitness tracking, coaching",
-    preview: "Track progress. Coach with clarity. One app for workouts, nutrition and check-ins.",
+    preview: "Training, nutrition and check-ins for coaches and athletes.",
     description:
       "My first product. A fitness tracking and coaching platform for individuals and for coaches managing clients. Log workouts, track calories and macros (manually or AI-assisted), and do daily check-ins with weight, sleep, hydration, recovery and progress photos. Coaches get a dashboard with health scores, at-risk client alerts, roster analytics and program templates.",
     live: "https://www.aroven.fit/",
@@ -29,7 +29,7 @@ export const projects = [
     image: autovoyce,
     stack: "FastAPI, LangChain, Pinecone, Gemini, ElevenLabs, AWS EC2, React",
     previewStack: "FastAPI, LangChain, Pinecone, Gemini, React",
-    preview: "Chat or voice with YouTube videos, with memory and reasoning across several videos.",
+    preview: "Ask questions across YouTube videos by voice or text.",
     description:
       "Chat or voice with YouTube videos. It analyzes videos, remembers context, and answers questions across several videos at once.",
     github: "https://github.com/sanketsonkusare/AutoVoyce",

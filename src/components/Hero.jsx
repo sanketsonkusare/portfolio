@@ -1,59 +1,91 @@
-import { useEffect, useState } from "react";
+import { useState, useEffect } from "react";
 import SocialIcons from "./SocialIcons.jsx";
 import { profile } from "../data/profile.js";
 
-const bengaluruTime = new Intl.DateTimeFormat("en-US", {
+function followPointer(event) {
+  if (event.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const link = event.currentTarget;
+  const rect = link.getBoundingClientRect();
+  const x = (event.clientX - rect.left - rect.width / 2) * .07;
+  const y = (event.clientY - rect.top - rect.height / 2) * .12;
+  link.style.transform = `translate(${x}px, ${y}px)`;
+}
+
+const clock = new Intl.DateTimeFormat("en-US", {
   timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit",
 });
 
-function LocalTime() {
+function Location() {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 10000);
     return () => clearInterval(timer);
   }, []);
-  return <time dateTime={now.toISOString()}>{bengaluruTime.format(now)} IST</time>;
+  return (
+    <div className="loc">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+        <circle cx="12" cy="12" r="10" />
+        <ellipse cx="12" cy="12" rx="4.7" ry="10" />
+        <path d="M2 12h20M4 6.5q8 3 16 0M4 17.5q8-3 16 0" />
+      </svg>
+      {profile.location}
+      <time dateTime={now.toISOString()}>{clock.format(now)} IST</time>
+    </div>
+  );
+}
+
+function Portrait() {
+  return (
+    <div className="portrait load d2">
+      <svg className="ribbon" viewBox="0 0 1000 600" fill="none" strokeWidth=".85" aria-hidden="true">
+        <defs>
+          <linearGradient id="silk">
+            <stop stopColor="#1352ea" stopOpacity="0" />
+            <stop offset=".27" stopColor="#427ffc" />
+            <stop offset=".52" stopColor="#bcdfff" />
+            <stop offset=".78" stopColor="#5baaff" />
+            <stop offset="1" stopColor="#1943db" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <g stroke="url(#silk)">
+          {Array.from({length: 60}, (_, i) => (
+            <path key={i} d={`M0 ${395 + i * 3}
+              C240 ${660 - i * 7} 300 ${120 + i * 9} 525 ${300 + i * 2}
+              C750 ${480 - i * 5} 810 ${-80 + i * 8} 1000 ${60 + i * 3}`} />
+          ))}
+        </g>
+      </svg>
+      <img className="photo" src={profile.photo} alt={profile.name} width="440" height="440" fetchPriority="high" />
+    </div>
+  );
 }
 
 export default function Hero() {
-  const { bio } = profile;
+  const { bio, currently } = profile;
   return (
     <div className="hero">
-      <div className="load">
+      <div className="intro load">
+        <Location />
         <h1>{profile.name}</h1>
         <div className="role">{profile.title}</div>
-        <div className="loc">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-            <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
-            <circle cx="12" cy="10" r="2.75" />
-          </svg>
-          {profile.location}
-          <LocalTime />
-        </div>
-        <p className="cur">
-          <span className="dot" aria-hidden="true" />
-          {profile.currently.before}
-          <a href={profile.currently.link.href} target="_blank" rel="noopener noreferrer">{profile.currently.link.label}</a>
-          {profile.currently.after}
-        </p>
         <p className="bio">
-          {bio.before}
-          <b>{bio.strong}</b>
-          {bio.after}
+          {bio.before}{bio.strong}. {currently.before}
+          <a href={currently.link.href} target="_blank" rel="noopener noreferrer">{currently.link.label}</a>, a fitness platform for coaches and athletes.
         </p>
         <div className="acts">
-          <a className="btn p" href={profile.resumeUrl} download>
-            Download resume
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" />
+          <a className="btn p" href={profile.resumeUrl} download
+            onPointerMove={followPointer}
+            onPointerLeave={(event) => { event.currentTarget.style.transform = ""; }}
+          >
+            Resume
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 3v17m-6-6 6 6 6-6" />
             </svg>
           </a>
           <SocialIcons />
         </div>
       </div>
-      <div className="portrait load d2">
-        <img className="photo" src={profile.photo} alt={profile.name} width="172" height="172" fetchPriority="high" />
-      </div>
+      <Portrait />
     </div>
   );
 }
