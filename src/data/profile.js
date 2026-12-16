@@ -13,7 +13,7 @@ export const profile = {
     before: "I build ",
     strong: "AI and data systems",
     after:
-      ". At DevRev, I build the connectors and workflows that bring customer data from warehouses like BigQuery and Snowflake into the platform. Before that, I built multi-agent RAG systems at Scrobits.",
+      ". At DevRev, I develop connectors and workflows that bring customer data from BigQuery and Snowflake into the platform. Previously, I built multi-agent RAG systems at Scrobits.",
   },
   // "Currently" line under the location in the hero.
   currently: { before: "Currently building ", link: { label: "Aroven", href: "https://www.aroven.fit/" }, after: " and learning to scale AI architectures." },
