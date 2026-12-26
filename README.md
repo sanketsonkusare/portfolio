@@ -1,6 +1,6 @@
 # sanketsonkusare.me
 
-Personal portfolio: Home, Experience and Projects. React 19, Vite 7, react-router-dom 7. Plain CSS with design tokens in `src/index.css`; dark by default with a light theme toggle.
+Personal portfolio, written as one short letter with 3D objects inside its sentences. React 19 and Vite 7, plain CSS, no other runtime packages.
 
 ## Commands
 
@@ -13,11 +13,19 @@ npm run lint
 npm test          # node:test via scripts/test.mjs (uses the esbuild that ships with Vite)
 ```
 
-## Where things live
+## Change the words
 
-- `src/data/` all copy and links (profile, experience, projects, education, tools, socials). Edit text here, not in components.
-- `src/components/` presentational pieces (Header, Footer, Timeline, ProjectCard, SocialIcons, ...).
-- `src/pages/` Home, Experience, Projects. `src/routes.jsx` maps URLs; old `/blogs`, `/built`, `/connect`, `/resume` and unknown URLs redirect to Home.
-- `src/lib/` small pure helpers with tests (theme storage, timeline fill, hover-card clamping, scroll progress).
-- `public/resume.pdf` is what "Download resume" links to. Replace the file to update it.
-- `docs/` design spec, implementation plan and the approved HTML mockup (`docs/design/portfolio-mockup.html`).
+- `src/data/letter.js`: the letter, and the story that opens under each phrase.
+- `src/data/longVersion.js`: work history, projects, studies and tools.
+- `src/data/contact.js`: name, email and social links.
+- `public/resume.pdf`: replace the file to update the résumé.
+
+## How it works
+
+- `src/lib/objectView.js` draws the objects. Each one is a sheet of 25 pre-rendered angles in `public/objects/`, blended so it leans smoothly towards the cursor, or with the scroll on touch. It never bounces, and it stays still for visitors who prefer reduced motion.
+- `public/objects/`: `<id>-s.webp` is the small sheet used in the text, `<id>.webp` and `<id>-turn.webp` are the large picture and sheet used in a story.
+- `src/components/Paragraph.jsx` handles pressing a phrase and opening its story.
+- The theme is light by default. The toggle saves a visitor's choice in their browser.
+- Old `/experience` and `/projects` links open the page with the long version unfolded.
+
+`docs/` holds the design record.
