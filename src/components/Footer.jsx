@@ -1,20 +1,18 @@
-import Contact from "./Contact.jsx";
-import SocialIcons from "./SocialIcons.jsx";
-import { profile } from "../data/profile.js";
+import { contactLinks, person } from "../data/contact.js";
 
 export default function Footer() {
   return (
-    <footer>
-      <Contact />
-      <div className="fbar">
-        <div className="l">
-          <span>© {new Date().getFullYear()} {profile.name}</span>
-          <span>{profile.location}</span>
-        </div>
-        <div className="r">
-          <SocialIcons small up />
-        </div>
-      </div>
+    <footer className="wrap">
+      <span>
+        {person.name}, {person.place}
+      </span>
+      <nav aria-label="Contact">
+        {contactLinks.map((l) => (
+          <a key={l.label} href={l.href}>
+            {l.label}
+          </a>
+        ))}
+      </nav>
     </footer>
   );
 }

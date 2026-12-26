@@ -29,7 +29,7 @@ mkdirSync(out, { recursive: true });
 const stubAssets = {
   name: "stub-assets",
   setup(b) {
-    b.onResolve({ filter: /\.(png|jpe?g|svg|webp|css)$/ }, (a) => ({ path: a.path, namespace: "stub" }));
+    b.onResolve({ filter: /\.(png|jpe?g|svg|webp|woff2|css)$/ }, (a) => ({ path: a.path, namespace: "stub" }));
     b.onLoad({ filter: /.*/, namespace: "stub" }, (a) => ({ contents: `export default ${JSON.stringify("/stub/" + a.path.split("/").pop())}`, loader: "js" }));
   },
 };

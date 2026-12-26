@@ -1,21 +1,20 @@
-import { Link, NavLink } from "react-router-dom";
+import { person } from "../data/contact.js";
 import Logo from "./Logo.jsx";
-import { profile } from "../data/profile.js";
+import ThemeToggle from "./ThemeToggle.jsx";
 
-const active = ({ isActive }) => (isActive ? "on" : undefined);
-
-export default function Header() {
+export default function Header({ theme, onToggleTheme, long, onToggleLong }) {
   return (
-    <header>
-      <div className="bar">
-        <Link className="brand" to="/" aria-label={`${profile.name}, home`}>
-          <Logo />
-        </Link>
-        <nav aria-label="Main">
-          <NavLink to="/experience" className={active}>Experience</NavLink>
-          <NavLink to="/projects" className={active}>Projects</NavLink>
-          <a className="contact" href={`mailto:${profile.email}`}>Contact <span aria-hidden="true">↗</span></a>
-        </nav>
+    <header className="wrap top">
+      <h1 className="brand">
+        <Logo />
+        {person.name}
+      </h1>
+      <div className="controls">
+        <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+        <button type="button" className="switch" role="switch" aria-checked={long} onClick={onToggleLong}>
+          Long version
+          <i />
+        </button>
       </div>
     </header>
   );
