@@ -15,7 +15,7 @@ const noop = () => {};
 const text = (html) => html.replace(/<[^>]+>/g, "");
 
 test("the letter reads as plain sentences", () => {
-  const t = text(render(<Letter />));
+  const t = text(render(<Letter />)).replaceAll("\u00a0", " ");
   assert.ok(t.startsWith("Hi, I’m Sanket. I build AI and data systems at DevRev."));
   assert.ok(t.includes("I taught a website to listen and a camera to score yoga."));
 });

@@ -147,12 +147,12 @@ a:hover {
 /* the letter */
 .paragraph > p {
   font:
-    400 var(--fs)/1.52 Newsreader,
+    400 var(--fs)/1.62 Newsreader,
     Georgia,
     serif;
   letter-spacing: -0.014em;
   text-wrap: pretty;
-  max-width: 30em;
+  max-width: 32.5em;
 }
 .paragraph + .paragraph {
   margin-top: 0.52em;
@@ -167,8 +167,8 @@ a:hover {
 .phrase {
   text-decoration: none;
   border-radius: 0.2em;
-  padding: 0.04em 0.1em 0.04em 0.06em;
-  margin: 0 -0.06em;
+  padding: 0.05em 0.1em;
+  margin: 0 -0.1em;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
   transition: background-color 0.3s;
@@ -196,7 +196,7 @@ a:hover {
   display: inline-block;
   position: relative;
   height: 0.6em;
-  margin: 0 0.19em 0 0.02em;
+  margin: 0 0.16em 0 0.26em; /* the shadow falls to the right, so that side needs less */
 }
 .object > * {
   position: absolute;
@@ -560,8 +560,9 @@ main {
 .top {
   padding-bottom: clamp(22px, 9vh, 110px);
 }
+
 .paragraph + .paragraph {
-  margin-top: 0.72em;
+  margin-top: 0.86em;
 }
 .controls {
   display: flex;

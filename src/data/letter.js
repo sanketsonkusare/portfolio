@@ -1,74 +1,17 @@
 // The home page: one short letter. Strings are plain text; objects are pressable phrases.
-// `lead` stays on the same line as the 3D object, `rest` can wrap to the next line.
+// The 3D object comes after the phrase and its punctuation (`end`).
 export const letter = [
-  [
-    "Hi, I’m ",
-    {
-      id: "me",
-      lead: "Sanket"
-    },
-    ". I build AI and data systems at ",
-    {
-      id: "devrev",
-      lead: "DevRev"
-    },
-    "."
-  ],
-  [
-    "Before that, I taught ",
-    {
-      id: "voice",
-      lead: "a website",
-      rest: " to listen"
-    },
-    " and ",
-    {
-      id: "pose",
-      lead: "a camera",
-      rest: " to score yoga"
-    },
-    "."
-  ],
+  ["Hi, I’m ", { id: "me", text: "Sanket", end: "." }, " I build AI and data systems at ", { id: "devrev", text: "DevRev", end: "." }],
+  ["Before that, I taught ", { id: "voice", text: "a website to listen" }, " and ", { id: "pose", text: "a camera to score yoga", end: "." }],
   [
     "On my own, I’m building ",
-    {
-      id: "aroven",
-      lead: "Aroven"
-    },
-    " for coaches and athletes. I also made ",
-    {
-      id: "auto",
-      lead: "AutoVoyce"
-    },
-    ", which answers questions about YouTube videos."
+    { id: "aroven", text: "Aroven" },
+    " for coaches and athletes. I\u00a0also made ",
+    { id: "auto", text: "AutoVoyce", end: "," },
+    " which answers questions about YouTube videos.",
   ],
-  [
-    "Away from the screen, I ",
-    {
-      id: "lift",
-      lead: "lift",
-      rest: " weights"
-    },
-    " and play the ",
-    {
-      id: "flute",
-      lead: "flute"
-    },
-    "."
-  ],
-  [
-    {
-      id: "mail",
-      lead: "Write",
-      rest: " to me"
-    },
-    ", or read my ",
-    {
-      id: "cv",
-      lead: "résumé"
-    },
-    "."
-  ]
+  ["Away from the screen, I ", { id: "lift", text: "lift weights" }, " and play the ", { id: "flute", text: "flute", end: "." }],
+  [{ id: "mail", text: "Write to me", end: "," }, " or read my ", { id: "cv", text: "résumé", end: "." }],
 ];
 
 // What opens under a paragraph when its phrase is pressed. `tint` is the highlight and the ground

@@ -52,7 +52,8 @@ export default function Paragraph({ parts, firstOrder }) {
       <p>
         {parts.map((part) => {
           if (typeof part === "string") return part;
-          const { id, lead, rest } = part;
+          const { id, text, end } = part;
+          const cut = text.lastIndexOf(" ") + 1; // the last word stays beside the object
           const story = stories[id];
           const link = Boolean(story.href);
           const behaviour = link
@@ -75,11 +76,12 @@ export default function Paragraph({ parts, firstOrder }) {
               style={{ "--tint": story.tint, "--tint-dark": story.darkTint }}
               {...behaviour}
             >
+              {cut > 0 && <u>{text.slice(0, cut)}</u>}
               <span className="keep">
+                <u>{text.slice(cut)}</u>
+                {end}
                 <Object3D id={id} order={order++} />
-                <u>{lead}</u>
               </span>
-              {rest && <u>{rest}</u>}
             </a>
           );
         })}
