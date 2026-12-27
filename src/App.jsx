@@ -1,8 +1,8 @@
 import { useCallback, useRef, useState } from "react";
 import Footer from "./components/Footer.jsx";
-import Header from "./components/Header.jsx";
 import Letter from "./components/Letter.jsx";
 import LongVersion from "./components/LongVersion.jsx";
+import { person } from "./data/contact.js";
 import { useTheme } from "./hooks/useTheme.js";
 import { opensLong } from "./lib/paths.js";
 
@@ -20,13 +20,13 @@ export default function App({ path = "/" }) {
   }, [long]);
 
   return (
-    <>
-      <Header theme={theme} onToggleTheme={toggle} long={long} onToggleLong={toggleLong} />
-      <main className="wrap">
+    <div className="page">
+      <main>
+        <h1 className="hidden">{person.name}</h1>
         <Letter />
         <LongVersion ref={section} open={long} onToggle={toggleLong} />
       </main>
-      <Footer />
-    </>
+      <Footer theme={theme} onToggleTheme={toggle} />
+    </div>
   );
 }

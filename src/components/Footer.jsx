@@ -1,12 +1,10 @@
+import { contactLinks } from "../data/contact.js";
 import ContactIcon from "./ContactIcon.jsx";
-import { contactLinks, person } from "../data/contact.js";
+import ThemeToggle from "./ThemeToggle.jsx";
 
-export default function Footer() {
+export default function Footer({ theme, onToggleTheme }) {
   return (
-    <footer className="wrap">
-      <span>
-        {person.name}, {person.place}
-      </span>
+    <footer>
       <nav aria-label="Contact">
         {contactLinks.map((l) => (
           <a key={l.id} href={l.href} aria-label={l.label} title={l.label}>
@@ -14,6 +12,7 @@ export default function Footer() {
           </a>
         ))}
       </nav>
+      <ThemeToggle theme={theme} onToggle={onToggleTheme} />
     </footer>
   );
 }

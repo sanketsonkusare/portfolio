@@ -1,6 +1,6 @@
 # sanketsonkusare.me
 
-Personal portfolio, written as one short letter with 3D objects inside its sentences. React 19 and Vite 7, plain CSS, no other runtime packages.
+Personal portfolio, written as one short letter with 3D objects inside its sentences. One centred column, no header. React 19 and Vite 7, plain CSS, no other runtime packages.
 
 ## Commands
 

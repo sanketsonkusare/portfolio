@@ -24,7 +24,7 @@ export function LongContent() {
         {jobs.map((job, i) => (
           <article className="job" key={job.company}>
             <div className="job-object">
-              <Object3D id={job.object} tall={1.2} order={i} />
+              <Object3D id={job.object} tall={1.3} order={i} />
             </div>
             <div>
               <h3>{job.company}</h3>
