@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readTheme, writeTheme, otherTheme } from "./theme.js";
-import { opensLong } from "./paths.js";
 
 const memory = (initial = {}) => {
   const data = { ...initial };
@@ -31,9 +30,4 @@ test("writeTheme persists and never throws", () => {
 test("otherTheme flips", () => {
   assert.equal(otherTheme("dark"), "light");
   assert.equal(otherTheme("light"), "dark");
-});
-
-test("old page links open the long version", () => {
-  for (const p of ["/experience", "/projects", "/projects/"]) assert.ok(opensLong(p), p);
-  for (const p of ["/", "/blogs", "/experience/x"]) assert.ok(!opensLong(p), p);
 });

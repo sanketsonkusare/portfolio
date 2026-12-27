@@ -11,7 +11,6 @@ export const OBJECTS = {
   flute: { box: [0.145, 0.179, 0.878, 0.749], tall: 1.16 },
   mail: { box: [0.19, 0.243, 0.827, 0.735], tall: 0.95 },
   cv: { box: [0.294, 0.181, 0.687, 0.785], tall: 1.23 },
-  cells: { box: [0.225, 0.189, 0.782, 0.791], tall: 1.16 },
 };
 
 const em = (n) => `${n.toFixed(3)}em`;

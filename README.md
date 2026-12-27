@@ -1,6 +1,6 @@
 # sanketsonkusare.me
 
-Personal portfolio, written as one short letter with 3D objects inside its sentences. One centred column, no header. React 19 and Vite 7, plain CSS, no other runtime packages.
+Personal portfolio, written as one short letter with 3D objects inside its sentences. One centred column. React 19 and Vite 7, plain CSS, no other runtime packages.
 
 ## Commands
 
@@ -16,7 +16,6 @@ npm test          # node:test via scripts/test.mjs (uses the esbuild that ships 
 ## Change the words
 
 - `src/data/letter.js`: the letter, and the story that opens under each phrase.
-- `src/data/longVersion.js`: work history, projects, studies and tools.
 - `src/data/contact.js`: name, email and social links.
 - `public/resume.pdf`: replace the file to update the résumé.
 
@@ -26,6 +25,5 @@ npm test          # node:test via scripts/test.mjs (uses the esbuild that ships 
 - `public/objects/`: `<id>-s.webp` is the small sheet used in the text, `<id>.webp` and `<id>-turn.webp` are the large picture and sheet used in a story.
 - `src/components/Paragraph.jsx` handles pressing a phrase and opening its story.
 - The theme is light by default. The toggle saves a visitor's choice in their browser.
-- Old `/experience` and `/projects` links open the page with the long version unfolded.
 
 `docs/` holds the design record.
