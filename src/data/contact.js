@@ -1,9 +1,9 @@
 export const person = { name: "Sanket Sonkusare", place: "Bengaluru", email: "sanketsonkusare01@gmail.com" };
 
 export const contactLinks = [
-  { label: "Email", href: `mailto:${person.email}` },
-  { label: "GitHub", href: "https://github.com/sanketsonkusare" },
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/sanketsonkusare/" },
-  { label: "X", href: "https://x.com/sassysanket" },
-  { label: "Instagram", href: "https://www.instagram.com/sassysanket/" },
+  { id: "email", label: "Email", href: `mailto:${person.email}` },
+  { id: "github", label: "GitHub", href: "https://github.com/sanketsonkusare" },
+  { id: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/in/sanketsonkusare/" },
+  { id: "x", label: "X", href: "https://x.com/sassysanket" },
+  { id: "instagram", label: "Instagram", href: "https://www.instagram.com/sassysanket/" },
 ];

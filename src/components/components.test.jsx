@@ -40,7 +40,8 @@ test("the long version is off by default and says so", () => {
 });
 test("the footer has every contact link", () => {
   const html = render(<Footer />);
-  for (const l of ["Email", "GitHub", "LinkedIn", "X", "Instagram"]) assert.ok(html.includes(`>${l}</a>`), l);
+  assert.equal(html.match(/<svg/g).length, 5);
+  for (const l of ["Email", "GitHub", "LinkedIn", "X", "Instagram"]) assert.ok(html.includes(`aria-label="${l}"`), l);
 });
 test("ThemeToggle names the theme it will switch to", () => {
   assert.match(render(<ThemeToggle theme="dark" onToggle={noop} />), /aria-label="Switch to light theme"/);
