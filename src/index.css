@@ -198,6 +198,9 @@ a:hover {
   height: 0.6em;
   margin: 0 0.16em 0 0.26em; /* the shadow falls to the right, so that side needs less */
 }
+.keep.ends .object {
+  margin-right: 0.07em; /* punctuation sits close to the object */
+}
 .object > * {
   position: absolute;
   max-width: none;

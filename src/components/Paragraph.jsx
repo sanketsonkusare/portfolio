@@ -77,10 +77,10 @@ export default function Paragraph({ parts, firstOrder }) {
               {...behaviour}
             >
               {cut > 0 && <u>{text.slice(0, cut)}</u>}
-              <span className="keep">
+              <span className={end ? "keep ends" : "keep"}>
                 <u>{text.slice(cut)}</u>
-                {end}
                 <Object3D id={id} order={order++} />
+                {end}
               </span>
             </a>
           );

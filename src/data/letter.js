@@ -1,5 +1,5 @@
 // The home page: one short letter. Strings are plain text; objects are pressable phrases.
-// The 3D object comes after the phrase and its punctuation (`end`).
+// The 3D object comes right after the phrase, then its punctuation (`end`).
 export const letter = [
   ["Hi, I’m ", { id: "me", text: "Sanket", end: "." }, " I build AI and data systems at ", { id: "devrev", text: "DevRev", end: "." }],
   ["Before that, I taught ", { id: "voice", text: "a website to listen" }, " and ", { id: "pose", text: "a camera to score yoga", end: "." }],
