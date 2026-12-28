@@ -13,7 +13,10 @@
   --hover: #f4f3f1;
   --line: #e8e6e2;
   --ease: cubic-bezier(0.22, 0.7, 0.18, 1);
+  /* three sizes: the letter and headings, the reading text in Long, and small facts beside it */
   --text: clamp(16.5px, 0.5vw + 11.5px, 21px);
+  --body: clamp(15px, 0.2vw + 12.6px, 16.5px);
+  --small: calc(var(--body) * 0.89);
 }
 [data-theme="dark"] {
   color-scheme: dark;
@@ -283,22 +286,41 @@ nav a,
 }
 
 /* ---- the Long tab */
+.part > div:last-child {
+  font-size: var(--body);
+  line-height: 1.62;
+  letter-spacing: -0.008em;
+}
+.part-head a,
+.dates,
+.project a,
+.activity-foot {
+  font-size: var(--small);
+  letter-spacing: 0;
+}
+.about {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 30px;
+  align-items: center;
+}
 .portrait {
-  font-size: 84px;
+  font-size: 100px;
   line-height: 1;
   height: 1.28em;
-  margin-bottom: 44px;
   display: flex;
   align-items: flex-end;
 }
 .portrait .object {
   margin: 0;
+  top: -0.15em; /* leaves room for the shadow, so the tile lines up with the text */
 }
 .part + .part {
   margin-top: 3em;
 }
 .part-head {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
   gap: 20px;
   margin-bottom: 0.9em;
@@ -408,10 +430,11 @@ nav a,
 .project h3,
 .row b {
   color: var(--ink);
-  font-weight: 400;
+  font-weight: 500;
 }
 .line {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
   gap: 12px;
   text-align: left;
@@ -579,6 +602,15 @@ footer.bar {
   }
   .tabs button {
     padding: 0 9px;
+  }
+  .about {
+    gap: 18px;
+    align-items: start;
+    text-align: left; /* too narrow beside the picture to justify */
+    hyphens: manual;
+  }
+  .portrait {
+    font-size: 72px;
   }
   .job {
     grid-template-columns: 48px minmax(0, 1fr);

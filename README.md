@@ -17,6 +17,7 @@ npm test          # node:test via scripts/test.mjs (uses the esbuild that ships 
 
 - `src/data/letter.js`: the letter, and the story that opens under each phrase.
 - `src/data/long.js`: the Long tab: about, work, projects, GitHub user name, studies and tools.
+- `src/index.css`: the three text sizes are `--text`, `--body` and `--small`, at the top.
 - `src/data/contact.js`: name, email and social links.
 - `public/resume.pdf`: replace the file to update the résumé.
 

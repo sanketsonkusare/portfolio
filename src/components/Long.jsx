@@ -23,18 +23,20 @@ const Rows = ({ items }) =>
     </div>
   ));
 
-/** The Long tab: portrait, about, GitHub activity, work history, projects, studies and tools. */
+/** The Long tab: about, with the portrait, GitHub activity, work history, projects, studies and tools. */
 export default function Long({ open = true }) {
   return (
     <>
-      <div className="portrait" role="img" aria-label="Portrait of Sanket">
-        <Object3D id="me" />
-      </div>
       <Part title="About">
         <div className="about">
-          {about.map((p) => (
-            <p key={p}>{p}</p>
-          ))}
+          <div className="portrait" role="img" aria-label="Portrait of Sanket">
+            <Object3D id="me" />
+          </div>
+          <div>
+            {about.map((p) => (
+              <p key={p}>{p}</p>
+            ))}
+          </div>
         </div>
       </Part>
       <Part title="GitHub" link={<a href={`https://github.com/${github}`}>@{github}</a>}>
