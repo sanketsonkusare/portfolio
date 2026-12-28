@@ -1,7 +1,7 @@
 import { person } from "../data/contact.js";
 import Logo from "./Logo.jsx";
-import Tabs from "./Tabs.jsx";
 import ThemeToggle from "./ThemeToggle.jsx";
+import ViewToggle from "./ViewToggle.jsx";
 
 export default function Header({ theme, onToggleTheme, view, onChangeView }) {
   return (
@@ -11,7 +11,7 @@ export default function Header({ theme, onToggleTheme, view, onChangeView }) {
         {person.name}
       </h1>
       <div className="controls">
-        <Tabs view={view} onChange={onChangeView} />
+        <ViewToggle view={view} onChange={onChangeView} />
         <ThemeToggle theme={theme} onToggle={onToggleTheme} />
       </div>
     </header>

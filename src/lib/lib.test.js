@@ -34,7 +34,7 @@ test("otherTheme flips", () => {
   assert.equal(otherTheme("light"), "dark");
 });
 
-test("old page links open the Long tab", () => {
+test("old page links open the Long view", () => {
   for (const p of ["/experience", "/projects", "/projects/"]) assert.equal(viewFor(p), "long", p);
   for (const p of ["/", "/blogs", "/experience/x"]) assert.equal(viewFor(p), "default", p);
 });

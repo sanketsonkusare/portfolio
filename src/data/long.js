@@ -1,4 +1,4 @@
-// The Long tab.
+// The Long view.
 export const about = [
   "I’m from Tumsar, a small town in Maharashtra. I started bodybuilding at a gym there, more than six years ago, and won a silver medal at university.",
   "I like to research two things: AI and muscle building. In AI, I’m most curious about agents, voice, and how the way you write a prompt changes the answer. When I want to understand something properly, I build a project with it.",

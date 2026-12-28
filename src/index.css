@@ -88,7 +88,7 @@ main {
   padding-block: clamp(56px, 18vh, 220px) 56px;
 }
 
-/* ---- one text style for both tabs: quiet sentences, with only the names in ink */
+/* ---- one text style for both views: quiet sentences, with only the names in ink */
 .view {
   font-size: var(--text);
   line-height: 1.72;
@@ -324,7 +324,7 @@ nav a,
   stroke-linecap: round;
 }
 
-/* ---- the Long tab */
+/* ---- the Long view */
 .part > div:last-child {
   font-size: var(--body);
   line-height: 1.62;
@@ -563,25 +563,17 @@ footer.bar {
 .controls {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 4px;
 }
-.tabs {
-  display: flex;
-  gap: 2px;
-}
-.tabs button {
-  min-height: 32px;
-  padding: 0 11px;
-  border-radius: 10px;
+.view-toggle {
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 12px;
   transition:
     color 0.2s,
     background 0.2s;
 }
-.tabs [aria-selected="true"] {
-  color: var(--ink);
-  background: var(--hover);
-}
-/* While the letters fly between the tabs (lib/morph.js), the real text waits unseen under the canvas. */
+/* While the letters fly between the views (lib/morph.js), the real text waits unseen under the canvas. */
 .paragraph {
   position: relative;
 }
@@ -630,12 +622,10 @@ footer.bar {
   .close:hover,
   nav a:hover,
   .address button:hover,
-  .theme-toggle:hover {
+  .theme-toggle:hover,
+  .view-toggle:hover {
     color: var(--ink);
     background: var(--hover);
-  }
-  .tabs button:hover {
-    color: var(--ink);
   }
   /* pointing at one name lets the others step back */
   .letter:has(.phrase:hover) .phrase:not(:hover, [aria-expanded="true"]) {
@@ -662,9 +652,6 @@ footer.bar {
   .controls {
     gap: 4px;
   }
-  .tabs button {
-    padding: 0 9px;
-  }
   .about {
     display: block; /* the text runs beside the picture, then under it */
   }
@@ -688,18 +675,5 @@ footer.bar {
   * {
     transition: none !important;
     animation: none !important;
-  }
-}
-
-/* the narrowest phones: keep air between the name and the tabs */
-@media (max-width: 375px) {
-  .controls {
-    gap: 0;
-  }
-  .tabs {
-    gap: 0;
-  }
-  .tabs button {
-    padding: 0 7px;
   }
 }

@@ -23,7 +23,7 @@ export default function App({ path = "/" }) {
   const change = (next) => {
     if (next !== view) morph(panels.current[view], panels.current[next], () => setView(next));
   };
-  const panel = (id) => ({ role: "tabpanel", id: `view-${id}`, "aria-labelledby": `tab-${id}`, className: "view", ref: (el) => void (panels.current[id] = el), hidden: view !== id });
+  const panel = (id) => ({ id: `view-${id}`, className: "view", ref: (el) => void (panels.current[id] = el), hidden: view !== id });
 
   return (
     <div className="page">

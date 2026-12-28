@@ -40,13 +40,15 @@ test("the header shows the name and the theme button", () => {
   assert.match(html, /<h1>.*Sanket Sonkusare<\/h1>/);
   assert.match(html, /Switch to dark theme/);
 });
-test("the page opens on the Default tab, with Long hidden and complete", () => {
+test("the page opens on Default, with Long hidden and complete, and one button to switch", () => {
   const html = render(<App />);
-  assert.match(html, /aria-selected="true"[^>]*>Default</);
-  assert.match(html, /aria-selected="false"[^>]*>Long</);
+  assert.match(html, /aria-label="Long version"[^>]*>Long</);
+  assert.doesNotMatch(html, />Default</);
   assert.match(html, /id="view-long"[^>]*hidden=""/);
   assert.ok(html.indexOf("Rubixe") < html.indexOf("Wordwave"));
-  assert.match(render(<App path="/projects" />), /aria-selected="true"[^>]*>Long</);
+  const long = render(<App path="/projects" />);
+  assert.match(long, /aria-label="Default version"[^>]*>Default</);
+  assert.match(long, /id="view-default"[^>]*hidden=""/);
 });
 test("the footer has every contact link", () => {
   const html = render(<Footer />);

@@ -24,7 +24,7 @@ const Rows = ({ items }) =>
     </div>
   ));
 
-/** The Long tab: about, with the portrait, GitHub activity, work history, projects, studies and tools. */
+/** The Long view: about, with the portrait, GitHub activity, work history, projects, studies and tools. */
 export default function Long({ open = true, load = true }) {
   return (
     <>
