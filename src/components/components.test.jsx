@@ -36,19 +36,19 @@ test("a story shows its facts and links; the mail story has a copy button and so
   assert.doesNotMatch(mail, /Copy the address|>LinkedIn</);
 });
 test("the header shows the name and the theme button", () => {
-  const html = render(<Header theme="light" onToggleTheme={noop} view="default" onChangeView={noop} />);
+  const html = render(<Header theme="light" onToggleTheme={noop} view="short" onChangeView={noop} />);
   assert.match(html, /<h1>.*Sanket Sonkusare<\/h1>/);
   assert.match(html, /Switch to dark theme/);
 });
-test("the page opens on Default, with Long hidden and complete, and one button to switch", () => {
+test("the page opens on Short, with Long hidden and complete, and one button to switch", () => {
   const html = render(<App />);
   assert.match(html, /aria-label="Long version"[^>]*>Long</);
-  assert.doesNotMatch(html, />Default</);
+  assert.doesNotMatch(html, />Short</);
   assert.match(html, /id="view-long"[^>]*hidden=""/);
   assert.ok(html.indexOf("Rubixe") < html.indexOf("Wordwave"));
-  const long = render(<App path="/projects" />);
-  assert.match(long, /aria-label="Default version"[^>]*>Default</);
-  assert.match(long, /id="view-default"[^>]*hidden=""/);
+  const long = render(<App path="/long" />);
+  assert.match(long, /aria-label="Short version"[^>]*>Short</);
+  assert.match(long, /id="view-short"[^>]*hidden=""/);
 });
 test("the footer has every contact link", () => {
   const html = render(<Footer />);

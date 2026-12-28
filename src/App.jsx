@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Footer from "./components/Footer.jsx";
 import Header from "./components/Header.jsx";
 import Letter from "./components/Letter.jsx";
 import Long from "./components/Long.jsx";
 import { useTheme } from "./hooks/useTheme.js";
 import { morph } from "./lib/morph.js";
-import { viewFor } from "./lib/paths.js";
+import { pathFor, viewFor } from "./lib/paths.js";
 
 export default function App({ path = "/" }) {
   const { theme, toggle } = useTheme();
@@ -20,16 +20,31 @@ export default function App({ path = "/" }) {
     return () => clearTimeout(timer);
   }, []);
 
+  const current = useRef(view);
+  const show = useCallback((next) => {
+    const from = current.current;
+    if (next === from) return;
+    current.current = next;
+    morph(panels.current[from], panels.current[next], () => setView(next));
+  }, []);
   const change = (next) => {
-    if (next !== view) morph(panels.current[view], panels.current[next], () => setView(next));
+    history.pushState(null, "", pathFor(next));
+    show(next);
   };
+  // The browser's Back and Forward buttons move between the two versions.
+  useEffect(() => {
+    const onMove = () => show(viewFor(location.pathname));
+    addEventListener("popstate", onMove);
+    return () => removeEventListener("popstate", onMove);
+  }, [show]);
+
   const panel = (id) => ({ id: `view-${id}`, className: "view", ref: (el) => void (panels.current[id] = el), hidden: view !== id });
 
   return (
     <div className="page">
       <Header theme={theme} onToggleTheme={toggle} view={view} onChangeView={change} />
       <main>
-        <div {...panel("default")}>
+        <div {...panel("short")}>
           <Letter />
         </div>
         <div {...panel("long")}>

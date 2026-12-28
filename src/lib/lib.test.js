@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readTheme, writeTheme, otherTheme } from "./theme.js";
 import { borrow, pairLetters } from "./morph.js";
-import { viewFor } from "./paths.js";
+import { pathFor, viewFor } from "./paths.js";
 
 const memory = (initial = {}) => {
   const data = { ...initial };
@@ -34,9 +34,10 @@ test("otherTheme flips", () => {
   assert.equal(otherTheme("light"), "dark");
 });
 
-test("old page links open the Long view", () => {
+test("/long and the old page links open the Long view", () => {
+  for (const v of ["short", "long"]) assert.equal(viewFor(pathFor(v)), v);
   for (const p of ["/experience", "/projects", "/projects/"]) assert.equal(viewFor(p), "long", p);
-  for (const p of ["/", "/blogs", "/experience/x"]) assert.equal(viewFor(p), "default", p);
+  for (const p of ["/", "/blogs", "/experience/x"]) assert.equal(viewFor(p), "short", p);
 });
 
 test("letters pair up in reading order; spares split from or merge into one that has a partner", () => {
