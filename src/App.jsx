@@ -24,7 +24,7 @@ export default function App({ path = "/" }) {
           <Letter />
         </div>
         <div {...panel("long")}>
-          <Long />
+          <Long open={view === "long"} />
         </div>
       </main>
       <Footer />

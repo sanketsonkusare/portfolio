@@ -1,9 +1,13 @@
-import { jobs, projects, studies, tools } from "../data/long.js";
+import { about, github, jobs, projects, studies, tools } from "../data/long.js";
+import GitHubActivity from "./GitHubActivity.jsx";
 import Object3D from "./Object3D.jsx";
 
-const Part = ({ title, children }) => (
+const Part = ({ title, link, children }) => (
   <section className="part">
-    <h2>{title}</h2>
+    <div className="part-head">
+      <h2>{title}</h2>
+      {link}
+    </div>
     <div>{children}</div>
   </section>
 );
@@ -16,10 +20,17 @@ const Rows = ({ items }) =>
     </p>
   ));
 
-/** The Long tab: work history, projects, studies and tools. */
-export default function Long() {
+/** The Long tab: about, work history, projects, GitHub activity, studies and tools. */
+export default function Long({ open = true }) {
   return (
     <>
+      <Part title="About">
+        <div className="about">
+          {about.map((p) => (
+            <p key={p}>{p}</p>
+          ))}
+        </div>
+      </Part>
       <Part title="Work">
         {jobs.map((job, i) => (
           <article className="job" key={job.company}>
@@ -54,6 +65,9 @@ export default function Long() {
             </div>
           </div>
         ))}
+      </Part>
+      <Part title="GitHub" link={<a href={`https://github.com/${github}`}>@{github}</a>}>
+        <GitHubActivity username={github} open={open} />
       </Part>
       <Part title="Studied">
         <Rows items={studies} />

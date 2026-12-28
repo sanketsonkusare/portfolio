@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
 import { letter } from "../data/letter.js";
 import App from "../App.jsx";
+import GitHubActivity from "./GitHubActivity.jsx";
 import Footer from "./Footer.jsx";
 import Header from "./Header.jsx";
 import Letter from "./Letter.jsx";
@@ -52,4 +53,16 @@ test("the footer has every contact link", () => {
 test("ThemeToggle names the theme it will switch to", () => {
   assert.match(render(<ThemeToggle theme="dark" onToggle={noop} />), /aria-label="Switch to light theme"/);
   assert.match(render(<ThemeToggle theme="light" onToggle={noop} />), /aria-label="Switch to dark theme"/);
+});
+
+test("the GitHub graph draws one square per day, with a total", () => {
+  const days = Array.from({ length: 365 }, (_, i) => ({
+    date: new Date(Date.UTC(2025, 11, 29) + i * 864e5).toISOString().slice(0, 10),
+    count: i % 5,
+    level: i % 5,
+  }));
+  const html = render(<GitHubActivity username="sanketsonkusare" data={{ total: 898, days }} />);
+  assert.equal(html.match(/<rect/g).length, 365);
+  assert.match(html, /898 contributions in the last year/);
+  assert.match(render(<GitHubActivity username="sanketsonkusare" />), /Loading/);
 });
