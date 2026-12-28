@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { stories } from "../data/letter.js";
 import { linkTo } from "../lib/links.js";
+import { morphStory } from "../lib/morph.js";
 import { preload } from "../lib/objectView.js";
 import Fold from "./Fold.jsx";
 import Object3D from "./Object3D.jsx";
@@ -44,13 +45,18 @@ export default function Paragraph({ parts, firstOrder }) {
     return () => clearTimeout(again);
   }, [open, shown]);
 
+  const change = (id) =>
+    morphStory(root.current, phrases.current[id ?? active], Boolean(id), () => {
+      setActive(id);
+      if (id) setShown(id);
+    });
   const close = () => {
     phrases.current[active]?.focus({ preventScroll: true });
-    setActive(null);
+    change(null);
   };
   const press = (e, id) => {
     e.preventDefault();
-    setActive((now) => (now === id ? null : id));
+    change(active === id ? null : id);
   };
 
   let order = firstOrder;

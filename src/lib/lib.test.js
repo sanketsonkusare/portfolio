@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readTheme, writeTheme, otherTheme } from "./theme.js";
-import { pairLetters } from "./morph.js";
+import { borrow, pairLetters } from "./morph.js";
 import { viewFor } from "./paths.js";
 
 const memory = (initial = {}) => {
@@ -46,4 +46,10 @@ test("letters pair up in reading order; spares split from or merge into one that
   assert.deepEqual(show(pairLetters(word("a"), word("aaa"))), ["0>0", "0>1+", "0>2+"]);
   assert.deepEqual(show(pairLetters(word("aaa"), word("a"))), ["0>0", "1>0+", "2>0+"]);
   assert.deepEqual(show(pairLetters(word("x"), word("y"))), ["->0", "0>-"]);
+});
+
+test("a story borrows its letters from the pressed phrase first, then from the lines around it", () => {
+  const word = (text, at) => [...text].map((char, i) => ({ char, at: at + i }));
+  const twins = borrow(word("Aabz", 0), word("a", 10), word("bab", 20)).map((p) => p.twin?.at ?? null);
+  assert.deepEqual(twins, [10, 10, 20, null]);
 });

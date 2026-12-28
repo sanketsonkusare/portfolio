@@ -43,8 +43,11 @@ export function pairLetters(from, to) {
 
 const pen = () => document.createElement("canvas").getContext("2d");
 
-/** Every visible letter in `root` that is on screen, with where its baseline starts and how it looks. */
-function lettersIn(root) {
+/**
+ * Every visible letter in `root`, with where its baseline starts and how it looks.
+ * With `onScreen`, letters outside the window are left out.
+ */
+function lettersIn(root, onScreen = false) {
   const letters = [];
   const styles = new Map();
   const context = pen();
@@ -56,7 +59,7 @@ function lettersIn(root) {
     if (!node.data.trim() || parent.closest("svg, [role=status], dt")) continue;
     range.selectNodeContents(node);
     const area = range.getBoundingClientRect();
-    if (!area.width || area.bottom < 0 || area.top > innerHeight) continue;
+    if (!area.width || (onScreen && (area.bottom < 0 || area.top > innerHeight))) continue;
 
     if (!styles.has(parent)) {
       const css = getComputedStyle(parent);
@@ -80,7 +83,7 @@ function lettersIn(root) {
       // same line, or before it on the line above.
       const boxes = [...range.getClientRects()];
       const r = boxes.find((box) => box.top === boxes.at(-1).top);
-      if (r?.width && r.bottom > 0 && r.top < innerHeight) letters.push({ char, x: r.left, y: r.top + style.ascent, style });
+      if (r?.width && (!onScreen || (r.bottom > 0 && r.top < innerHeight))) letters.push({ char, x: r.left, y: r.top + style.ascent, style });
     }
   }
   return letters;
@@ -102,76 +105,68 @@ function flyObjects(before, after) {
   });
 }
 
-/** How to draw an object's picture where it stands now. Measured before its view is hidden. */
-function ghostOf({ el, id, place }) {
+/** Where an object's square picture is, by its slot in the text. */
+function pictureOf({ el, id, place }) {
   const picture = el.firstElementChild;
   const scale = place.width / el.offsetWidth;
   return { id, picture, x: place.left + picture.offsetLeft * scale, y: place.top + picture.offsetTop * scale, size: picture.offsetWidth * scale };
 }
 
+const fadeOut = (time) => 1 - clamp(time / 180);
+const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 let finish = null; // ends the running change at once
 
+/** What each pair does on its way. */
+const kindOf = ({ from, to, extra, growing }) => (!from ? "arrives" : !to ? "leaves" : !extra ? "moves" : growing ? "splits" : "merges");
+
 /**
- * Runs `update`, which swaps `from` for `to`, and animates the letters between them.
- * @param {HTMLElement} from  @param {HTMLElement} to  @param {() => void} update
+ * Draws a flight on a canvas laid over `host`.
+ * @param {object} flight
+ * @param {HTMLElement} flight.host  the canvas is its child, so it moves with it
+ * @param {{ x: number, y: number, w: number, h: number }} flight.area  the canvas, in window coordinates
+ * @param {{ from, to, kind: string }[]} flight.letters
+ * @param {{ picture, from, to, alpha: (time: number) => number }[]} flight.pictures  squares to draw under the letters
+ * @param {HTMLElement} flight.hide  its own text stays unseen until the letters have landed
+ * @param {boolean} [flight.reveal]  whether that text then appears
+ * @param {Animation[]} [flight.running]  other animations that end with this one
  */
-export function morph(from, to, update) {
-  finish?.();
-  const swap = () => {
-    flushSync(update);
-    scrollTo(0, 0);
-  };
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return swap();
-
-  const footer = document.querySelector("footer");
-  const footerWas = footer.getBoundingClientRect().top;
-  const oldLetters = lettersIn(from);
-  const oldObjects = objectsIn(from);
-  const pictures = oldObjects.map(ghostOf);
-  swap();
-  const newObjects = objectsIn(to);
-  const pairs = pairLetters(oldLetters, lettersIn(to));
-  const ghosts = pictures.filter((g) => !newObjects.some((o) => o.id === g.id)); // these fade out where they stood
-
-  // The canvas lies on the page, not the screen, so it scrolls along with the text.
+function fly({ host, area, letters, pictures, hide, reveal = true, running = [] }) {
   const context = pen();
   const { canvas } = context;
-  const [w, h, dpr] = [document.documentElement.clientWidth, innerHeight, Math.min(devicePixelRatio || 1, 2)];
-  canvas.width = w * dpr;
-  canvas.height = h * dpr;
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  const home = host === document.body ? { left: -scrollX, top: -scrollY } : host.getBoundingClientRect();
+  canvas.width = area.w * dpr;
+  canvas.height = area.h * dpr;
   canvas.className = "morph";
   canvas.setAttribute("aria-hidden", "true");
-  Object.assign(canvas.style, { width: `${w}px`, height: `${h}px` });
-  document.body.append(canvas);
-  to.classList.add("morphing");
-
-  const running = flyObjects(oldObjects, newObjects);
-  const footerIs = footer.getBoundingClientRect().top;
-  if (footerIs > h) running.push(footer.animate({ transform: [`translateY(${footerWas - footerIs}px)`, `translateY(${h - footerIs}px)`] }, { duration: 260, easing: "ease-in" }));
-  else if (footerWas > h) running.push(footer.animate({ opacity: [0, 0, 1] }, { duration: FLIGHT + SPREAD }));
+  Object.assign(canvas.style, { width: `${area.w}px`, height: `${area.h}px`, left: `${area.x - home.left}px`, top: `${area.y - home.top}px` });
+  host.append(canvas);
+  hide.classList.add("morphing");
 
   // Letters leave from top to bottom. Same-looking letters are drawn together, to change fonts rarely.
-  const flights = pairs.map(({ from: a, to: b, extra, growing }) => {
-    const [start, end] = [a ?? b, b ?? a];
-    const look = end.style;
-    const kind = !a ? "arrives" : !b ? "leaves" : !extra ? "moves" : growing ? "splits" : "merges";
-    return { a: start, b: end, kind, look, delay: clamp(start.y / h) * SPREAD };
+  const flights = letters.map(({ from, to, kind }) => {
+    const [a, b] = [from ?? to, to ?? from];
+    const { weight, size, family } = b.style;
+    const { char } = kind === "merges" ? a : b; // a returning letter keeps its own shape, capital or not
+    return { a, b, char, kind, size, font: `${weight} ${size}px ${family}`, delay: clamp((a.y - area.y) / area.h) * SPREAD };
   });
-  flights.sort((p, q) => (p.look.weight + p.look.size + p.look.family).localeCompare(q.look.weight + q.look.size + q.look.family));
+  flights.sort((p, q) => p.font.localeCompare(q.font));
 
   let frame = 0;
   let begin = 0;
   let landed = false;
   const land = () => {
     landed = true;
-    to.classList.add("landing"); // the real text returns without its own colour transitions
-    to.classList.remove("morphing");
-    requestAnimationFrame(() => requestAnimationFrame(() => to.classList.remove("landing")));
+    if (!reveal) return;
+    hide.classList.add("landing"); // the real text returns without its own colour transitions
+    hide.classList.remove("morphing");
+    requestAnimationFrame(() => requestAnimationFrame(() => hide.classList.remove("landing")));
   };
   finish = () => {
     cancelAnimationFrame(frame);
     running.forEach((a) => a.cancel());
     if (!landed) land();
+    hide.classList.remove("morphing");
     canvas.remove();
     finish = null;
   };
@@ -179,20 +174,21 @@ export function morph(from, to, update) {
   const draw = (now) => {
     begin ||= now;
     const time = now - begin;
+    const done = clamp((time - FLIGHT - SPREAD) / HANDOVER);
+    if (time >= FLIGHT + SPREAD && !landed) land();
     context.setTransform(1, 0, 0, 1, 0, 0);
     context.clearRect(0, 0, canvas.width, canvas.height);
 
-    const fading = 1 - clamp(time / 180);
-    for (const g of fading ? ghosts : []) {
-      context.globalAlpha = fading;
-      context.setTransform(dpr, 0, 0, dpr, 0, 0);
-      context.drawImage(g.picture, g.x, g.y, g.size, g.size);
+    const along = glide(clamp(time / (FLIGHT + SPREAD)));
+    context.setTransform(dpr, 0, 0, dpr, -area.x * dpr, -area.y * dpr);
+    for (const { picture, from, to, alpha } of pictures) {
+      context.globalAlpha = alpha(time) * (1 - done);
+      const size = mix(from.size, to.size, along);
+      if (context.globalAlpha > 0.01) context.drawImage(picture, mix(from.x, to.x, along), mix(from.y, to.y, along), size, size);
     }
 
-    const done = clamp((time - FLIGHT - SPREAD) / HANDOVER);
-    if (time >= FLIGHT + SPREAD && !landed) land();
     let font = "";
-    for (const { a, b, kind, look, delay } of flights) {
+    for (const { a, b, char, kind, size, font: next, delay } of flights) {
       const raw = clamp((time - delay) / FLIGHT);
       const t = glide(raw);
       let alpha = 1 - done;
@@ -201,18 +197,129 @@ export function morph(from, to, update) {
       else if (kind === "arrives") alpha *= clamp(raw * 2 - 1);
       else if (kind === "leaves") alpha *= 1 - clamp(raw * 3);
       if (alpha <= 0.01) continue;
-      const next = `${look.weight} ${look.size}px ${look.family}`;
       if (next !== font) context.font = font = next;
-      const scale = (mix(a.style.size, b.style.size, t) / look.size) * dpr;
+      const scale = (mix(a.style.size, b.style.size, t) / size) * dpr;
       const [ca, cb] = [a.style.color, b.style.color];
       context.globalAlpha = alpha;
       context.fillStyle = `rgb(${mix(ca[0], cb[0], t) | 0},${mix(ca[1], cb[1], t) | 0},${mix(ca[2], cb[2], t) | 0})`;
-      context.setTransform(scale, 0, 0, scale, mix(a.x, b.x, t) * dpr, mix(a.y, b.y, t) * dpr);
-      context.fillText(b.char, 0, 0);
+      context.setTransform(scale, 0, 0, scale, (mix(a.x, b.x, t) - area.x) * dpr, (mix(a.y, b.y, t) - area.y) * dpr);
+      context.fillText(char, 0, 0);
     }
     if (done < 1) frame = requestAnimationFrame(draw);
     else finish();
   };
   // The first frame is drawn now, so the old text never blinks.
   draw(performance.now());
+}
+
+/**
+ * Runs `update`, which swaps the view `from` for `to`, and flies the letters between them.
+ * @param {HTMLElement} from  @param {HTMLElement} to  @param {() => void} update
+ */
+export function morph(from, to, update) {
+  finish?.();
+  const swap = () => {
+    flushSync(update);
+    scrollTo(0, 0);
+  };
+  if (still()) return swap();
+
+  const footer = document.querySelector("footer");
+  const footerWas = footer.getBoundingClientRect().top;
+  const oldLetters = lettersIn(from, true);
+  const oldObjects = objectsIn(from);
+  const oldPictures = oldObjects.map(pictureOf);
+  swap();
+  const newObjects = objectsIn(to);
+  const pairs = pairLetters(oldLetters, lettersIn(to, true));
+  const gone = oldPictures.filter((p) => !newObjects.some((o) => o.id === p.id)); // these fade out where they stood
+
+  const [w, h] = [document.documentElement.clientWidth, innerHeight];
+  const running = flyObjects(oldObjects, newObjects);
+  const footerIs = footer.getBoundingClientRect().top;
+  if (footerIs > h) running.push(footer.animate({ transform: [`translateY(${footerWas - footerIs}px)`, `translateY(${h - footerIs}px)`] }, { duration: 260, easing: "ease-in" }));
+  else if (footerWas > h) running.push(footer.animate({ opacity: [0, 0, 1] }, { duration: FLIGHT + SPREAD }));
+
+  fly({
+    host: document.body,
+    area: { x: 0, y: 0, w, h },
+    letters: pairs.map((p) => ({ from: p.from, to: p.to, kind: kindOf(p) })),
+    pictures: gone.map((p) => ({ picture: p.picture, from: p, to: p, alpha: fadeOut })),
+    hide: to,
+    running,
+  });
+}
+
+/**
+ * Finds each letter a twin to fly from: in the first of `sources` that has one, in turn, so
+ * copies spread over all the twins there.
+ * @template {{ char: string }} T
+ * @param {T[]} letters  @param {...T[]} sources
+ * @returns {{ letter: T, twin: T | null }[]}
+ */
+export function borrow(letters, ...sources) {
+  const used = new Map();
+  return letters.map((letter) => {
+    const char = letter.char.toLowerCase();
+    for (const source of sources) {
+      const twins = source.filter((s) => s.char.toLowerCase() === char);
+      if (!twins.length) continue;
+      const turn = used.get(char) ?? 0;
+      used.set(char, turn + 1);
+      return { letter, twin: twins[turn % twins.length] };
+    }
+    return { letter, twin: null };
+  });
+}
+
+function stageOf(story) {
+  const picture = story.querySelector(".ground > *");
+  const { left: x, top: y, width: size } = picture.getBoundingClientRect();
+  return { picture, x, y, size };
+}
+
+/**
+ * Runs `update`, which opens, swaps or closes the story in a paragraph. The story's letters fly out of
+ * the pressed phrase and the lines around it, and back into them; the phrase's object grows into the large one.
+ * @param {HTMLElement} section  the paragraph
+ * @param {HTMLElement | null} phrase  the phrase whose story opens, or closes
+ * @param {boolean} opening  @param {() => void} update
+ */
+export function morphStory(section, phrase, opening, update) {
+  finish?.();
+  const old = section.querySelector(".fold.open .story");
+  if (still() || (!opening && !old)) return flushSync(update);
+
+  const oldLetters = old && lettersIn(old);
+  const oldStage = old && stageOf(old);
+  flushSync(update);
+  const story = opening ? section.querySelector(".story") : old;
+  const lines = section.querySelector("p");
+  const [object] = objectsIn(phrase);
+  const small = pictureOf(object);
+  const large = opening ? stageOf(story) : oldStage;
+  const letters = opening ? lettersIn(story) : oldLetters;
+
+  let flights;
+  if (opening && old) flights = pairLetters(oldLetters, letters).map((p) => ({ from: p.from, to: p.to, kind: kindOf(p) }));
+  else {
+    flights = borrow(letters, lettersIn(phrase), lettersIn(lines)).map(({ letter, twin }) =>
+      opening ? { from: twin, to: letter, kind: twin ? "splits" : "arrives" } : { from: letter, to: twin, kind: twin ? "merges" : "leaves" },
+    );
+  }
+
+  const total = FLIGHT + SPREAD;
+  const [start, end] = opening ? [small, large] : [large, small];
+  // The small picture is always loaded, so it leads; the sharp one takes over as it grows.
+  const sharp = (time) => (opening ? clamp((time / total) * 3) : 1 - clamp((time / total) * 3 - 2));
+  const pictures = [
+    { picture: small.picture, from: start, to: end, alpha: opening ? () => 1 : (time) => 1 - sharp(time) },
+    { picture: large.picture, from: start, to: end, alpha: sharp },
+  ];
+  if (opening && old) pictures.unshift({ picture: oldStage.picture, from: oldStage, to: oldStage, alpha: fadeOut });
+
+  const [box, inner] = [section.getBoundingClientRect(), story.getBoundingClientRect()];
+  const PAD = 24; // room for shadows
+  const area = { x: box.left - PAD, y: box.top - PAD, w: box.width + 2 * PAD, h: inner.bottom - box.top + 2 * PAD };
+  fly({ host: section, area, letters: flights, pictures, hide: story, reveal: opening });
 }

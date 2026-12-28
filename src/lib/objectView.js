@@ -8,6 +8,7 @@ const COLUMNS = 5;
 const MID = 12;
 export const MAX_TURN = MID * STEP;
 const CURSOR_TURN = 15;
+const SHEET_WAIT = 750; // ms. A large sheet takes a moment to unpack, so it waits until the story has landed.
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -77,8 +78,23 @@ export class ObjectView {
     this.yaw = this.still || this.bars ? 0 : start;
     if (id !== "me") {
       this.context = el.getContext("2d");
-      this.sheet = picture(id + (large ? "-turn" : "-s"));
+      const name = id + (large ? "-turn" : "-s");
+      const wait = large && !pictures.get(name)?.ready;
+      this.sheet = wait ? { ready: false, waiting: new Set() } : picture(name);
       this.front = large ? picture(id) : this.sheet;
+      if (wait) {
+        this.yaw = 0; // only the front is there until then
+        this.timer = setTimeout(() => {
+          this.sheet = picture(name);
+          const start = () => {
+            this.redraw();
+            this.aim();
+            wake(this);
+          };
+          if (this.sheet.ready) start();
+          else this.sheet.waiting.add((this.starter = start));
+        }, SHEET_WAIT);
+      }
       this.redraw = () => {
         this.drawn = "";
         this.draw();
@@ -96,9 +112,11 @@ export class ObjectView {
   }
 
   destroy() {
+    clearTimeout(this.timer);
     views.delete(this);
     moving.delete(this);
     this.sheet?.waiting.delete(this.redraw);
+    this.sheet?.waiting.delete(this.starter);
     this.front?.waiting.delete(this.redraw);
     if (!views.size) {
       removeEventListener("pointermove", onPointer);
@@ -143,6 +161,10 @@ export class ObjectView {
       this.joints = 1;
       this.draw();
       return false;
+    }
+    if (this.large && !this.bars && this.sheet && !this.sheet.ready) {
+      this.draw();
+      return false; // it starts to turn, from rest, when its sheet arrives
     }
     this.speed += (26 * (this.target - this.yaw) - 10.4 * this.speed) * dt;
     this.yaw += this.speed * dt;
