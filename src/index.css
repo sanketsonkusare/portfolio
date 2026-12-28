@@ -83,8 +83,8 @@ main {
   padding-block: clamp(56px, 18vh, 220px) 56px;
 }
 
-/* ---- the letter: quiet sentences, with only the names in ink */
-.paragraph > p {
+/* ---- one text style for both tabs: quiet sentences, with only the names in ink */
+.view {
   font-size: var(--text);
   line-height: 1.72;
   letter-spacing: -0.017em;
@@ -184,6 +184,8 @@ main {
   padding: 14px 0 18px;
   font-size: 14px;
   line-height: 1.55;
+  letter-spacing: normal;
+  color: var(--ink);
   opacity: 0;
   transition: opacity 0.35s;
 }
@@ -212,7 +214,7 @@ main {
   padding-right: 32px;
 }
 .story-text h2 {
-  font-weight: 560;
+  font-weight: 540;
   font-size: 15px;
   letter-spacing: -0.005em;
 }
@@ -277,17 +279,20 @@ nav a,
 
 /* ---- the Long tab */
 .part + .part {
-  margin-top: 48px;
+  margin-top: 3em;
 }
 .part-head {
   display: flex;
   justify-content: space-between;
   gap: 20px;
-  color: var(--mut);
-  margin-bottom: 18px;
+  margin-bottom: 0.9em;
+}
+.part-head h2 {
+  color: var(--ink);
+  font-weight: 540;
 }
 .about p + p {
-  margin-top: 10px;
+  margin-top: 0.95em;
 }
 .activity {
   --c0: #efeeeb;
@@ -350,12 +355,7 @@ nav a,
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 4px 20px;
-  margin-top: 12px;
-  font-size: 13.5px;
-}
-.activity-foot,
-.activity-note {
-  color: var(--mut);
+  margin-top: 0.6em;
 }
 .legend {
   gap: 4px;
@@ -377,7 +377,7 @@ nav a,
   gap: 0 16px;
 }
 .job + .job {
-  margin-top: 36px;
+  margin-top: 1.9em;
 }
 .job-object {
   height: 48px;
@@ -391,22 +391,18 @@ nav a,
 .job h3,
 .project h3,
 .row b {
-  font-weight: 560;
-}
-.role,
-.project p,
-.row span {
-  color: var(--mut);
+  color: var(--ink);
+  font-weight: 400;
 }
 .role span {
   white-space: nowrap;
 }
 .job ul {
   grid-column: 2;
-  margin-top: 10px;
+  margin-top: 0.4em;
 }
 .job li + li {
-  margin-top: 7px;
+  margin-top: 0.4em;
 }
 .project {
   display: grid;
@@ -414,10 +410,10 @@ nav a,
   gap: 0 20px;
 }
 .project + .project {
-  margin-top: 16px;
+  margin-top: 0.95em;
 }
 .project p {
-  grid-area: 2 / 1;
+  grid-area: 2 / 1 / auto / -1;
 }
 .project div {
   display: flex;
@@ -427,7 +423,7 @@ nav a,
   display: grid;
 }
 .row + .row {
-  margin-top: 14px;
+  margin-top: 0.95em;
 }
 
 /* ---- header and footer, on the same edges as the letter */
