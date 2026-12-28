@@ -141,7 +141,7 @@ export const stories = {
     title: "Lifting",
     alt: "Dumbbell",
     facts: [],
-    text: "I have been bodybuilding for more than five years, and won a silver medal at university.",
+    text: "I have been bodybuilding for more than six years, and won a silver medal at university.",
     links: []
   },
   flute: {

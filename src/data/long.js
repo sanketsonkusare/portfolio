@@ -1,6 +1,6 @@
 // The Long tab.
 export const about = [
-  "I’m from Tumsar, a small town in Maharashtra. I started bodybuilding at a gym there, more than five years ago, and won a silver medal at university.",
+  "I’m from Tumsar, a small town in Maharashtra. I started bodybuilding at a gym there, more than six years ago, and won a silver medal at university.",
   "I also coach friends for free, and I like to design what I build. After a long day, I switch off with the flute.",
 ];
 
@@ -11,7 +11,7 @@ export const jobs = [
     object: "devrev",
     company: "DevRev",
     role: "Forward Deployed Engineer",
-    dates: "April 2026 to now",
+    dates: "APR 26-present",
     points: [
       "One scheduled workflow replaced three connectors: BigQuery, Snowflake and PostgREST. It registered 167 datasets with no failures.",
       "A read-only BigQuery connector in TypeScript that never copies the data. An LLM classifies the tables, and access rights carry over.",
@@ -23,7 +23,7 @@ export const jobs = [
     object: "voice",
     company: "Scrobits Technologies",
     role: "AI Engineer",
-    dates: "August 2025 to March 2026",
+    dates: "AUG 25-MAR 26",
     points: [
       "A voice assistant that changes the website from spoken requests, in production.",
       "A support chatbot made of several agents, with 95% routing accuracy and 40% lower latency.",
@@ -35,7 +35,7 @@ export const jobs = [
     object: "pose",
     company: "Manastik",
     role: "Machine Learning Intern",
-    dates: "November 2023 to April 2024",
+    dates: "NOV 23-APR 24",
     points: [
       "A MediaPipe pose model running on TFLite, with 93% accuracy.",
       "A repetition counter trained on more than 10,000 images.",
@@ -46,7 +46,7 @@ export const jobs = [
     object: "cells",
     company: "Rubixe",
     role: "Data Science Consultant",
-    dates: "December 2022 to May 2023",
+    dates: "DEC 22-MAY 23",
     points: [
       "Cleaned and checked more than 3GB of raw client data.",
       "Built and tuned more than 10 machine learning models."
@@ -154,11 +154,13 @@ export const projects = [
 export const studies = [
   {
     name: "MTech, Data Science and Analytics",
-    text: "MIT World Peace University, 2023 to 2025"
+    text: "MIT World Peace University",
+    dates: "2023-2025"
   },
   {
     name: "BE, Computer Engineering",
-    text: "Savitribai Phule Pune University, 2019 to 2023"
+    text: "Savitribai Phule Pune University",
+    dates: "2019-2023"
   }
 ];
 

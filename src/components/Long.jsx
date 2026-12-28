@@ -14,22 +14,31 @@ const Part = ({ title, link, children }) => (
 
 const Rows = ({ items }) =>
   items.map((r) => (
-    <p className="row" key={r.name}>
-      <b>{r.name}</b>
-      <span>{r.text}</span>
-    </p>
+    <div className="row" key={r.name}>
+      <div className="line">
+        <b>{r.name}</b>
+        {r.dates && <span className="dates">{r.dates}</span>}
+      </div>
+      <p>{r.text}</p>
+    </div>
   ));
 
-/** The Long tab: about, work history, projects, GitHub activity, studies and tools. */
+/** The Long tab: portrait, about, GitHub activity, work history, projects, studies and tools. */
 export default function Long({ open = true }) {
   return (
     <>
+      <div className="portrait" role="img" aria-label="Portrait of Sanket">
+        <Object3D id="me" />
+      </div>
       <Part title="About">
         <div className="about">
           {about.map((p) => (
             <p key={p}>{p}</p>
           ))}
         </div>
+      </Part>
+      <Part title="GitHub" link={<a href={`https://github.com/${github}`}>@{github}</a>}>
+        <GitHubActivity username={github} open={open} />
       </Part>
       <Part title="Work">
         {jobs.map((job, i) => (
@@ -38,10 +47,11 @@ export default function Long({ open = true }) {
               <Object3D id={job.object} tall={1.3} order={i} />
             </div>
             <div>
-              <h3>{job.company}</h3>
-              <p className="role">
-                {job.role}, <span>{job.dates}</span>
-              </p>
+              <div className="line">
+                <h3>{job.company}</h3>
+                <span className="dates">{job.dates}</span>
+              </div>
+              <p>{job.role}</p>
             </div>
             <ul>
               {job.points.map((p) => (
@@ -65,9 +75,6 @@ export default function Long({ open = true }) {
             </div>
           </div>
         ))}
-      </Part>
-      <Part title="GitHub" link={<a href={`https://github.com/${github}`}>@{github}</a>}>
-        <GitHubActivity username={github} open={open} />
       </Part>
       <Part title="Studied">
         <Rows items={studies} />

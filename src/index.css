@@ -90,7 +90,9 @@ main {
   line-height: 1.72;
   letter-spacing: -0.017em;
   color: var(--mut);
-  text-wrap: pretty;
+  text-align: justify;
+  hyphens: auto; /* keeps the gaps between justified words small */
+  hyphenate-limit-chars: 7 3 3;
 }
 .paragraph + .paragraph {
   margin-top: calc(var(--text) * 0.95);
@@ -186,6 +188,8 @@ main {
   font-size: 14px;
   line-height: 1.55;
   letter-spacing: normal;
+  text-align: left;
+  hyphens: manual;
   color: var(--ink);
   opacity: 0;
   transition: opacity 0.35s;
@@ -279,6 +283,17 @@ nav a,
 }
 
 /* ---- the Long tab */
+.portrait {
+  font-size: 84px;
+  line-height: 1;
+  height: 1.28em;
+  margin-bottom: 44px;
+  display: flex;
+  align-items: flex-end;
+}
+.portrait .object {
+  margin: 0;
+}
 .part + .part {
   margin-top: 3em;
 }
@@ -395,15 +410,38 @@ nav a,
   color: var(--ink);
   font-weight: 400;
 }
-.role span {
+.line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  hyphens: manual;
+}
+.dates {
+  flex: none;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 .job ul {
   grid-column: 2;
-  margin-top: 0.4em;
+  margin-top: 0.6em;
+}
+.job li {
+  position: relative;
+  padding-left: 1.15em;
+}
+.job li::before {
+  content: "";
+  position: absolute;
+  left: 0.1em;
+  top: 0.72em;
+  width: 0.3em;
+  height: 0.3em;
+  border-radius: 50%;
+  background: var(--ink);
 }
 .job li + li {
-  margin-top: 0.4em;
+  margin-top: 0.65em;
 }
 .project {
   display: grid;
@@ -541,6 +579,13 @@ footer.bar {
   }
   .tabs button {
     padding: 0 9px;
+  }
+  .job {
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 0 12px;
+  }
+  .job-object {
+    font-size: 27px;
   }
   .job ul {
     grid-column: 1 / -1;
