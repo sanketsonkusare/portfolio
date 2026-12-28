@@ -1,28 +1,27 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readTheme, writeTheme, otherTheme } from "./theme.js";
-import { computeFill } from "./timeline.js";
-import { clampShift } from "./clampShift.js";
-import { scrollPercent } from "./scroll.js";
+import { borrow, pairLetters } from "./morph.js";
+import { pathFor, viewFor } from "./paths.js";
 
 const memory = (initial = {}) => {
   const data = { ...initial };
   return { getItem: (k) => (k in data ? data[k] : null), setItem: (k, v) => { data[k] = v; }, data };
 };
 
-test("readTheme defaults to dark with empty storage", () => {
-  assert.equal(readTheme(memory()), "dark");
+test("readTheme defaults to light with empty storage", () => {
+  assert.equal(readTheme(memory()), "light");
 });
 test("readTheme returns a saved valid theme", () => {
-  assert.equal(readTheme(memory({ theme: "light" })), "light");
+  assert.equal(readTheme(memory({ theme: "dark" })), "dark");
 });
-test("readTheme falls back to dark for an invalid saved value", () => {
-  assert.equal(readTheme(memory({ theme: "purple" })), "dark");
+test("readTheme falls back to light for an invalid saved value", () => {
+  assert.equal(readTheme(memory({ theme: "purple" })), "light");
 });
-test("readTheme falls back to dark when storage throws or is missing", () => {
+test("readTheme falls back to light when storage throws or is missing", () => {
   const broken = { getItem() { throw new Error("blocked"); } };
-  assert.equal(readTheme(broken), "dark");
-  assert.equal(readTheme(undefined), "dark");
+  assert.equal(readTheme(broken), "light");
+  assert.equal(readTheme(undefined), "light");
 });
 test("writeTheme persists and never throws", () => {
   const m = memory();
@@ -35,50 +34,23 @@ test("otherTheme flips", () => {
   assert.equal(otherTheme("light"), "dark");
 });
 
-test("computeFill is 0 when the line is above the first dot", () => {
-  const r = computeFill([300, 500, 700], 200);
-  assert.equal(r.fillHeight, 0);
-  assert.deepEqual(r.reached, [false, false, false]);
-});
-test("computeFill clamps to the full span below the last dot", () => {
-  const r = computeFill([300, 500, 700], 900);
-  assert.equal(r.fillHeight, 400);
-  assert.deepEqual(r.reached, [true, true, true]);
-});
-test("computeFill marks dots at or above the line as reached", () => {
-  const r = computeFill([300, 500, 700], 500);
-  assert.equal(r.fillHeight, 200);
-  assert.deepEqual(r.reached, [true, true, false]);
-});
-test("computeFill handles fewer than two dots", () => {
-  assert.deepEqual(computeFill([], 100), { fillHeight: 0, reached: [] });
-  assert.deepEqual(computeFill([50], 100), { fillHeight: 0, reached: [true] });
+test("/long and the old page links open the Long view", () => {
+  for (const v of ["short", "long"]) assert.equal(viewFor(pathFor(v)), v);
+  for (const p of ["/experience", "/projects", "/projects/"]) assert.equal(viewFor(p), "long", p);
+  for (const p of ["/", "/blogs", "/experience/x"]) assert.equal(viewFor(p), "short", p);
 });
 
-test("clampShift is 0 when the card fits", () => {
-  assert.equal(clampShift({ centerX: 200, cardWidth: 244, viewportWidth: 800 }), 0);
-});
-test("clampShift pulls the card left when it overflows the right edge at 360px", () => {
-  // icon centre at 340px, card 244px wide: right edge would be 462 > 360 - 12
-  const s = clampShift({ centerX: 340, cardWidth: 244, viewportWidth: 360 });
-  assert.equal(340 - 122 + s + 244, 360 - 12);
-  assert.ok(s < 0);
-});
-test("clampShift pushes the card right when it overflows the left edge", () => {
-  const s = clampShift({ centerX: 20, cardWidth: 244, viewportWidth: 360 });
-  assert.equal(20 - 122 + s, 12);
-  assert.ok(s > 0);
-});
-test("clampShift pins to the left margin when the card is wider than the viewport", () => {
-  const s = clampShift({ centerX: 100, cardWidth: 400, viewportWidth: 320 });
-  assert.equal(100 - 200 + s, 12);
+test("letters pair up in reading order; spares split from or merge into one that has a partner", () => {
+  const word = (text) => [...text].map((char, i) => ({ char, i }));
+  const show = (pairs) => pairs.map((p) => `${p.from?.i ?? "-"}>${p.to?.i ?? "-"}${p.extra ? "+" : ""}`).sort();
+  assert.deepEqual(show(pairLetters(word("ab"), word("ba"))), ["0>1", "1>0"]);
+  assert.deepEqual(show(pairLetters(word("a"), word("aaa"))), ["0>0", "0>1+", "0>2+"]);
+  assert.deepEqual(show(pairLetters(word("aaa"), word("a"))), ["0>0", "1>0+", "2>0+"]);
+  assert.deepEqual(show(pairLetters(word("x"), word("y"))), ["->0", "0>-"]);
 });
 
-test("scrollPercent is 0 when the page does not scroll", () => {
-  assert.equal(scrollPercent({ scrollY: 0, scrollHeight: 600, innerHeight: 800 }), 0);
-});
-test("scrollPercent is 100 at the bottom and clamps overscroll", () => {
-  assert.equal(scrollPercent({ scrollY: 1200, scrollHeight: 2000, innerHeight: 800 }), 100);
-  assert.equal(scrollPercent({ scrollY: 1500, scrollHeight: 2000, innerHeight: 800 }), 100);
-  assert.equal(scrollPercent({ scrollY: -20, scrollHeight: 2000, innerHeight: 800 }), 0);
+test("a story borrows its letters from the pressed phrase first, then from the lines around it", () => {
+  const word = (text, at) => [...text].map((char, i) => ({ char, at: at + i }));
+  const twins = borrow(word("Aabz", 0), word("a", 10), word("bab", 20)).map((p) => p.twin?.at ?? null);
+  assert.deepEqual(twins, [10, 10, 20, null]);
 });

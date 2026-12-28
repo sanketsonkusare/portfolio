@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 
 <head>
   <meta charset="UTF-8" />
@@ -7,23 +7,29 @@
   <link rel="icon" type="image/png" href="/favicon.png" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <!-- Apply the saved theme before first paint so there is no flash -->
   <script>
-    try {
-      var t = localStorage.getItem("theme");
-      if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
-    } catch (e) {}
+    // Before the first paint: apply a saved theme (light is the default), and hold the objects back for
+    // their entrance. If the page's script never comes, they appear anyway.
+    (function (root) {
+      try {
+        if (localStorage.getItem("theme") === "dark") root.dataset.theme = "dark";
+      } catch (e) { /* storage blocked: stay light */ }
+      root.classList.add("waiting");
+      setTimeout(function () { root.classList.remove("waiting"); }, 6000);
+    })(document.documentElement);
   </script>
+  <link rel="preload" href="/src/assets/fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/objects/fronts.webp" as="image" type="image/webp" fetchpriority="high" />
 
   <!-- SEO -->
   <title>Sanket Sonkusare | Forward Deployed Engineer</title>
   <meta name="description"
-    content="Sanket Sonkusare is a Forward Deployed Engineer at DevRev in Bengaluru, India. He builds AI and data systems: connectors, workflows and multi-agent RAG. See his experience, projects and education." />
+    content="Sanket Sonkusare is a Forward Deployed Engineer at DevRev in Bengaluru, India. He builds AI and data systems: connectors, voice assistants, pose scoring and Aroven, a fitness platform." />
   <meta name="author" content="Sanket Sonkusare" />
   <meta name="keywords"
     content="Sanket Sonkusare, Forward Deployed Engineer, DevRev, AI Engineer, LangChain, FastAPI, BigQuery, Snowflake, Portfolio" />
   <link rel="canonical" href="https://sanketsonkusare.me/" />
-  <meta name="theme-color" content="#0a0b0d" />
+  <meta name="theme-color" content="#ffffff" />
   <meta name="robots" content="index, follow" />
 
   <!-- Open Graph (Facebook, LinkedIn, etc.) -->
@@ -32,7 +38,7 @@
   <meta property="og:title" content="Sanket Sonkusare | Forward Deployed Engineer" />
   <meta property="og:description"
     content="Forward Deployed Engineer at DevRev. I build AI and data systems. See my experience and projects." />
-  <meta property="og:image" content="https://sanketsonkusare.me/og-image.png" />
+  <meta property="og:image" content="https://sanketsonkusare.me/og-image.png?v=letter" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:type" content="image/png" />
@@ -46,16 +52,21 @@
   <meta name="twitter:title" content="Sanket Sonkusare | Forward Deployed Engineer" />
   <meta name="twitter:description"
     content="Forward Deployed Engineer at DevRev. I build AI and data systems. See my experience and projects." />
-  <meta name="twitter:image" content="https://sanketsonkusare.me/og-image.png" />
-
-  <!-- Font -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <meta name="twitter:image" content="https://sanketsonkusare.me/og-image.png?v=letter" />
 </head>
 
 <body>
   <div id="root"></div>
+  <script>
+    // Some hosts answer every address with the front page. If this is the wrong version, start empty.
+    (function (root) {
+      var wanted = /^\/(long|experience|projects)\/?$/.test(location.pathname) ? "long" : "short";
+      if (root.dataset.view && root.dataset.view !== wanted) {
+        root.textContent = "";
+        delete root.dataset.view;
+      }
+    })(document.getElementById("root"));
+  </script>
   <script type="module" src="/src/main.jsx"></script>
 </body>
 
