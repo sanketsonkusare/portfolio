@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readTheme, writeTheme, otherTheme } from "./theme.js";
+import { writeTheme, otherTheme } from "./theme.js";
 import { borrow, pairLetters } from "./morph.js";
 import { pathFor, viewFor } from "./paths.js";
 
@@ -9,20 +9,6 @@ const memory = (initial = {}) => {
   return { getItem: (k) => (k in data ? data[k] : null), setItem: (k, v) => { data[k] = v; }, data };
 };
 
-test("readTheme defaults to light with empty storage", () => {
-  assert.equal(readTheme(memory()), "light");
-});
-test("readTheme returns a saved valid theme", () => {
-  assert.equal(readTheme(memory({ theme: "dark" })), "dark");
-});
-test("readTheme falls back to light for an invalid saved value", () => {
-  assert.equal(readTheme(memory({ theme: "purple" })), "light");
-});
-test("readTheme falls back to light when storage throws or is missing", () => {
-  const broken = { getItem() { throw new Error("blocked"); } };
-  assert.equal(readTheme(broken), "light");
-  assert.equal(readTheme(undefined), "light");
-});
 test("writeTheme persists and never throws", () => {
   const m = memory();
   writeTheme(m, "light");

@@ -32,6 +32,6 @@ npm test          # node:test via scripts/test.mjs (uses the esbuild that ships 
 - `src/lib/pictures.js`: the front views of all objects share one small file, `public/objects/fronts.webp`, which loads first. The sheets with every angle follow one at a time. If you change an object, rebuild `fronts.webp` too (middle angle of each `<id>-s.webp`, 132 px each, in the order listed there).
 - `src/lib/arrive.js` lets all objects settle in together once they can be shown.
 - Changing the theme fades the whole page as one picture (`src/hooks/useTheme.js`).
-- The theme is light by default. The toggle saves a visitor's choice in their browser.
+- The theme is dark by default. The toggle saves a visitor's choice in their browser.
 
 `docs/` holds the design record.

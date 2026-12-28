@@ -673,6 +673,9 @@ footer.bar {
 [data-theme="dark"] :is([data-object="auto"], [data-object="lift"]) canvas {
   filter: brightness(1.55);
 }
+[data-theme="dark"] .ground:is([data-object="auto"], [data-object="lift"]) canvas {
+  filter: brightness(1.15); /* the ground behind the large ones is lighter already */
+}
 
 @media (max-width: 600px) {
   .view {
