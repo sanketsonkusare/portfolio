@@ -11,7 +11,7 @@ export const jobs = [
     object: "devrev",
     company: "DevRev",
     role: "Forward Deployed Engineer",
-    dates: "APR 26-present",
+    dates: "apr 26-present",
     points: [
       "One scheduled workflow replaced three connectors: BigQuery, Snowflake and PostgREST. It registered 167 datasets with no failures.",
       "A read-only BigQuery connector in TypeScript that never copies the data. An LLM classifies the tables, and access rights carry over.",
@@ -23,7 +23,7 @@ export const jobs = [
     object: "voice",
     company: "Scrobits Technologies",
     role: "AI Engineer",
-    dates: "AUG 25-MAR 26",
+    dates: "aug 25-mar 26",
     points: [
       "A voice assistant that changes the website from spoken requests, in production.",
       "A support chatbot made of several agents, with 95% routing accuracy and 40% lower latency.",
@@ -35,7 +35,7 @@ export const jobs = [
     object: "pose",
     company: "Manastik",
     role: "Machine Learning Intern",
-    dates: "NOV 23-APR 24",
+    dates: "nov 23-apr 24",
     points: [
       "A MediaPipe pose model running on TFLite, with 93% accuracy.",
       "A repetition counter trained on more than 10,000 images.",
@@ -46,7 +46,7 @@ export const jobs = [
     object: "cells",
     company: "Rubixe",
     role: "Data Science Consultant",
-    dates: "DEC 22-MAY 23",
+    dates: "dec 22-may 23",
     points: [
       "Cleaned and checked more than 3GB of raw client data.",
       "Built and tuned more than 10 machine learning models."
