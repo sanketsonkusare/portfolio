@@ -1,14 +1,5 @@
-const THEMES = ["dark", "light"];
-export const DEFAULT_THEME = "light";
-
-export function readTheme(storage) {
-  try {
-    const saved = storage?.getItem("theme");
-    return THEMES.includes(saved) ? saved : DEFAULT_THEME;
-  } catch {
-    return DEFAULT_THEME;
-  }
-}
+// index.html applies a saved theme before the first paint; keep its default the same as this one.
+export const DEFAULT_THEME = "dark";
 
 export function writeTheme(storage, theme) {
   try {
