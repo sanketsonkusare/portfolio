@@ -69,3 +69,13 @@ test("the GitHub graph draws one square per day, with a total", () => {
   assert.match(html, /898 contributions in the last year/);
   assert.match(render(<GitHubActivity username="sanketsonkusare" />), /Loading/);
 });
+
+test("every link opens in a new tab, except email and the phrases that open a story", () => {
+  const pages = render(<App />) + render(<Story id="mail" story={stories.mail} onClose={noop} />) + render(<Story id="aroven" story={stories.aroven} onClose={noop} />);
+  const links = pages.match(/<a [^>]*>/g);
+  assert.ok(links.length > 20);
+  for (const a of links) {
+    const stays = /href="(mailto:|#)/.test(a);
+    assert.equal(/target="_blank"/.test(a) && /rel="noopener noreferrer"/.test(a), !stays, a);
+  }
+});

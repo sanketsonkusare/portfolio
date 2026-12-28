@@ -1,4 +1,5 @@
 import { about, github, jobs, projects, studies, tools } from "../data/long.js";
+import { linkTo } from "../lib/links.js";
 import GitHubActivity from "./GitHubActivity.jsx";
 import Object3D from "./Object3D.jsx";
 
@@ -39,7 +40,7 @@ export default function Long({ open = true }) {
           </div>
         </div>
       </Part>
-      <Part title="GitHub" link={<a href={`https://github.com/${github}`}>@{github}</a>}>
+      <Part title="GitHub" link={<a {...linkTo(`https://github.com/${github}`)}>@{github}</a>}>
         <GitHubActivity username={github} open={open} />
       </Part>
       <Part title="Work">
@@ -70,7 +71,7 @@ export default function Long({ open = true }) {
             <p>{p.text}</p>
             <div>
               {p.links.map((l) => (
-                <a key={l.href} href={l.href} aria-label={`${p.name}: ${l.label}`}>
+                <a key={l.href} {...linkTo(l.href)} aria-label={`${p.name}: ${l.label}`}>
                   {l.label}
                 </a>
               ))}

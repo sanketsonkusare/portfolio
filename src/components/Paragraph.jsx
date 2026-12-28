@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { stories } from "../data/letter.js";
+import { linkTo } from "../lib/links.js";
 import { preload } from "../lib/objectView.js";
 import Fold from "./Fold.jsx";
 import Object3D from "./Object3D.jsx";
@@ -63,7 +64,7 @@ export default function Paragraph({ parts, firstOrder }) {
           const story = stories[id];
           const link = Boolean(story.href);
           const behaviour = link
-            ? { href: story.href }
+            ? linkTo(story.href)
             : {
                 href: `#${id}`,
                 role: "button",

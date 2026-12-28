@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { contactLinks, person } from "../data/contact.js";
+import { linkTo } from "../lib/links.js";
 import ContactIcon from "./ContactIcon.jsx";
 import Stage from "./Stage.jsx";
 
@@ -50,7 +51,7 @@ function Contact() {
         {contactLinks
           .filter((l) => l.id !== "email")
           .map((l) => (
-            <a key={l.id} href={l.href} aria-label={l.label} title={l.label}>
+            <a key={l.id} {...linkTo(l.href)} aria-label={l.label} title={l.label}>
               <ContactIcon id={l.id} />
             </a>
           ))}
@@ -79,7 +80,7 @@ export default function Story({ id, story, onClose }) {
         {story.links.length > 0 && (
           <div className="story-links">
             {story.links.map((l) => (
-              <a key={l.href} href={l.href}>
+              <a key={l.href} {...linkTo(l.href)}>
                 {l.label}
               </a>
             ))}
