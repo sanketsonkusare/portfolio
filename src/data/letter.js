@@ -47,7 +47,7 @@ export const stories = {
       },
       {
         label: "When",
-        value: "April 2026 to now"
+        value: "apr 26-present"
       }
     ],
     text: "Customers keep their data in BigQuery, Snowflake and Postgres. I build what brings it into DevRev. One of my workflows replaced three separate connectors. It has registered 167 datasets without a failure.",
@@ -65,7 +65,7 @@ export const stories = {
       },
       {
         label: "When",
-        value: "August 2025 to March 2026"
+        value: "aug 25-mar 26"
       }
     ],
     text: "You say what you want, and the page changes to match. I also built a support chatbot there. It sent 95% of questions to the right place and cut the response time by 40%.",
@@ -83,7 +83,7 @@ export const stories = {
       },
       {
         label: "When",
-        value: "November 2023 to April 2024"
+        value: "nov 23-apr 24"
       }
     ],
     text: "It finds your joints, recognises the pose and scores it while you hold it. It runs live inside a yoga app, with 93% accuracy.",

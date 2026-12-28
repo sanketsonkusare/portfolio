@@ -153,12 +153,12 @@ export const projects = [
 
 export const studies = [
   {
-    name: "MTech, Data Science and Analytics",
+    name: "M.Tech, Data Science and Analytics",
     text: "MIT World Peace University",
     dates: "2023-2025"
   },
   {
-    name: "BE, Computer Engineering",
+    name: "B.Tech, Computer Engineering",
     text: "Savitribai Phule Pune University",
     dates: "2019-2023"
   }

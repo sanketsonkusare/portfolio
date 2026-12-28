@@ -642,6 +642,10 @@ footer.bar {
 }
 
 @media (max-width: 600px) {
+  .view {
+    text-align: left; /* justified lines leave wide gaps on a narrow screen */
+    hyphens: manual;
+  }
   .story {
     grid-template-columns: minmax(0, 1fr);
     gap: 14px;
