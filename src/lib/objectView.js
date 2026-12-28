@@ -1,6 +1,7 @@
 // Draws one 3D object and leans it a few degrees towards the cursor (or with the scroll on touch).
 // Each object is a sheet of 25 pre-rendered angles, 1.5 degrees apart, blended so the turn looks continuous.
 import { BARS, BONES, jointsAt } from "./camera.js";
+import { drawFront, fronts, large, largeSheet, sheet } from "./pictures.js";
 
 const STEP = 1.5;
 const FRAMES = 25;
@@ -20,26 +21,7 @@ export function framesFor(yaw) {
   return { index, mix: at - index };
 }
 
-// ---- pictures, each loaded once
-const pictures = new Map();
-function picture(name) {
-  if (!pictures.has(name)) {
-    const image = new Image();
-    const entry = { image, ready: false, waiting: new Set() };
-    image.src = `/objects/${name}.webp`;
-    image.decode().then(
-      () => {
-        entry.ready = true;
-        entry.waiting.forEach((f) => f());
-        entry.waiting.clear();
-      },
-      () => {},
-    );
-    pictures.set(name, entry);
-  }
-  return pictures.get(name);
-}
-export const preload = (id) => id !== "me" && picture(id);
+export const preload = (id) => id !== "me" && large(id);
 
 // ---- one animation loop for everything, which stops when nothing moves
 const views = new Set();
@@ -71,35 +53,32 @@ const onScroll = () => cursor === null && aimAll();
 
 export class ObjectView {
   /** @param {HTMLCanvasElement|HTMLImageElement} el  @param {string} id  @param {{large?: boolean, start?: number}} options */
-  constructor(el, id, { large = false, start = 0 } = {}) {
-    Object.assign(this, { el, id, large, target: 0, speed: 0, time: 0, joints: 0, dragging: false });
+  constructor(el, id, { large: big = false, start = 0 } = {}) {
+    Object.assign(this, { el, id, large: big, target: 0, speed: 0, time: 0, joints: 0, dragging: false });
     this.still = reducedMotion();
-    this.bars = large && id === "voice";
+    this.bars = big && id === "voice";
     this.yaw = this.still || this.bars ? 0 : start;
     if (id !== "me") {
       this.context = el.getContext("2d");
-      const name = id + (large ? "-turn" : "-s");
-      const wait = large && !pictures.get(name)?.ready;
-      this.sheet = wait ? { ready: false, waiting: new Set() } : picture(name);
-      this.front = large ? picture(id) : this.sheet;
-      if (wait) {
-        this.yaw = 0; // only the front is there until then
-        this.timer = setTimeout(() => {
-          this.sheet = picture(name);
-          const start = () => {
-            this.redraw();
-            this.aim();
-            wake(this);
-          };
-          if (this.sheet.ready) start();
-          else this.sheet.waiting.add((this.starter = start));
-        }, SHEET_WAIT);
-      }
+      this.sheet = big ? largeSheet(id) : sheet(id);
+      this.front = big ? large(id) : fronts();
       this.redraw = () => {
         this.drawn = "";
         this.draw();
       };
-      for (const p of new Set([this.sheet, this.front])) if (!p.ready) p.waiting.add(this.redraw);
+      if (!this.front.ready) this.front.waiting.add(this.redraw);
+      if (big && !fronts().ready) fronts().waiting.add(this.redraw);
+      if (!this.sheet.ready) {
+        // Only the front is there. It starts to turn, from rest, when its sheet arrives.
+        if (!this.bars) this.yaw = 0;
+        this.begin = () => {
+          this.redraw();
+          this.aim();
+          wake(this);
+        };
+        this.sheet.waiting.add(this.begin);
+        if (big) this.timer = setTimeout(this.sheet.load, SHEET_WAIT);
+      }
     }
     if (!views.size && !this.still) {
       addEventListener("pointermove", onPointer, { passive: true });
@@ -115,9 +94,9 @@ export class ObjectView {
     clearTimeout(this.timer);
     views.delete(this);
     moving.delete(this);
-    this.sheet?.waiting.delete(this.redraw);
-    this.sheet?.waiting.delete(this.starter);
+    this.sheet?.waiting.delete(this.begin);
     this.front?.waiting.delete(this.redraw);
+    fronts().waiting.delete(this.redraw);
     if (!views.size) {
       removeEventListener("pointermove", onPointer);
       removeEventListener("scroll", onScroll);
@@ -162,10 +141,7 @@ export class ObjectView {
       this.draw();
       return false;
     }
-    if (this.large && !this.bars && this.sheet && !this.sheet.ready) {
-      this.draw();
-      return false; // it starts to turn, from rest, when its sheet arrives
-    }
+    if (!this.bars && this.sheet && !this.sheet.ready) return false;
     this.speed += (26 * (this.target - this.yaw) - 10.4 * this.speed) * dt;
     this.yaw += this.speed * dt;
     let busy = Math.abs(this.target - this.yaw) > 0.01 || Math.abs(this.speed) > 0.01;
@@ -196,7 +172,8 @@ export class ObjectView {
     }
     if (!sheet.ready) {
       c.clearRect(0, 0, w, w);
-      if (front.ready) c.drawImage(front.image, 0, 0, w, w);
+      if (this.large && front.ready) c.drawImage(front.image, 0, 0, w, w);
+      else drawFront(c, this.id, w);
       return;
     }
     const { index, mix } = framesFor(this.yaw);

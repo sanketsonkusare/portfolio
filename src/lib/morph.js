@@ -116,6 +116,9 @@ const fadeOut = (time) => 1 - clamp(time / 180);
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 let finish = null; // ends the running change at once
 
+/** Lands a running flight now. */
+export const landNow = () => finish?.();
+
 /** What each pair does on its way. */
 const kindOf = ({ from, to, extra, growing }) => (!from ? "arrives" : !to ? "leaves" : !extra ? "moves" : growing ? "splits" : "merges");
 
@@ -218,6 +221,7 @@ function fly({ host, area, letters, pictures, hide, reveal = true, running = [] 
  */
 export function morph(from, to, update) {
   finish?.();
+  document.documentElement.classList.remove("arriving");
   const swap = () => {
     flushSync(update);
     scrollTo(0, 0);
@@ -287,6 +291,7 @@ function stageOf(story) {
  */
 export function morphStory(section, phrase, opening, update) {
   finish?.();
+  document.documentElement.classList.remove("arriving");
   const old = section.querySelector(".fold.open .story");
   if (still() || (!opening && !old)) return flushSync(update);
 

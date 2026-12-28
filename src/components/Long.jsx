@@ -31,7 +31,7 @@ export default function Long({ open = true, load = true }) {
       <Part title="About">
         <div className="about">
           <div className="portrait" role="img" aria-label="Portrait of Sanket">
-            <Object3D id="me" />
+            <Object3D id="me" src="/objects/me.webp" urgent={open} />
           </div>
           <div>
             {about.map((p) => (
@@ -47,7 +47,7 @@ export default function Long({ open = true, load = true }) {
         {jobs.map((job, i) => (
           <article className="job" key={job.company}>
             <div className="job-object">
-              <Object3D id={job.object} tall={1.3} order={i} />
+              <Object3D id={job.object} tall={1.3} order={i + 1} />
             </div>
             <div>
               <div className="line">

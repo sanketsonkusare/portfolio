@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { useContributions } from "../hooks/useContributions.js";
 import { describeDay, emptyYear, monthLabels, toWeeks } from "../lib/contrib.js";
 
@@ -12,6 +12,9 @@ const WEEKDAYS = [
   [5, "Fri"],
 ];
 
+const SOME_YEAR = emptyYear(new Date("2026-01-03"));
+const never = () => () => {};
+
 /**
  * The last year of GitHub contributions. It loads once `load` is true; `open` says whether it is on screen.
  * `data` ({ total, days }) skips the network; tests use it.
@@ -19,9 +22,11 @@ const WEEKDAYS = [
 export default function GitHubActivity({ username, open = true, load = true, data }) {
   const live = useContributions(username, Boolean(data) || !load);
   const { status, total, days: loaded } = data ? { status: "ready", ...data } : live;
-  const days = useMemo(() => (loaded.length ? loaded : emptyYear()), [loaded]);
+  // The page is built on one day and opened on another, so the grid only gets its dates in the browser.
+  const dated = useSyncExternalStore(never, () => true, () => false);
+  const days = useMemo(() => (loaded.length ? loaded : dated ? emptyYear() : SOME_YEAR), [loaded, dated]);
   const weeks = useMemo(() => toWeeks(days), [days]);
-  const months = useMemo(() => monthLabels(weeks), [weeks]);
+  const months = useMemo(() => (dated || data ? monthLabels(weeks) : []), [weeks, dated, data]);
   const scroller = useRef(null);
   const ready = status === "ready";
 

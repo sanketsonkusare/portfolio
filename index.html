@@ -8,11 +8,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
   <script>
-    // Apply a saved theme before the first paint. Light is the default.
-    try {
-      if (localStorage.getItem("theme") === "dark") document.documentElement.dataset.theme = "dark";
-    } catch { /* storage blocked: stay light */ }
+    // Before the first paint: apply a saved theme (light is the default), and hold the objects back for
+    // their entrance. If the page's script never comes, they appear anyway.
+    (function (root) {
+      try {
+        if (localStorage.getItem("theme") === "dark") root.dataset.theme = "dark";
+      } catch (e) { /* storage blocked: stay light */ }
+      root.classList.add("waiting");
+      setTimeout(function () { root.classList.remove("waiting"); }, 6000);
+    })(document.documentElement);
   </script>
+  <link rel="preload" href="/src/assets/fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/objects/fronts.webp" as="image" type="image/webp" fetchpriority="high" />
 
   <!-- SEO -->
   <title>Sanket Sonkusare | Forward Deployed Engineer</title>
@@ -50,6 +57,16 @@
 
 <body>
   <div id="root"></div>
+  <script>
+    // Some hosts answer every address with the front page. If this is the wrong version, start empty.
+    (function (root) {
+      var wanted = /^\/(long|experience|projects)\/?$/.test(location.pathname) ? "long" : "short";
+      if (root.dataset.view && root.dataset.view !== wanted) {
+        root.textContent = "";
+        delete root.dataset.view;
+      }
+    })(document.getElementById("root"));
+  </script>
   <script type="module" src="/src/main.jsx"></script>
 </body>
 

@@ -4,7 +4,7 @@ import Header from "./components/Header.jsx";
 import Letter from "./components/Letter.jsx";
 import Long from "./components/Long.jsx";
 import { useTheme } from "./hooks/useTheme.js";
-import { morph } from "./lib/morph.js";
+import { landNow, morph } from "./lib/morph.js";
 import { pathFor, viewFor } from "./lib/paths.js";
 
 export default function App({ path = "/" }) {
@@ -38,11 +38,15 @@ export default function App({ path = "/" }) {
     return () => removeEventListener("popstate", onMove);
   }, [show]);
 
+  const toggleTheme = () => {
+    landNow(); // letters in flight carry the old colours
+    toggle();
+  };
   const panel = (id) => ({ id: `view-${id}`, className: "view", ref: (el) => void (panels.current[id] = el), hidden: view !== id });
 
   return (
     <div className="page">
-      <Header theme={theme} onToggleTheme={toggle} view={view} onChangeView={change} />
+      <Header theme={theme} onToggleTheme={toggleTheme} view={view} onChangeView={change} />
       <main>
         <div {...panel("short")}>
           <Letter />

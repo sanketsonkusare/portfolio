@@ -4,6 +4,15 @@
   font-display: swap;
   font-weight: 300 800;
 }
+/* stands in for the moment before Host Grotesk arrives, stretched to the same size so nothing jumps */
+@font-face {
+  font-family: "Host Grotesk Stand-in";
+  src: local("Arial"), local("Roboto"), local("Liberation Sans");
+  size-adjust: 102.7%;
+  ascent-override: 99.3%;
+  descent-override: 31.2%;
+  line-gap-override: 0%;
+}
 
 :root {
   color-scheme: light;
@@ -36,11 +45,10 @@ html {
   background: var(--page);
   overflow-x: clip;
   scrollbar-gutter: stable;
-  transition: background-color 0.35s;
 }
 body {
   margin: 0;
-  font: 400 15px/1.6 "Host Grotesk", system-ui, sans-serif;
+  font: 400 15px/1.6 "Host Grotesk", "Host Grotesk Stand-in", system-ui, sans-serif;
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -150,9 +158,18 @@ main {
     scale 0.3s var(--ease),
     opacity 0.6s;
 }
-.object.settling > * {
+/* the entrance, see lib/arrive.js */
+.waiting .object > * {
   opacity: 0;
-  translate: 0 -0.16em;
+}
+.arriving .object > * {
+  animation: settle 0.6s var(--ease) calc(var(--order) * 48ms) backwards;
+}
+@keyframes settle {
+  from {
+    opacity: 0;
+    translate: 0 -0.16em;
+  }
 }
 .phrase:hover .object > * {
   translate: 0 -0.05em;
@@ -634,6 +651,22 @@ footer.bar {
   .letter:has(.phrase:hover) .phrase:not(:hover, [aria-expanded="true"]) .object {
     opacity: 0.4;
   }
+}
+
+/* changing the theme: the whole page fades as one picture, see hooks/useTheme.js */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.45s;
+  animation-timing-function: ease-in-out;
+}
+.dimming *,
+.dimming *::before {
+  transition: none !important;
+}
+.dimming-slowly,
+.dimming-slowly *,
+.dimming-slowly *::before {
+  transition: color 0.4s ease-in-out, background-color 0.4s ease-in-out, border-color 0.4s ease-in-out, fill 0.4s ease-in-out !important;
 }
 
 /* black objects need a little more light to stand out from a dark page */
