@@ -1,18 +1,31 @@
+import { useState } from "react";
 import Footer from "./components/Footer.jsx";
 import Header from "./components/Header.jsx";
 import Letter from "./components/Letter.jsx";
-import More from "./components/More.jsx";
+import Long from "./components/Long.jsx";
 import { useTheme } from "./hooks/useTheme.js";
-import { opensMore } from "./lib/paths.js";
+import { viewFor } from "./lib/paths.js";
 
 export default function App({ path = "/" }) {
   const { theme, toggle } = useTheme();
+  const [view, setView] = useState(() => viewFor(path));
+
+  const change = (next) => {
+    setView(next);
+    window.scrollTo(0, 0);
+  };
+  const panel = (id) => ({ role: "tabpanel", id: `view-${id}`, "aria-labelledby": `tab-${id}`, className: "view", hidden: view !== id });
+
   return (
     <div className="page">
-      <Header theme={theme} onToggleTheme={toggle} />
+      <Header theme={theme} onToggleTheme={toggle} view={view} onChangeView={change} />
       <main>
-        <Letter />
-        <More startOpen={opensMore(path)} />
+        <div {...panel("default")}>
+          <Letter />
+        </div>
+        <div {...panel("long")}>
+          <Long />
+        </div>
       </main>
       <Footer />
     </div>

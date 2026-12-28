@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readTheme, writeTheme, otherTheme } from "./theme.js";
-import { opensMore } from "./paths.js";
+import { viewFor } from "./paths.js";
 
 const memory = (initial = {}) => {
   const data = { ...initial };
@@ -33,7 +33,7 @@ test("otherTheme flips", () => {
   assert.equal(otherTheme("light"), "dark");
 });
 
-test("old page links open the page with More unfolded", () => {
-  for (const p of ["/experience", "/projects", "/projects/"]) assert.ok(opensMore(p), p);
-  for (const p of ["/", "/blogs", "/experience/x"]) assert.ok(!opensMore(p), p);
+test("old page links open the Long tab", () => {
+  for (const p of ["/experience", "/projects", "/projects/"]) assert.equal(viewFor(p), "long", p);
+  for (const p of ["/", "/blogs", "/experience/x"]) assert.equal(viewFor(p), "default", p);
 });

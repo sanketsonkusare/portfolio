@@ -15,7 +15,7 @@ export default function Stage({ id, alt }) {
     const layout = () => {
       const [w, h] = [g.offsetWidth, g.offsetHeight];
       if (!w) return;
-      g.style.clipPath = smoothCorners(w, h, 58);
+      g.style.clipPath = smoothCorners(w, h, 40);
       const { size, left, top } = stageLayout(id, w, h);
       Object.assign(el.style, { width: `${size}px`, height: `${size}px`, left: `${left}px`, top: `${top}px` });
       view.resize(size);

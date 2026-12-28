@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { letter, stories } from "./letter.js";
-import { jobs, projects } from "./more.js";
+import { jobs, projects } from "./long.js";
 import { OBJECTS } from "../lib/objects.js";
 
 const phrases = letter.flat().filter((p) => typeof p === "object");

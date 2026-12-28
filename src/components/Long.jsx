@@ -1,6 +1,4 @@
-import { useRef, useState } from "react";
-import { jobs, projects, studies, tools } from "../data/more.js";
-import Fold from "./Fold.jsx";
+import { jobs, projects, studies, tools } from "../data/long.js";
 import Object3D from "./Object3D.jsx";
 
 const Part = ({ title, children }) => (
@@ -18,7 +16,8 @@ const Rows = ({ items }) =>
     </p>
   ));
 
-function Content() {
+/** The Long tab: work history, projects, studies and tools. */
+export default function Long() {
   return (
     <>
       <Part title="Work">
@@ -63,29 +62,5 @@ function Content() {
         <Rows items={tools} />
       </Part>
     </>
-  );
-}
-
-/** Work history, projects, studies and tools, folded away until the visitor asks. */
-export default function More({ startOpen = false }) {
-  const [open, setOpen] = useState(startOpen);
-  const root = useRef(null);
-
-  const toggle = () => {
-    setOpen(!open);
-    if (open) return;
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setTimeout(() => root.current?.scrollIntoView({ behavior: still ? "auto" : "smooth" }), 60);
-  };
-
-  return (
-    <section className="more" ref={root}>
-      <button type="button" className="more-toggle" aria-expanded={open} aria-controls="more" onClick={toggle}>
-        {open ? "Less" : "More"}
-      </button>
-      <Fold open={open} id="more">
-        <Content />
-      </Fold>
-    </section>
   );
 }

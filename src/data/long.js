@@ -1,4 +1,4 @@
-// What unfolds under the letter when a visitor presses "More".
+// The Long tab.
 export const jobs = [
   {
     object: "devrev",

@@ -2,10 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
 import { letter } from "../data/letter.js";
+import App from "../App.jsx";
 import Footer from "./Footer.jsx";
 import Header from "./Header.jsx";
 import Letter from "./Letter.jsx";
-import More from "./More.jsx";
 import Story from "./Story.jsx";
 import { stories } from "../data/letter.js";
 import ThemeToggle from "./ThemeToggle.jsx";
@@ -32,16 +32,17 @@ test("a story shows its facts and links; the mail story offers copying", () => {
   assert.match(render(<Story id="mail" story={stories.mail} onClose={noop} />), /Copy the address/);
 });
 test("the header shows the name and the theme button", () => {
-  const html = render(<Header theme="light" onToggleTheme={noop} />);
+  const html = render(<Header theme="light" onToggleTheme={noop} view="default" onChangeView={noop} />);
   assert.match(html, /<h1>.*Sanket Sonkusare<\/h1>/);
   assert.match(html, /Switch to dark theme/);
 });
-test("More is folded away by default, with work before projects", () => {
-  const html = render(<More />);
-  assert.match(html, /aria-expanded="false"[^>]*>More</);
-  assert.match(html, /class="fold"/);
+test("the page opens on the Default tab, with Long hidden and complete", () => {
+  const html = render(<App />);
+  assert.match(html, /aria-selected="true"[^>]*>Default</);
+  assert.match(html, /aria-selected="false"[^>]*>Long</);
+  assert.match(html, /id="view-long"[^>]*hidden=""/);
   assert.ok(html.indexOf("Rubixe") < html.indexOf("Wordwave"));
-  assert.match(render(<More startOpen />), /aria-expanded="true"[^>]*>Less</);
+  assert.match(render(<App path="/projects" />), /aria-selected="true"[^>]*>Long</);
 });
 test("the footer has every contact link", () => {
   const html = render(<Footer />);
