@@ -27,14 +27,20 @@ export default function Paragraph({ parts, firstOrder }) {
     return () => cancelAnimationFrame(frame);
   }, [active]);
 
-  // Bring the story into view if it opened below the fold.
+  // Bring the story into view if it opened below the fold. The page may still be too short to
+  // scroll that far, so look again once the story has unfolded.
   useEffect(() => {
     if (!open) return;
     const el = root.current;
-    const fold = el.querySelector(".fold");
-    const below = fold.getBoundingClientRect().top + fold.firstElementChild.scrollHeight + 20 - innerHeight;
-    const above = el.getBoundingClientRect().top - 20;
-    if (below > 0 && above > 0) scrollBy({ top: Math.min(below, above), behavior: still() ? "auto" : "smooth" });
+    const reveal = () => {
+      const fold = el.querySelector(".fold");
+      const below = fold.getBoundingClientRect().top + fold.firstElementChild.scrollHeight + 20 - innerHeight;
+      const above = el.getBoundingClientRect().top - 20;
+      if (below > 0 && above > 0) scrollBy({ top: Math.min(below, above), behavior: still() ? "auto" : "smooth" });
+    };
+    reveal();
+    const again = setTimeout(reveal, 640);
+    return () => clearTimeout(again);
   }, [open, shown]);
 
   const close = () => {
