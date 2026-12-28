@@ -13,11 +13,11 @@ const WEEKDAYS = [
 ];
 
 /**
- * The last year of GitHub contributions. It loads the first time `open` is true.
+ * The last year of GitHub contributions. It loads once `load` is true; `open` says whether it is on screen.
  * `data` ({ total, days }) skips the network; tests use it.
  */
-export default function GitHubActivity({ username, open = true, data }) {
-  const live = useContributions(username, Boolean(data) || !open);
+export default function GitHubActivity({ username, open = true, load = true, data }) {
+  const live = useContributions(username, Boolean(data) || !load);
   const { status, total, days: loaded } = data ? { status: "ready", ...data } : live;
   const days = useMemo(() => (loaded.length ? loaded : emptyYear()), [loaded]);
   const weeks = useMemo(() => toWeeks(days), [days]);

@@ -26,7 +26,8 @@ npm test          # node:test via scripts/test.mjs (uses the esbuild that ships 
 - `src/lib/objectView.js` draws the objects. Each one is a sheet of 25 pre-rendered angles in `public/objects/`, blended so it leans smoothly towards the cursor, or with the scroll on touch. It never bounces, and it stays still for visitors who prefer reduced motion.
 - `public/objects/`: `<id>-s.webp` is the small sheet used in the text, `<id>.webp` and `<id>-turn.webp` are the large picture and sheet used in a story.
 - `src/components/Paragraph.jsx` handles pressing a phrase and opening its story.
-- `src/components/GitHubActivity.jsx` draws the last year of contributions. The visitor's browser loads the numbers from github-contributions-api.jogruber.de when Long is opened, so they stay current.
+- `src/components/GitHubActivity.jsx` draws the last year of contributions. The visitor's browser loads the numbers from github-contributions-api.jogruber.de shortly after the page opens, so they stay current.
+- `src/lib/morph.js` flies the letters and objects between Default and Long. It draws them on one canvas, then hands over to the real text.
 - The theme is light by default. The toggle saves a visitor's choice in their browser.
 
 `docs/` holds the design record.

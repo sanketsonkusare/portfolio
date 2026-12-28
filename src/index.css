@@ -35,6 +35,7 @@
 html {
   background: var(--page);
   overflow-x: clip;
+  scrollbar-gutter: stable;
   transition: background-color 0.35s;
 }
 body {
@@ -342,7 +343,7 @@ nav a,
   align-items: start;
 }
 .portrait {
-  font-size: 100px;
+  font-size: clamp(152px, 208px - 5vw, 168px); /* as tall as the text beside it */
   line-height: 1;
   height: 1.28em;
   display: flex;
@@ -579,13 +580,29 @@ footer.bar {
   color: var(--ink);
   background: var(--hover);
 }
-.view {
-  animation: appear 0.45s var(--ease);
+/* While the letters fly between the tabs (lib/morph.js), the real text waits unseen under the canvas. */
+.morph {
+  position: absolute;
+  inset: 0 auto auto 0;
+  pointer-events: none;
 }
-@keyframes appear {
-  from {
-    opacity: 0;
-  }
+.morphing :not(.object, .object *) {
+  color: transparent !important;
+  text-decoration-color: transparent !important;
+  transition: none !important;
+}
+.landing :not(.activity-scroll, .legend i) {
+  transition: none !important;
+}
+.job li::before,
+.activity-scroll,
+.legend i {
+  transition: opacity 0.35s;
+}
+.morphing .job li::before,
+.morphing .activity-scroll,
+.morphing .legend i {
+  opacity: 0;
 }
 .bar nav,
 .bar .theme-toggle {
@@ -642,12 +659,12 @@ footer.bar {
     padding: 0 9px;
   }
   .about {
-    gap: 18px;
-    text-align: left; /* too narrow beside the picture to justify */
-    hyphens: manual;
+    display: block; /* the text runs beside the picture, then under it */
   }
   .portrait {
-    font-size: 72px;
+    float: left;
+    font-size: 104px;
+    margin: 0 20px 2px 0;
   }
   .job {
     grid-template-columns: 48px minmax(0, 1fr);

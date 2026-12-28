@@ -25,7 +25,7 @@ const Rows = ({ items }) =>
   ));
 
 /** The Long tab: about, with the portrait, GitHub activity, work history, projects, studies and tools. */
-export default function Long({ open = true }) {
+export default function Long({ open = true, load = true }) {
   return (
     <>
       <Part title="About">
@@ -41,7 +41,7 @@ export default function Long({ open = true }) {
         </div>
       </Part>
       <Part title="GitHub" link={<a {...linkTo(`https://github.com/${github}`)}>@{github}</a>}>
-        <GitHubActivity username={github} open={open} />
+        <GitHubActivity username={github} open={open} load={load} />
       </Part>
       <Part title="Work">
         {jobs.map((job, i) => (
