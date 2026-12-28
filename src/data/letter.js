@@ -160,24 +160,7 @@ export const stories = {
     alt: "Envelope",
     facts: [],
     text: "",
-    links: [
-      {
-        label: "LinkedIn",
-        href: "https://www.linkedin.com/in/sanketsonkusare/"
-      },
-      {
-        label: "GitHub",
-        href: "https://github.com/sanketsonkusare"
-      },
-      {
-        label: "X",
-        href: "https://x.com/sassysanket"
-      },
-      {
-        label: "Instagram",
-        href: "https://www.instagram.com/sassysanket/"
-      }
-    ]
+    links: []
   },
   cv: {
     tint: "#ebf2ef",

@@ -1,36 +1,65 @@
-import { useState } from "react";
-import { person } from "../data/contact.js";
+import { useEffect, useRef, useState } from "react";
+import { contactLinks, person } from "../data/contact.js";
+import ContactIcon from "./ContactIcon.jsx";
 import Stage from "./Stage.jsx";
 
-function Address() {
+/** The email address with a copy button beside it, then the social links as icons. */
+function Contact() {
+  const address = useRef(null);
+  const [copied, setCopied] = useState(false);
   const [user, domain] = person.email.split("@");
-  return (
-    <a href={`mailto:${person.email}`}>
-      {user}
-      <wbr />@{domain}
-    </a>
-  );
-}
 
-function CopyAddress() {
-  const [label, setLabel] = useState("Copy the address");
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(timer);
+  }, [copied]);
+
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(person.email);
-      setLabel("Address copied");
+      setCopied(true);
     } catch {
-      setLabel("Couldn’t copy. Select the address instead");
+      getSelection().selectAllChildren(address.current); // copying is blocked: select it, ready for a manual copy
     }
   };
   return (
-    <button type="button" onClick={copy} aria-live="polite">
-      {label}
-    </button>
+    <>
+      <p className="address">
+        <a ref={address} href={`mailto:${person.email}`}>
+          {user}
+          <wbr />@{domain}
+        </a>
+        <button type="button" onClick={copy} aria-label="Copy email address" title="Copy">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            {copied ? (
+              <path d="M5 12.5l4.5 4.5L19 7.5" />
+            ) : (
+              <>
+                <rect x="8.5" y="8.5" width="12" height="12" rx="3.2" />
+                <path d="M15.5 5.2A2.7 2.7 0 0 0 12.8 3.5H6.2a2.7 2.7 0 0 0-2.7 2.7v6.6a2.7 2.7 0 0 0 1.7 2.7" />
+              </>
+            )}
+          </svg>
+        </button>
+        <span className="spoken" role="status">
+          {copied && "Email address copied"}
+        </span>
+      </p>
+      <nav aria-label="Social links">
+        {contactLinks
+          .filter((l) => l.id !== "email")
+          .map((l) => (
+            <a key={l.id} href={l.href} aria-label={l.label} title={l.label}>
+              <ContactIcon id={l.id} />
+            </a>
+          ))}
+      </nav>
+    </>
   );
 }
 
 export default function Story({ id, story, onClose }) {
-  const mail = id === "mail";
   return (
     <div className="story" style={{ "--tint": story.tint, "--tint-dark": story.darkTint }}>
       <Stage id={id} alt={story.alt} />
@@ -46,10 +75,9 @@ export default function Story({ id, story, onClose }) {
             ))}
           </dl>
         )}
-        <p>{mail ? <Address /> : story.text}</p>
-        {(mail || story.links.length > 0) && (
+        {id === "mail" ? <Contact /> : <p>{story.text}</p>}
+        {story.links.length > 0 && (
           <div className="story-links">
-            {mail && <CopyAddress />}
             {story.links.map((l) => (
               <a key={l.href} href={l.href}>
                 {l.label}

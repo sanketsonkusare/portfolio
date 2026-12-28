@@ -238,6 +238,45 @@ main {
   max-width: 33em;
   margin-top: 4px;
 }
+.address {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.address button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  color: var(--mut);
+  transition:
+    color 0.2s,
+    background 0.2s;
+}
+.address svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.spoken {
+  position: absolute;
+  clip-path: inset(50%);
+}
+.story nav {
+  display: flex;
+  gap: 2px;
+  margin: 4px 0 0 -11px; /* the first icon, not its button, meets the edge */
+}
+.story nav svg {
+  width: 18px;
+  height: 18px;
+}
 .story-links {
   display: flex;
   flex-wrap: wrap;
@@ -245,7 +284,6 @@ main {
   margin-top: 10px;
 }
 .story a,
-.story-links button,
 .project a,
 .part-head a {
   text-decoration: underline;
@@ -255,7 +293,6 @@ main {
   transition: text-decoration-color 0.2s;
 }
 .story a:hover,
-.story-links button:hover,
 .project a:hover,
 .part-head a:hover {
   text-decoration-color: currentColor;
@@ -302,7 +339,7 @@ nav a,
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 30px;
-  align-items: center;
+  align-items: start;
 }
 .portrait {
   font-size: 100px;
@@ -568,6 +605,7 @@ footer.bar {
 @media (hover: hover) {
   .close:hover,
   nav a:hover,
+  .address button:hover,
   .theme-toggle:hover {
     color: var(--ink);
     background: var(--hover);
@@ -605,7 +643,6 @@ footer.bar {
   }
   .about {
     gap: 18px;
-    align-items: start;
     text-align: left; /* too narrow beside the picture to justify */
     hyphens: manual;
   }

@@ -26,11 +26,14 @@ test("phrases are closed buttons, except the résumé link", () => {
   assert.equal(html.match(/aria-expanded="false"/g).length, phrases - 1);
   assert.match(html, /href="\/resume\.pdf"/);
 });
-test("a story shows its facts and links; the mail story offers copying", () => {
+test("a story shows its facts and links; the mail story has a copy button and social icons", () => {
   const html = render(<Story id="aroven" story={stories.aroven} onClose={noop} />);
   assert.match(html, /href="https:\/\/web\.aroven\.fit\/"/);
   assert.match(html, /aria-label="Close"/);
-  assert.match(render(<Story id="mail" story={stories.mail} onClose={noop} />), /Copy the address/);
+  const mail = render(<Story id="mail" story={stories.mail} onClose={noop} />);
+  assert.match(mail, /aria-label="Copy email address"/);
+  for (const l of ["LinkedIn", "GitHub", "X", "Instagram"]) assert.ok(mail.includes(`aria-label="${l}"`), l);
+  assert.doesNotMatch(mail, /Copy the address|>LinkedIn</);
 });
 test("the header shows the name and the theme button", () => {
   const html = render(<Header theme="light" onToggleTheme={noop} view="default" onChangeView={noop} />);

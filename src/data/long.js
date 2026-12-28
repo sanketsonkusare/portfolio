@@ -1,7 +1,7 @@
 // The Long tab.
 export const about = [
   "I’m from Tumsar, a small town in Maharashtra. I started bodybuilding at a gym there, more than six years ago, and won a silver medal at university.",
-  "I also coach friends for free, and I like to design what I build. After a long day, I switch off with the flute.",
+  "I like to research two things: AI and muscle building. In AI, I’m most curious about agents, voice, and how the way you write a prompt changes the answer. When I want to understand something properly, I build a project with it.",
 ];
 
 export const github = "sanketsonkusare";
