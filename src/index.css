@@ -11,6 +11,7 @@
   --ink: #3a3835;
   --mut: #676560;
   --hover: #f4f3f1;
+  --line: #e8e6e2;
   --ease: cubic-bezier(0.22, 0.7, 0.18, 1);
   --text: clamp(16.5px, 0.5vw + 11.5px, 21px);
 }
@@ -20,6 +21,7 @@
   --ink: #d9d7d1;
   --mut: #a5a39d;
   --hover: #2a2a28;
+  --line: #30302d;
 }
 
 * {
@@ -74,12 +76,11 @@ a {
 .page {
   display: grid;
   grid-template-rows: auto 1fr auto;
-  width: min(100% - 48px, calc(var(--text) * 34.4));
   min-height: 100dvh;
-  margin-inline: auto;
-  padding-block: 28px;
 }
 main {
+  width: min(100% - 48px, calc(var(--text) * 34.4));
+  margin-inline: auto;
   padding-block: clamp(56px, 18vh, 220px) 56px;
 }
 
@@ -426,13 +427,22 @@ nav a,
   margin-top: 0.95em;
 }
 
-/* ---- header and footer, on the same edges as the letter */
+/* ---- header and footer: wider than the text, each closed off by one thin line */
 .bar {
+  width: min(100% - 48px, 1120px);
+  margin-inline: auto;
+  padding-block: 14px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   min-height: 40px;
   color: var(--mut);
+}
+header.bar {
+  border-bottom: 1px solid var(--line);
+}
+footer.bar {
+  border-top: 1px solid var(--line);
 }
 .bar h1 {
   display: flex;
