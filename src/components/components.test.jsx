@@ -5,6 +5,7 @@ import { letter } from "../data/letter.js";
 import Footer from "./Footer.jsx";
 import Header from "./Header.jsx";
 import Letter from "./Letter.jsx";
+import More from "./More.jsx";
 import Story from "./Story.jsx";
 import { stories } from "../data/letter.js";
 import ThemeToggle from "./ThemeToggle.jsx";
@@ -34,6 +35,13 @@ test("the header shows the name and the theme button", () => {
   const html = render(<Header theme="light" onToggleTheme={noop} />);
   assert.match(html, /<h1>.*Sanket Sonkusare<\/h1>/);
   assert.match(html, /Switch to dark theme/);
+});
+test("More is folded away by default, with work before projects", () => {
+  const html = render(<More />);
+  assert.match(html, /aria-expanded="false"[^>]*>More</);
+  assert.match(html, /class="fold"/);
+  assert.ok(html.indexOf("Rubixe") < html.indexOf("Wordwave"));
+  assert.match(render(<More startOpen />), /aria-expanded="true"[^>]*>Less</);
 });
 test("the footer has every contact link", () => {
   const html = render(<Footer />);

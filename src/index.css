@@ -80,7 +80,7 @@ a {
   padding-block: 28px;
 }
 main {
-  padding-block: clamp(56px, 19vh, 230px) 72px;
+  padding-block: clamp(56px, 18vh, 220px) 56px;
 }
 
 /* ---- the letter: quiet sentences, with only the names in ink */
@@ -229,7 +229,8 @@ main {
   margin-top: 10px;
 }
 .story a,
-.story-links button {
+.story-links button,
+.project a {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
@@ -237,7 +238,8 @@ main {
   transition: text-decoration-color 0.2s;
 }
 .story a:hover,
-.story-links button:hover {
+.story-links button:hover,
+.project a:hover {
   text-decoration-color: currentColor;
 }
 .close,
@@ -263,6 +265,85 @@ nav a,
   stroke: currentColor;
   stroke-width: 1.7;
   stroke-linecap: round;
+}
+
+/* ---- more */
+.more {
+  margin-top: calc(var(--text) * 1.7);
+  scroll-margin-top: 28px;
+}
+.more-toggle {
+  min-height: 40px;
+  color: var(--mut);
+  transition: color 0.2s;
+}
+.more-toggle[aria-expanded="true"] {
+  color: var(--ink);
+}
+.part {
+  padding-top: 52px;
+}
+.part > h2 {
+  color: var(--mut);
+  margin-bottom: 18px;
+}
+.job {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr);
+  gap: 0 16px;
+}
+.job + .job {
+  margin-top: 36px;
+}
+.job-object {
+  height: 48px;
+  font-size: 32px;
+  display: grid;
+  place-items: center;
+}
+.job-object .object {
+  margin: 0;
+}
+.job h3,
+.project h3,
+.row b {
+  font-weight: 560;
+}
+.role,
+.project p,
+.row span {
+  color: var(--mut);
+}
+.role span {
+  white-space: nowrap;
+}
+.job ul {
+  grid-column: 2;
+  margin-top: 10px;
+}
+.job li + li {
+  margin-top: 7px;
+}
+.project {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 20px;
+}
+.project + .project {
+  margin-top: 16px;
+}
+.project p {
+  grid-area: 2 / 1;
+}
+.project div {
+  display: flex;
+  gap: 14px;
+}
+.row {
+  display: grid;
+}
+.row + .row {
+  margin-top: 14px;
 }
 
 /* ---- header and footer, on the same edges as the letter */
@@ -311,6 +392,9 @@ nav a,
     color: var(--ink);
     background: var(--hover);
   }
+  .more-toggle:hover {
+    color: var(--ink);
+  }
   /* pointing at one name lets the others step back */
   .letter:has(.phrase:hover) .phrase:not(:hover, [aria-expanded="true"]) {
     color: var(--mut);
@@ -325,6 +409,11 @@ nav a,
   filter: brightness(1.55);
 }
 
+@media (max-width: 600px) {
+  .job ul {
+    grid-column: 1 / -1;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;

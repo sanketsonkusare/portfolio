@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { letter, stories } from "./letter.js";
+import { jobs, projects } from "./more.js";
 import { OBJECTS } from "../lib/objects.js";
 
 const phrases = letter.flat().filter((p) => typeof p === "object");
@@ -21,10 +22,11 @@ test("every object has the pictures it needs", () => {
     else assert.ok(has(`${id}-s`), id);
     if (id !== "me" && stories[id].title) assert.ok(has(id) && has(`${id}-turn`), id);
   }
+  for (const job of jobs) assert.ok(OBJECTS[job.object] && has(`${job.object}-s`), job.company);
 });
 
 test("links are absolute, except the résumé", () => {
-  const links = Object.values(stories).flatMap((x) => x.links ?? []);
+  const links = [...projects, ...Object.values(stories)].flatMap((x) => x.links ?? []);
   assert.ok(links.length >= 8);
   for (const { href } of links) assert.match(href, /^https:\/\//);
   assert.equal(stories.cv.href, "/resume.pdf");
@@ -32,5 +34,5 @@ test("links are absolute, except the résumé", () => {
 });
 
 test("job title does not mention a contract", () => {
-  assert.ok(!/contract/i.test(JSON.stringify({ letter, stories })));
+  assert.ok(!/contract/i.test(JSON.stringify({ letter, stories, jobs })));
 });
