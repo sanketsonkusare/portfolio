@@ -13,10 +13,10 @@ export default function App({ path = "/" }) {
 
   const panels = useRef({});
 
-  // Fetch the GitHub numbers shortly after the page is up, so they are there when Long opens.
+  // Fetch the GitHub numbers shortly after the page is up (and after the opening, so as not to disturb it), so they are there when Long opens.
   const [settled, setSettled] = useState(false);
   useEffect(() => {
-    const timer = setTimeout(() => setSettled(true), 800);
+    const timer = setTimeout(() => setSettled(true), document.documentElement.classList.contains("intro") ? 3000 : 800);
     return () => clearTimeout(timer);
   }, []);
 

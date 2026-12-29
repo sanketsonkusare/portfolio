@@ -7,7 +7,7 @@ import { fronts, loadQuietly } from "./pictures.js";
 const PATIENCE = 2500; // ms. After this the objects come in, ready or not.
 const TOO_LATE = 4000; // ms since the visit began. Past this the visitor gets the page, not a show.
 const SWEEP = 1100; // ms the objects take, see `.arriving` in index.css
-const ENTRY = 480; // ms the logo takes to come in, see `.intro .logo` in index.css
+const ENTRY = 300; // ms the logo takes to come in, see `.intro .logo` in index.css
 
 const pause = (ms) => new Promise((go) => setTimeout(go, ms));
 

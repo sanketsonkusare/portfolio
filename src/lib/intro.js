@@ -1,51 +1,45 @@
-// The opening. The logo turns in the middle of the screen (index.css does that part, before any
-// script has run), speeds up and throws out the page's letters. They swirl around it, then rearrange
-// into the page while the logo flies to its place in the header.
-import { clamp, glide, HANDOVER, lettersIn, mix, pen, running } from "./letters.js";
+// The opening, as one movement. The logo appears in the middle (index.css does that part, before any
+// script has run) and starts to spin. As it spins, the page's letters stream off it and curve straight
+// to their places, and while they are still landing the logo glides, spinning, to its own.
+// Everything is drawn on one canvas, so nothing can fall out of step.
+import { clamp, HANDOVER, lettersIn, mix, pen, running } from "./letters.js";
+import { MARK, MARK_BOX, MARK_CENTRE } from "./mark.js";
 
-const GATHER = 420; // ms, only when it plays again: the page is drawn back into the logo
-const THROW = 340; // ms between the first letter thrown and the last
-const SETTLE = 640; // ms after which the letters start to leave for their places
-const SPREAD = 220; // ms between the first to leave and the last
-const FLIGHT = 540; // ms each takes to get there
-const LANDED = SETTLE + SPREAD + FLIGHT;
-const HOME = [860, 1360]; // ms, when the logo leaves the middle and when it is in the header
-const OBJECTS = 1120; // ms, when the 3D objects start to settle in
-const SPEED = 0.4; // degrees per ms, as in the "turn" animation in index.css
-const BIG = 3.6; // how much larger the logo is in the middle, also in index.css
+const GATHER = 560; // ms, only when it plays again: the page is drawn back into the logo first
+const RELEASE = [90, 640]; // ms, when the first and the last letter leave the logo
+const FLIGHT = 860; // ms each letter takes to its place
+const HOME = [470, 1430]; // ms, when the logo leaves the middle and when it is in the header
+const OBJECTS = 860; // ms, when the 3D objects start to settle in
+const TURNS = 720; // degrees. Much faster and a six-sided mark seems to flicker.
+const LANDED = RELEASE[1] + FLIGHT;
 
-const outwards = (t) => 1 - (1 - clamp(t)) ** 4;
+/** Starts and stops without a jerk. */
+export const ease = (t) => t * t * t * (10 + t * (6 * t - 15));
+/** How far a spin has come: up to speed quickly, then a long run down to rest. */
+export const spun = (t) => t * t * (6 + t * (3 * t - 8));
+/** A path from `p` that sets off with a push `m` and comes to rest at `q`. */
+export const curve = (p, m, q, t) => p + (q - p) * ease(t) + m * t * (1 - t) ** 3 * (1 + 3 * t);
 
-/** Degrees turned after a part `u` of the way to `total`: starts at speed `k`, ends at rest. */
-export const turned = (u, k, total) => total * (k * u + (3 - 2 * k) * u ** 2 + (k - 2) * u ** 3);
-
-/** The turn that brings a logo standing at `from` upright again. The mark looks the same upside down. */
-export const uprightTurn = (from, least = 1260) => Math.ceil((from + least) / 180) * 180 - from;
-
-/** How each letter flies: its place in the swirl, and when it leaves it. */
-function plan(letters) {
-  const reach = Math.min(innerWidth * 0.46, innerHeight * 0.5, 440);
-  const top = Math.min(...letters.map((l) => l.y));
-  const height = Math.max(1, Math.max(...letters.map((l) => l.y)) - top);
-  return letters.map((letter, i) => {
-    // Golden-angle steps spread the letters evenly without looking like a grid.
-    const lane = (i * 0.754878) % 1; // 0 on the inside of the ring, 1 on the outside
-    return {
-      ...letter,
-      lane,
-      thrown: (i / letters.length) * THROW,
-      angle: i * 2.399963,
-      radius: reach * (0.48 + 0.52 * lane),
-      lift: (((i * 0.324718) % 1) - 0.5) * reach * 0.24,
-      swirl: 3.4 - lane * 1.1, // the inside of the ring turns faster
-      tilt: ((i * 0.569840) % 1) * 5 - 2.5,
-      leaves: SETTLE + ((letter.y - top) / height) * SPREAD * 0.7 + ((i * 0.381966) % 1) * SPREAD * 0.3,
-      font: `${letter.style.weight} ${letter.style.size}px ${letter.style.family}`,
-      color: `rgb(${letter.style.color.join()})`,
-      half: letter.width / 2,
-      rise: letter.style.size * 0.35,
-    };
-  });
+/** Pictures of the letters, each drawn once: moving pictures is cheap and glides between pixels. */
+function printer(dpr) {
+  const FINE = 1.5; // drawn larger than shown, so a letter that comes near stays sharp
+  const prints = new Map();
+  return ({ char, style }) => {
+    const key = `${char} ${style.weight} ${style.size} ${style.color}`;
+    if (!prints.has(key)) {
+      const context = pen();
+      const side = Math.ceil(style.size * 2);
+      const { canvas } = context;
+      canvas.width = canvas.height = side * dpr * FINE;
+      context.scale(dpr * FINE, dpr * FINE);
+      context.font = `${style.weight} ${style.size}px ${style.family}`;
+      context.fillStyle = `rgb(${style.color.join()})`;
+      context.textAlign = "center";
+      context.fillText(char, side / 2, side / 2 + style.size * 0.35);
+      prints.set(key, { canvas, side });
+    }
+    return prints.get(key);
+  };
 }
 
 /**
@@ -60,13 +54,53 @@ export function playIntro({ again = false, onDone } = {}) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return onDone?.();
   if (scrollY) scrollTo(0, 0);
 
-  const from = parseFloat(getComputedStyle(logo).rotate) || 0;
+  const [w, h, dpr] = [root.clientWidth, innerHeight, Math.min(devicePixelRatio || 1, 2)];
+  const middleOf = (r) => [r.left + r.width / 2, r.top + r.height / 2];
+  const shown = logo.getBoundingClientRect();
   root.classList.remove("intro", "arriving");
   const spot = logo.getBoundingClientRect(); // its place in the header
-  const [w, h, dpr] = [root.clientWidth, innerHeight, Math.min(devicePixelRatio || 1, 2)];
-  const [cx, cy] = [w / 2, h / 2];
-  const [dx, dy] = [cx - spot.left - spot.width / 2, cy - spot.top - spot.height / 2];
-  const letters = plan(lettersIn(page, true));
+  const [hx, hy] = middleOf(spot);
+  const [cx, cy] = again ? [w / 2, h / 2] : middleOf(shown);
+  const big = again ? 3.6 : shown.width / spot.width;
+  const ink = getComputedStyle(logo).color;
+
+  // ---- the logo at any moment. It starts `lead` ms before zero when the page is gathered in first.
+  const lead = again ? GATHER : 0;
+  const turnAt = (t) => TURNS * (again ? 1.5 : 1) * spun(clamp((t + lead) / (HOME[1] + lead)));
+  const awayAt = (t) => (t < 0 ? ease(clamp((t + lead) / lead)) : 1 - ease(clamp((t - HOME[0]) / (HOME[1] - HOME[0]))));
+  const logoAt = (t) => {
+    const away = awayAt(t);
+    return { x: mix(hx, cx, away), y: mix(hy, cy, away), scale: mix(1, big, away), turn: (turnAt(t) * Math.PI) / 180 };
+  };
+
+  // ---- the letters. Each leaves along one of the mark's two arms, wherever that points just then.
+  const print = printer(dpr);
+  const push = Math.min(Math.max(w, h), 1500) * 0.95;
+  const found = lettersIn(page, true).sort((a, b) => a.y - b.y || a.x - b.x);
+  const letters = found.map((l, i) => {
+    const chance = (n) => (i * n) % 1; // even, but never regular
+    const leaves = mix(again ? 0 : RELEASE[0], RELEASE[1], (i + chance(0.754878) * 12) / (found.length + 12));
+    const source = logoAt(leaves);
+    const angle = source.turn + (i % 2) * Math.PI + (chance(0.56984) - 0.5) * 1.1;
+    const rim = 9 * source.scale;
+    const force = push * mix(0.55, 1, chance(0.32472));
+    const [x, y] = [l.x + l.width / 2, l.y - l.style.size * 0.35];
+    return {
+      ...l,
+      print: print(l),
+      leaves,
+      x,
+      y,
+      fromX: source.x + Math.cos(angle) * rim,
+      fromY: source.y + Math.sin(angle) * rim,
+      // Outwards, and along with the spin.
+      pushX: (Math.cos(angle) * 0.8 - Math.sin(angle) * 0.6) * force,
+      pushY: (Math.sin(angle) * 0.8 + Math.cos(angle) * 0.6) * force,
+      tilt: (chance(0.6823) - 0.5) * 4,
+      near: chance(0.45) * 0.55,
+      early: chance(0.61) * 0.12,
+    };
+  });
 
   const context = pen();
   const { canvas } = context;
@@ -79,19 +113,38 @@ export function playIntro({ again = false, onDone } = {}) {
   page.classList.add("morphing");
   root.classList.add("waiting", "opening");
 
-  const spin = uprightTurn(from);
-  // How far the ring lies back: 1 faces the visitor, 0 is seen from its edge. A tall screen has room for a rounder one.
-  const narrow = w < 600;
-  const tilt = narrow ? 0.95 : 0.55;
-  const start = (SPEED * HOME[1]) / spin;
-  const place = (away, scale, degrees) => {
-    logo.style.translate = `${dx * away}px ${dy * away}px`;
-    logo.style.scale = mix(1, BIG, away) * scale;
-    logo.style.rotate = `${degrees}deg`;
+  // ---- drawing
+  let sharp = dpr; // canvas pixels per screen pixel
+  const mark = new Path2D(`M${MARK.split(" ").join("L")}Z`);
+  const unit = Math.min(spot.width / MARK_BOX.w, spot.height / MARK_BOX.h);
+  const drawLogo = (t, strength) => {
+    // Two faint earlier turns soften the spin, as an eye or a camera would.
+    const { x, y, scale } = logoAt(t);
+    for (const [late, part] of [[14, 0.16], [7, 0.3], [0, 1]]) {
+      const { turn } = logoAt(t - late);
+      context.globalAlpha = part * strength;
+      context.fillStyle = ink;
+      for (const half of [0, Math.PI]) {
+        context.setTransform(sharp, 0, 0, sharp, x * sharp, y * sharp);
+        context.rotate(turn + half);
+        context.scale(unit * scale, unit * scale);
+        context.translate(-MARK_CENTRE[0], -MARK_CENTRE[1]);
+        context.fill(mark);
+      }
+    }
+  };
+  const put = ({ print: { canvas: picture, side } }, x, y, size, tilt, alpha) => {
+    if (alpha < 0.01) return;
+    context.globalAlpha = alpha;
+    const [c, s] = [Math.cos(tilt) * size * sharp, Math.sin(tilt) * size * sharp];
+    context.setTransform(c, s, -s, c, x * sharp, y * sharp);
+    context.drawImage(picture, -side / 2, -side / 2, side, side);
   };
 
   let frame = 0;
-  let begin = 0;
+  let last = 0;
+  let time = 0;
+  let late = 0;
   let landed = false;
   let settled = false;
   const settle = () => {
@@ -119,87 +172,49 @@ export function playIntro({ again = false, onDone } = {}) {
     if (!landed) land();
     if (!settled) settle();
     canvas.remove();
-    logo.removeAttribute("style");
     running.finish = null;
     onDone?.();
   };
   running.finish = finish;
   skips.forEach((type) => addEventListener(type, skip, { passive: true }));
 
-  /** Where a letter is `t` ms after the throw began: x, y, size, tilt and strength. */
-  const at = (l, t) => {
-    const age = t - l.thrown;
-    const out = outwards(age / 520);
-    const angle = l.angle + l.swirl * (1 - Math.exp(-Math.max(0, age) / 420)) + age * 0.0006;
-    const radius = 26 + (l.radius - 26) * out;
-    const back = glide(clamp((t - l.leaves) / FLIGHT));
-    const front = 0.5 + 0.5 * Math.sin(angle); // the ring lies tilted: its lower side is nearer
-    const near = mix(0.6, narrow ? 1.4 : 1.9, front);
-    return {
-      x: mix(cx + Math.cos(angle) * radius, l.x + l.half, back),
-      y: mix(cy + Math.sin(angle) * radius * tilt + l.lift * out, l.y - l.rise, back),
-      size: mix(near * mix(0.2, 1, out), 1, back),
-      tilt: l.tilt * (1 - back),
-      alpha: clamp(age / 90) * mix(mix(0.3, 1, front), 1, back),
-    };
-  };
-  let font = "";
-  const put = (l, { x, y, size, tilt, alpha }) => {
-    if (alpha < 0.01) return;
-    if (l.font !== font) context.font = font = l.font;
-    context.globalAlpha = alpha;
-    context.fillStyle = l.color;
-    const [c, s] = [Math.cos(tilt) * size * dpr, Math.sin(tilt) * size * dpr];
-    context.setTransform(c, s, -s, c, x * dpr, y * dpr);
-    context.fillText(l.char, -l.half, l.rise);
-  };
-
-  const wait = again ? GATHER : 0;
   const draw = (now) => {
-    begin ||= now;
-    const t = now - begin - wait;
-    context.setTransform(1, 0, 0, 1, 0, 0);
-    context.clearRect(0, 0, canvas.width, canvas.height);
-    font = "";
-
-    if (t < 0) {
-      // Playing again: the letters fall into the logo while it comes to the middle.
-      const u = 1 + t / GATHER;
-      place(glide(u), 1, SPEED * GATHER * u ** 2);
-      for (const l of letters) {
-        const inwards = clamp(u * 1.25 - 0.25 * l.lane) ** 3;
-        const rest = 1 - inwards;
-        put(l, { x: mix(l.x + l.half, cx, inwards), y: mix(l.y - l.rise, cy, inwards), size: mix(1, 0.3, inwards), tilt: l.tilt * inwards, alpha: clamp(rest * 4) });
-      }
-      frame = requestAnimationFrame(draw);
-      return;
+    // After a hiccup it goes on from where it was, instead of jumping ahead.
+    const passed = last && now ? now - last : 0;
+    time += Math.min(passed, 34);
+    last = now;
+    // A device that can't keep up gets a coarser picture, which is hard to notice in motion.
+    if (passed > 24 && ++late === 4 && sharp > 1) {
+      sharp = 1;
+      canvas.width = w;
+      canvas.height = h;
     }
-
-    // It swells a little as it throws, then travels home, upright just as it arrives.
-    const base = again ? (SPEED * GATHER) % 180 : 0;
-    const u = clamp(t / HOME[1]);
-    const swell = 1 + 0.12 * Math.sin(Math.PI * clamp(t / 520));
-    place(1 - glide(clamp((t - HOME[0]) / (HOME[1] - HOME[0]))), swell, again ? base + turned(u, (2 * SPEED * HOME[1]) / uprightTurn(base), uprightTurn(base)) : from + turned(u, start, spin));
-
+    const t = time - lead;
     if (t >= OBJECTS && !settled) settle();
     if (t >= LANDED && !landed) land();
-    const done = clamp((t - LANDED) / HANDOVER);
+    const strength = 1 - clamp((t - LANDED) / HANDOVER);
+
+    context.setTransform(1, 0, 0, 1, 0, 0);
+    context.clearRect(0, 0, canvas.width, canvas.height);
     for (const l of letters) {
-      const now = at(l, t);
-      now.alpha *= 1 - done;
-      const age = t - l.thrown;
-      // While they are thrown, two fading echoes trail each letter.
-      if (age > 0 && age < 300) {
-        const heat = 1 - age / 300;
-        for (const [late, part] of [[22, 0.3], [44, 0.14]]) {
-          const past = at(l, t - late);
-          put(l, { ...past, alpha: past.alpha * part * heat });
-        }
+      if (t < l.leaves) {
+        if (!again) continue;
+        // Drawn in: from its place on the page to the logo.
+        const u = ease(clamp(((t + lead) / lead) * 1.12 - l.early));
+        const to = logoAt(t);
+        put(l, mix(l.x, to.x, u), mix(l.y, to.y, u), mix(1, 0.35, u), l.tilt * u, clamp((1 - u) * 5));
+        continue;
       }
-      put(l, now);
+      const u = clamp((t - l.leaves) / FLIGHT);
+      const rest = 1 - ease(u);
+      const size = mix(0.4, 1, ease(clamp(u * 2.4))) * (1 + l.near * Math.sin(Math.PI * u) ** 2);
+      put(l, curve(l.fromX, l.pushX, l.x, u), curve(l.fromY, l.pushY, l.y, u), size, l.tilt * rest, clamp(u * 9) * strength);
     }
-    if (done < 1) frame = requestAnimationFrame(draw);
+    drawLogo(t, strength);
+
+    if (strength > 0) frame = requestAnimationFrame(draw);
     else finish();
   };
-  draw(performance.now());
+  // The first frame stands in for what is on screen now; the clock starts with the next one.
+  draw(0);
 }
