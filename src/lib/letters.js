@@ -71,7 +71,7 @@ export function lettersIn(root, onScreen = false) {
       const font = `${css.fontWeight} ${size}px ${css.fontFamily}`;
       if (!ascents.has(font)) {
         context.font = font;
-        ascents.set(font, context.measureText("x").fontBoundingBoxAscent);
+        ascents.set(font, context.measureText("x").fontBoundingBoxAscent ?? size * 1.015); // Firefox before 116 does not tell; this is Host Grotesk's
       }
       styles.set(parent, { size, weight: css.fontWeight, family: css.fontFamily, color: rgbOf(css.color), ascent: ascents.get(font) });
     }

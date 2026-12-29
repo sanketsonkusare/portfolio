@@ -25,7 +25,7 @@ const afterwards = () =>
   setTimeout(() => {
     warmUp();
     loadQuietly();
-    import("./eggs/index.js").then((m) => m.hideEggs());
+    import("./eggs/index.js").then((m) => m.hideEggs(), () => {});
   }, SWEEP);
 
 export async function arrive() {

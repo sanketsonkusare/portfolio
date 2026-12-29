@@ -16,12 +16,21 @@
       } catch (e) { /* storage blocked: stay dark */ }
       // The opening plays once per visit, on the front page only, and never for reduced motion.
       var first = false;
+      // On a slow line the script takes long to come. The words are more use then than a show.
+      var line = navigator.connection || {};
+      var slow = line.saveData || /2g|3g/.test(line.effectiveType) || performance.now() > 2000;
       try {
-        first = location.pathname === "/" && !sessionStorage.getItem("opened") && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+        first = !slow && location.pathname === "/" && !sessionStorage.getItem("opened") && !matchMedia("(prefers-reduced-motion: reduce)").matches;
         sessionStorage.setItem("opened", "1");
       } catch (e) { /* storage blocked: no opening */ }
       root.classList.add(first ? "intro" : "waiting");
-      setTimeout(function () { if (!root.classList.contains("opening")) root.classList.remove("intro", "waiting"); }, 6000);
+      function show() {
+        if (!root.classList.contains("opening")) root.classList.remove("intro", "waiting");
+      }
+      setTimeout(function () { root.classList.replace("intro", "waiting"); }, 4000 - performance.now()); // TOO_LATE in arrive.js
+      setTimeout(show, 6000);
+      // The script did not load, or this browser cannot read it: show the page now.
+      addEventListener("error", function (e) { if (e.target === window || e.target.tagName === "SCRIPT") show(); }, true);
     })(document.documentElement);
   </script>
   <link rel="preload" href="/src/assets/fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin />

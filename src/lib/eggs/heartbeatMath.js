@@ -33,7 +33,7 @@ export const ZONES = [
   { from: 0.8 * MOST, zone: 4, name: "Hard" },
   { from: 0.9 * MOST, zone: 5, name: "All out" },
 ];
-export const zoneOf = (bpm) => ZONES.findLast((z) => bpm >= z.from);
+export const zoneOf = (bpm) => ZONES.filter((z) => bpm >= z.from).at(-1);
 
 /** How long after the first sound of a beat the second one follows. The faster the heart, the shorter. */
 export const dubAfter = (period) => Math.min(0.3, 0.1 + 0.19 * period);

@@ -43,6 +43,7 @@
 }
 html {
   background: var(--page);
+  overflow-x: hidden;
   overflow-x: clip;
   scrollbar-gutter: stable;
 }
@@ -88,6 +89,7 @@ a {
 .page {
   display: grid;
   grid-template-rows: auto 1fr auto;
+  min-height: 100vh;
   min-height: 100dvh;
   overflow-y: clip; /* the top of a breaking egg falls out of the window, which must not make the page longer */
 }
@@ -223,10 +225,15 @@ main {
 }
 .fold > div {
   min-height: 0; /* lets the row shrink to nothing */
-  overflow-x: visible;
-  overflow-y: clip;
+  overflow: hidden;
   visibility: hidden;
   transition: visibility 0s 0.62s;
+}
+@supports (overflow: clip) {
+  .fold > div {
+    overflow-x: visible;
+    overflow-y: clip;
+  }
 }
 .fold.open {
   grid-template-rows: 1fr;
@@ -1064,6 +1071,52 @@ footer.bar {
   }
   .job ul {
     grid-column: 1 / -1;
+  }
+}
+/* ---- browsers from 2022, which lack a few things used above */
+@supports not (translate: 0) {
+  /* Chrome before 104 */
+  .intro .logo {
+    transform: translate(calc(min(50vw - 24px, 560px) - 10px), calc(50vh - 34px)) scale(3.6);
+  }
+  .nest,
+  .first-hint {
+    transform: translate(-50%, -50%);
+  }
+  .nest-note {
+    transform: translate(-50%, 0);
+  }
+  @media (max-width: 600px) {
+    .first-hint {
+      transform: translate(-50%, 0);
+    }
+    .nest {
+      transform: none;
+    }
+  }
+}
+@supports not selector(:has(*)) {
+  /* Chrome before 105, Firefox before 121 */
+  .landing :not(.activity-scroll, .legend i) {
+    transition: none !important;
+  }
+  @media (max-width: 600px) {
+    footer.bar {
+      flex-wrap: wrap;
+    }
+    footer.bar > span {
+      flex: 1 1 calc(100% - 210px); /* what the icons leave, so that only the nest gets a line of its own */
+    }
+    footer.bar > nav {
+      flex: none;
+    }
+  }
+}
+
+/* The graph's legend is nothing but colour. */
+@media (forced-colors: active) {
+  .legend i {
+    forced-color-adjust: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {

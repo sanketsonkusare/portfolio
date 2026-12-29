@@ -2,7 +2,7 @@
 // Each object is a sheet of 25 pre-rendered angles, 1.5 degrees apart, blended so the turn looks continuous.
 import { BARS, BONES, jointsAt } from "./camera.js";
 import { clock } from "./pace.js";
-import { drawFront, fronts, large, largeSheet, sheet } from "./pictures.js";
+import { drawFront, fronts, large, largeSheet, sheet, sparing } from "./pictures.js";
 
 const STEP = 1.5;
 const FRAMES = 25;
@@ -80,7 +80,7 @@ export class ObjectView {
           wake(this);
         };
         this.sheet.waiting.add(this.begin);
-        if (big) this.timer = setTimeout(this.sheet.load, SHEET_WAIT);
+        if (big && !sparing()) this.timer = setTimeout(this.sheet.load, SHEET_WAIT);
       }
     }
     if (!views.size && !this.still) {
@@ -125,6 +125,7 @@ export class ObjectView {
   }
 
   drag(degrees) {
+    this.sheet?.load(); // on a slow line it has waited for this
     this.dragging = true;
     this.target = clamp(degrees, -MAX_TURN, MAX_TURN);
     wake(this);

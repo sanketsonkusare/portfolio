@@ -78,11 +78,18 @@ export function drawFront(context, id, w) {
 
 const idle = () => new Promise((go) => (window.requestIdleCallback ? requestIdleCallback(go, { timeout: 500 }) : setTimeout(go, 60)));
 
-/** Loads the angles of every small object, then the large fronts, one by one. Visitors who save data get them on demand. */
+const SLOW = 2000; // ms for one small sheet of some 100 KB
+let slow = false;
+/** Whether to leave out what nobody asked for: the visitor saves data, or the line is slow. Only some browsers tell, so it is also measured. */
+export const sparing = () => slow || Boolean(navigator.connection?.saveData) || /2g/.test(navigator.connection?.effectiveType);
+
+/** Loads the angles of every small object, then the large fronts, one by one. On a slow line the large ones come on demand. */
 export async function loadQuietly() {
-  if (navigator.connection?.saveData) return;
   for (const id of FRONTS) {
+    if (sparing()) return;
+    const start = performance.now();
     await sheet(id).load().done;
+    slow = performance.now() - start > SLOW;
     await idle();
   }
   for (const id of FRONTS.filter((f) => f !== "cv" && f !== "cells")) {
