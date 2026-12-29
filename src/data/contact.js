@@ -1,4 +1,4 @@
-export const person = { name: "Sanket Sonkusare", place: "Bengaluru", email: "sanketsonkusare01@gmail.com" };
+export const person = { name: "Sanket Sonkusare", place: "Bengaluru", zone: "Asia/Kolkata", email: "sanketsonkusare01@gmail.com" };
 
 export const contactLinks = [
   { id: "email", label: "Email", href: `mailto:${person.email}` },

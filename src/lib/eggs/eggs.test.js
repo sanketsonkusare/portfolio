@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { letter, stories } from "../../data/letter.js";
 import { KEYS, NAMES, pitch } from "./flute.js";
+import { EGGS } from "./nest.js";
 import { SECRETS } from "./words.js";
 
 test("every secret word does something, and can be typed", () => {
@@ -18,4 +19,10 @@ test("the flute plays one octave, a name for every key", () => {
   assert.equal(KEYS.length, NAMES.length);
   assert.ok(Math.abs(pitch(7) / pitch(0) - 2) < 1e-9);
   for (let i = 1; i < KEYS.length; i++) assert.ok(pitch(i) > pitch(i - 1));
+});
+test("every egg has a name, a hint that does not give the name away, and an object that exists", () => {
+  for (const [id, { name, hint, object }] of Object.entries(EGGS)) {
+    assert.ok(name && hint && !hint.includes(name), id);
+    if (object) assert.ok(stories[object], id);
+  }
 });

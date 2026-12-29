@@ -54,7 +54,7 @@ const onScroll = () => cursor === null && aimAll();
 export class ObjectView {
   /** @param {HTMLCanvasElement|HTMLImageElement} el  @param {string} id  @param {{large?: boolean, start?: number}} options */
   constructor(el, id, { large: big = false, start = 0 } = {}) {
-    Object.assign(this, { el, id, large: big, target: 0, speed: 0, time: 0, joints: 0, dragging: false });
+    Object.assign(this, { el, id, large: big, target: 0, speed: 0, time: 0, joints: 0, tone: 0, dragging: false });
     this.still = reducedMotion();
     this.bars = big && id === "voice";
     this.yaw = this.still || this.bars ? 0 : start;
@@ -177,7 +177,7 @@ export class ObjectView {
       return;
     }
     const { index, mix } = framesFor(this.yaw);
-    const key = `${(index + mix).toFixed(2)} ${this.joints.toFixed(2)}`;
+    const key = `${(index + mix).toFixed(2)} ${this.joints.toFixed(2)} ${this.tone.toFixed(2)}`;
     if (key === this.drawn) return;
     this.drawn = key;
     c.clearRect(0, 0, w, w);
@@ -228,7 +228,9 @@ export class ObjectView {
       return t * t * (3 - 2 * t);
     };
     c.lineCap = "round";
-    c.strokeStyle = "#d8324a";
+    // Red, and green once the pose is held well, see lib/eggs/tricks.js.
+    const blend = (a, b) => Math.round(a + (b - a) * this.tone);
+    c.strokeStyle = `rgb(${blend(216, 38)}, ${blend(50, 166)}, ${blend(74, 112)})`;
     c.fillStyle = "#fff";
     c.lineWidth = w * 0.0055;
     BONES.forEach(([a, b], i) => {

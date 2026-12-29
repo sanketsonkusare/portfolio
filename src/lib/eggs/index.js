@@ -3,8 +3,10 @@ import { person } from "../../data/contact.js";
 import { running } from "../letters.js";
 import { KEYS } from "./flute.js";
 import { holdLogo } from "./hold.js";
+import { EGGS, found, foundSoFar, subscribe, withinReach } from "./nest.js";
+import { listenToShaking } from "./shake.js";
 import { onStage } from "./tricks.js";
-import { type } from "./words.js";
+import { spell, type } from "./words.js";
 
 const HOLD = 420; // ms before a press on the logo counts as holding it
 
@@ -69,13 +71,21 @@ function listenToLogo() {
 export function hideEggs() {
   listenToKeys();
   listenToLogo();
+  listenToShaking();
+  subscribe(() => {
+    if (withinReach().every((id) => foundSoFar().includes(id))) setTimeout(() => spell("you found them all"), 3200);
+  });
+  window.egg = () => {
+    found("console");
+    return `${EGGS.console.name}. Look at the bottom of the page.`;
+  };
   console.log(
     `%cHi. You looked under the hood, so we would probably get along.%c
 
 The code: https://github.com/sanketsonkusare/portfolio
 Write to me: ${person.email}
 
-There are a few things hidden on this page. One of them starts when you type.`,
+There are a few things hidden on this page. One of them is right here: call egg()`,
     "font: 600 15px system-ui, sans-serif",
     "font: 13px/1.6 system-ui, sans-serif",
   );

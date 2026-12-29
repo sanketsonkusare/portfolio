@@ -27,7 +27,10 @@ npm test          # node:test via scripts/test.mjs (uses the esbuild that ships 
 - `public/objects/`: `<id>-s.webp` is the small sheet used in the text, `<id>.webp` and `<id>-turn.webp` are the large picture and sheet used in a story.
 - `src/components/Paragraph.jsx` handles pressing a phrase and opening its story.
 - `src/components/GitHubActivity.jsx` draws the last year of contributions. The visitor's browser loads the numbers from github-contributions-api.jogruber.de shortly after the page opens, so they stay current.
-- `src/lib/eggs/`: the hidden things. Type a word anywhere (`words.js` lists the ones that do more), hold the logo, tap the dumbbell twelve times, play the flute with A to K or by touch, open the console.
+- `src/lib/eggs/`: the hidden things. Type a word anywhere (`words.js` lists the ones that do more), hold the logo, tap the dumbbell twelve times, play the flute with A to K or by touch, press and hold the yoga figure without moving, pull the seal off the envelope, pull the two links apart, shake the phone or the browser window, open the console.
+- `src/lib/eggs/nest.js` lists them all with their names and hints, and remembers finds in the visitor's browser. After the first find the eggs show in the footer (`src/components/Nest.jsx`): broken when found, whole when not, a hint when pressed. A phone leaves out the two that need a keyboard. To start over: `localStorage.removeItem("eggs")`.
+- `src/lib/pieces.js` takes the page apart for the animations: letters, objects, icons and lines.
+- `src/lib/night.js`: from midnight to six in Bengaluru the footer says I am probably asleep.
 - `src/lib/morph.js` flies the letters and objects between Short (`/`) and Long (`/long`), and between a pressed phrase and its story. It draws them on one canvas, then hands over to the real text.
 - `scripts/prerender.mjs` runs at the end of `npm run build`. It writes the text and styles into `index.html` and `long/index.html`, so the letter shows before any script has run.
 - `src/lib/pictures.js`: the front views of all objects share one small file, `public/objects/fronts.webp`, which loads first. The sheets with every angle follow one at a time. If you change an object, rebuild `fronts.webp` too (middle angle of each `<id>-s.webp`, 132 px each, in the order listed there).

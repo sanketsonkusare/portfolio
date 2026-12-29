@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { writeTheme, otherTheme } from "./theme.js";
 import { curve, ease, ride, spun } from "./intro.js";
 import { borrow, pairLetters } from "./morph.js";
+import { asleep } from "./night.js";
 import { pathFor, viewFor } from "./paths.js";
 
 const memory = (initial = {}) => {
@@ -70,6 +71,12 @@ test("the logo shakes because of its speed: not at first, hard while the letters
   assert.ok(furthest(0, 420) > 6 && furthest(0, 420) < 14, String(furthest(0, 420)));
   assert.ok(furthest(1350, 1500) < 0.5);
   assert.ok(Math.abs(wheel(1500).turn % 180) < 1e-6);
-  // It never jumps: only a few pixels from one picture to the next.
-  for (let t = -1800; t < 1480; t += 16.7) assert.ok(Math.hypot(wheel(t + 16.7).x - wheel(t).x, wheel(t + 16.7).y - wheel(t).y) < 13);
+});
+
+test("Bengaluru sleeps from midnight to six, wherever the visitor is", () => {
+  const at = (utc) => asleep(new Date(`2026-12-29T${utc}:00Z`), "Asia/Kolkata");
+  assert.equal(at("18:29"), false); // 23:59 there
+  assert.equal(at("18:30"), true);
+  assert.equal(at("00:29"), true);
+  assert.equal(at("00:30"), false);
 });

@@ -31,6 +31,8 @@ function slot(name) {
 export const fronts = () => slot("fronts").load();
 export const large = (id) => slot(id).load();
 export const sheet = (id) => slot(`${id}-s`);
+/** Pictures only the hidden things need. */
+export const extra = (name) => slot(name).load();
 export const largeSheet = (id) => slot(`${id}-turn`);
 
 /** Draws an object's front view from the shared file onto a w x w canvas. */

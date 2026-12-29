@@ -1,6 +1,7 @@
 // Type anywhere, and the page's own letters come together to spell it. Some words do more.
-import { pen, printer } from "../letters.js";
+import { pen, printer, running } from "../letters.js";
 import { letLoose } from "./flock.js";
+import { found } from "./nest.js";
 
 const PAUSE = 1500; // ms without a key before the letters go home
 const LONGEST = 22;
@@ -138,6 +139,7 @@ function arise(done) {
 }
 
 function finishWord() {
+  if (text.trim().length > 2) found("word");
   const secret = SECRETS[text.trim().toLowerCase()];
   const mine = flock;
   if (still() || !mine) {
@@ -194,4 +196,18 @@ export function type(key) {
   clearTimeout(timer);
   timer = setTimeout(finishWord, text && SECRETS[text.toLowerCase()] ? 800 : text ? PAUSE : 200);
   return true;
+}
+
+/** Spells something on the page's own account. */
+export function spell(words) {
+  if (still() || flock || running.finish) return;
+  color = ink();
+  flock = letLoose("spelling");
+  text = words;
+  arrange();
+  timer = setTimeout(() => {
+    const mine = flock;
+    forget();
+    mine?.home();
+  }, 2400);
 }
