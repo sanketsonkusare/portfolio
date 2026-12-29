@@ -212,6 +212,9 @@ main {
 }
 
 /* ---- folding */
+.letter {
+  overflow-anchor: none; /* Paragraph.jsx looks after the scrolling when one story gives way to another */
+}
 .fold {
   display: grid;
   grid-template-rows: 0fr;
@@ -402,6 +405,10 @@ nav a,
 .activity-foot {
   font-size: var(--small);
   letter-spacing: 0;
+}
+.project p a {
+  font-size: inherit;
+  letter-spacing: inherit;
 }
 .about {
   display: grid;

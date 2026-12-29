@@ -57,7 +57,7 @@ export const jobs = [
 export const projects = [
   {
     name: "Aroven",
-    text: "Training, nutrition and check-ins for coaches and athletes",
+    text: ["Training, nutrition and check-ins for coaches and athletes. I’m building it with ", { text: "@aditipolkam", href: "https://aditipolkam.me/" }],
     links: [
       {
         label: "Website",

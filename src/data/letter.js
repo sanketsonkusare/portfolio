@@ -4,7 +4,7 @@ export const letter = [
   ["Hi, I’m ", { id: "me", text: "Sanket", end: "." }, " I build AI and data systems at ", { id: "devrev", text: "DevRev", end: "." }],
   ["Before that, I taught ", { id: "voice", text: "a website to listen" }, " and ", { id: "pose", text: "a camera to score yoga", end: "." }],
   [
-    "On my own, I’m building ",
+    "I’m building ",
     { id: "aroven", text: "Aroven" },
     " for coaches and athletes. I\u00a0also made ",
     { id: "auto", text: "AutoVoyce", end: "," },
@@ -16,6 +16,7 @@ export const letter = [
 
 // What opens under a paragraph when its phrase is pressed. `tint` is the highlight and the ground
 // behind the object. An entry with `href` is a plain link and has no story.
+// A `text` with a link in it is a list of its parts.
 export const stories = {
   me: {
     tint: "#f8f0df",
@@ -100,7 +101,11 @@ export const stories = {
         value: "My first product"
       }
     ],
-    text: "Training, nutrition and daily check-ins in one place. Coaches also get a dashboard that shows which clients need attention.",
+    text: [
+      "Training, nutrition and daily check-ins in one place. Coaches also get a dashboard that shows which clients need attention. I’m building it with ",
+      { text: "@aditipolkam", href: "https://aditipolkam.me/" },
+      "."
+    ],
     links: [
       {
         label: "Visit the website",

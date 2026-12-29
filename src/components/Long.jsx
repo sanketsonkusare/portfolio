@@ -2,6 +2,7 @@ import { about, github, jobs, projects, studies, tools } from "../data/long.js";
 import { linkTo } from "../lib/links.js";
 import GitHubActivity from "./GitHubActivity.jsx";
 import Object3D from "./Object3D.jsx";
+import Words from "./Words.jsx";
 
 const Part = ({ title, link, children }) => (
   <section className="part">
@@ -68,7 +69,9 @@ export default function Long({ open = true, load = true }) {
         {projects.map((p) => (
           <div className="project" key={p.name}>
             <h3>{p.name}</h3>
-            <p>{p.text}</p>
+            <p>
+              <Words of={p.text} />
+            </p>
             <div>
               {p.links.map((l) => (
                 <a key={l.href} {...linkTo(l.href)} aria-label={`${p.name}: ${l.label}`}>

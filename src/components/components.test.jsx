@@ -81,3 +81,9 @@ test("every link opens in a new tab, except email and the phrases that open a st
     assert.equal(/target="_blank"/.test(a) && /rel="noopener noreferrer"/.test(a), !stays, a);
   }
 });
+
+test("Aroven names who builds it with me, with a link, on both pages", () => {
+  const link = /href="https:\/\/aditipolkam\.me\/"[^>]*>@aditipolkam</;
+  assert.match(render(<Story id="aroven" story={stories.aroven} onClose={noop} />), link);
+  assert.match(render(<App path="/long" />), link);
+});
