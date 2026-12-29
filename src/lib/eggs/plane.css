@@ -1,0 +1,55 @@
+/* The small résumé can be dragged; a finger that starts on it does not scroll. */
+@media (prefers-reduced-motion: no-preference) {
+  .phrase[href="/resume.pdf"] canvas {
+    touch-action: none;
+    -webkit-touch-callout: none;
+  }
+}
+
+/* While it is in the hand or in the air, its place in the text is empty and nothing is pointed at. */
+.throwing .phrase canvas {
+  translate: none !important;
+  scale: none !important;
+}
+.throwing .phrase[href="/resume.pdf"] canvas {
+  opacity: 0 !important;
+  transition: none;
+}
+.throwing .page:not(.morphing) .phrase {
+  color: var(--ink) !important;
+  background: none !important;
+}
+.throwing .object {
+  opacity: 1 !important;
+}
+.throwing.held,
+.throwing.held * {
+  cursor: grabbing !important;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.throwing.lifting * {
+  transition: none !important; /* so that the letters are lifted in their final colours */
+}
+.paper {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* All else is on the canvas while its wake blows through, except the nest. */
+.blown .page .object {
+  opacity: 0 !important;
+  transition: none;
+}
+.blown .bar {
+  border-color: transparent;
+  transition: none;
+}
+.blown .nest .inside svg:not(.logo),
+.blown .nest .inside svg:not(.logo) * {
+  color: var(--ink) !important;
+}
