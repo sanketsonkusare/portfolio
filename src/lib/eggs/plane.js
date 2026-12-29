@@ -1,6 +1,7 @@
 // Drag the résumé out of the letter and throw it: it folds into a paper plane while already flying,
 // crosses the page, blows the letters aside as it passes, and comes home to its place in the text.
 import "./plane.css";
+import { capture } from "../capture.js";
 import { clamp, pen, running } from "../letters.js";
 import { OBJECTS } from "../objects.js";
 import { letLoose } from "./flock.js";
@@ -377,11 +378,7 @@ export function listenToThrowing() {
     swallow = true;
     paper = pickUp(press.phrase, { x, y, touch: press.touch });
     press.taken = paper;
-    try {
-      press.phrase.setPointerCapture(press.id); // so that it is still ours outside the window
-    } catch {
-      // The pointer may be gone already.
-    }
+    capture(press.phrase, press.id); // so that it is still ours outside the window
   };
   const up = (e) => {
     removeEventListener("pointermove", move);
@@ -407,7 +404,7 @@ export function listenToThrowing() {
     true,
   );
   // The browser's own dragging of links and pictures would take over, and a held drag would select text.
-  addEventListener("dragstart", (e) => press && e.preventDefault());
+  addEventListener("dragstart", (e) => (press || paper) && e.preventDefault());
   addEventListener("selectstart", (e) => press && e.preventDefault());
   addEventListener("contextmenu", (e) => press?.taken && e.preventDefault());
 }

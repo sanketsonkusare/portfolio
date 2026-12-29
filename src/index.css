@@ -89,6 +89,7 @@ a {
   display: grid;
   grid-template-rows: auto 1fr auto;
   min-height: 100dvh;
+  overflow-y: clip; /* the top of a breaking egg falls out of the window, which must not make the page longer */
 }
 main {
   width: min(100% - 48px, calc(var(--text) * 34.4));

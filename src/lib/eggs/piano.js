@@ -1,6 +1,7 @@
 // Drag across the GitHub graph and every day plays a note, busier days higher. The squares lie on something
 // like a stretched cloth: a played day is pushed up from below, and the days around it feel it.
 import "./piano.css";
+import { capture } from "../capture.js";
 import { running } from "../letters.js";
 import { found } from "./nest.js";
 import { crossed, dayLine, month, REST, STEPS, thin, tune, weekNotes } from "./pianoNotes.js";
@@ -327,7 +328,7 @@ export function piano(svg, scroller, days) {
     mouse = e.pointerType !== "touch";
     if (!mouse || e.button || e.ctrlKey || !press(e)) return;
     e.stopPropagation(); // or the page takes it for a grip to shake it by, see shake.js
-    svg.setPointerCapture?.(e.pointerId);
+    capture(svg, e.pointerId);
   };
   const drag = (e) => mouse && pointer && move(e);
   const up = () => mouse && letGo();

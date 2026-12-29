@@ -80,11 +80,13 @@ export default function Paragraph({ parts, firstOrder, onOpen }) {
           const behaviour = link
             ? linkTo(story.href)
             : {
+                tabIndex: 0, // or Safari does not focus it on a click, and Escape would not close the story
                 href: `#${id}`,
                 role: "button",
                 "aria-expanded": active === id,
                 onClick: (e) => press(e, id),
-                onKeyDown: (e) => e.key === " " && press(e, id),
+                // While a word is typed, a space belongs to the word, see lib/eggs/words.js.
+                onKeyDown: (e) => e.key === " " && !document.documentElement.classList.contains("spelling") && press(e, id),
                 onPointerEnter: () => preload(id),
               };
           return (

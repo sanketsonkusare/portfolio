@@ -44,6 +44,9 @@ function lettersOf(node, lines, range) {
   return letters;
 }
 
+/** Red, green and blue, each to 255. A mixed colour comes from the browser as "color(srgb 0.54 0.53 0.51)". */
+export const rgbOf = (css) => css.match(/[\d.]+/g).slice(0, 3).map((n) => (css.startsWith("color(") ? Math.round(n * 255) : Number(n)));
+
 /**
  * Every visible letter in `root`, with where its baseline starts and how it looks.
  * With `onScreen`, letters outside the window are left out.
@@ -70,7 +73,7 @@ export function lettersIn(root, onScreen = false) {
         context.font = font;
         ascents.set(font, context.measureText("x").fontBoundingBoxAscent);
       }
-      styles.set(parent, { size, weight: css.fontWeight, family: css.fontFamily, color: css.color.match(/[\d.]+/g).slice(0, 3).map(Number), ascent: ascents.get(font) });
+      styles.set(parent, { size, weight: css.fontWeight, family: css.fontFamily, color: rgbOf(css.color), ascent: ascents.get(font) });
     }
     const style = styles.get(parent);
     const { left, top } = lines[0];

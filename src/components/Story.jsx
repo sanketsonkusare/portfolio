@@ -91,7 +91,7 @@ export default function Story({ id, story, onClose, onWin }) {
             ))}
           </div>
         )}
-        <button type="button" className="close" aria-label="Close" onClick={onClose}>
+        <button type="button" className="close" tabIndex={0} aria-label="Close" onClick={onClose}>
           <svg viewBox="0 0 14 14" aria-hidden="true">
             <path d="M1 1l12 12M13 1L1 13" />
           </svg>

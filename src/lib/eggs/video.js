@@ -4,6 +4,7 @@
 // The words on the page are never touched, moved or drawn again, so they stay as sharp as they were. A
 // veil in the colour of the page lies over all of it instead, and grows thin over each word in its turn.
 import "./video.css";
+import { capture } from "../capture.js";
 import { clamp, mix, pen, running } from "../letters.js";
 import { viewOf } from "../objectView.js";
 import { found } from "./nest.js";
@@ -142,7 +143,7 @@ function buildPlayer(total, { toggle, seek, hold }) {
   line.addEventListener("pointerdown", (e) => {
     if (e.button) return;
     box = line.getBoundingClientRect();
-    line.setPointerCapture(e.pointerId);
+    capture(line, e.pointerId);
     line.classList.add("held");
     hold(true);
     reach(e);

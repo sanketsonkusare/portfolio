@@ -1,3 +1,19 @@
+// Lets the page make sound. An iPhone only allows it when a finger is lifted, not when it comes down, and stops
+// it for a phone call; Safari may also stop it in the background. So every such moment wakes what sleeps.
+const contexts = [];
+export function wake(context) {
+  if (context.state !== "running") context.resume()?.catch(() => {}); // not allowed yet: the next touch tries again
+}
+
+/** A new way to make sound, which stays awake. */
+export function newSound() {
+  const context = new (window.AudioContext || window.webkitAudioContext)();
+  if (!contexts.length) for (const kind of ["pointerup", "touchend", "click", "keydown"]) addEventListener(kind, () => contexts.forEach(wake), { capture: true, passive: true });
+  contexts.push(context);
+  wake(context);
+  return context;
+}
+
 // The room all hidden sounds share: a dry way out and a soft echo. The flute has its own, see flute.js.
 let speakers = null;
 
@@ -7,10 +23,10 @@ let speakers = null;
  */
 export function room() {
   if (speakers) {
-    speakers.context.resume();
+    wake(speakers.context);
     return speakers;
   }
-  const context = new (window.AudioContext || window.webkitAudioContext)();
+  const context = newSound();
   const out = context.createGain();
   out.gain.value = 0.35;
   const echo = context.createConvolver();
@@ -27,6 +43,5 @@ export function room() {
   out.connect(limit);
   out.connect(echo).connect(wet).connect(limit);
   limit.connect(context.destination);
-  context.resume();
   return (speakers = { context, out });
 }

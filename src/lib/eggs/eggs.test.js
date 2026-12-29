@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { rgbOf } from "../letters.js";
 import { letter, stories } from "../../data/letter.js";
 import { KEYS, NAMES, pitch } from "./flute.js";
 import { EGGS } from "./nest.js";
@@ -25,4 +26,9 @@ test("every egg has a name, a hint that does not give the name away, and an obje
     assert.ok(name && hint && !hint.includes(name), id);
     if (object) assert.ok(stories[object], id);
   }
+});
+
+test("colours are read as the browser writes them, plain or mixed", () => {
+  assert.deepEqual(rgbOf("rgb(165, 163, 157)"), [165, 163, 157]);
+  assert.deepEqual(rgbOf("color(srgb 0.537255 0.53098 0.511373)"), [137, 135, 130]);
 });

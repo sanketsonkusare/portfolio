@@ -1,4 +1,6 @@
 // A small bansuri: a warm tone with breath in it, one note at a time, gliding from one to the next.
+import { newSound, wake } from "./sound.js";
+
 const TONIC = 329.63; // E, the flute most players start on
 const STEPS = [0, 2, 4, 5, 7, 9, 11, 12];
 export const NAMES = ["Sa", "Re", "Ga", "Ma", "Pa", "Dha", "Ni", "Sa"];
@@ -9,7 +11,7 @@ let audio = null;
 
 /** Built the first time a note is played, because browsers only allow sound after a touch or a key. */
 function build() {
-  const context = new (window.AudioContext || window.webkitAudioContext)();
+  const context = newSound();
   const out = context.createGain();
   out.gain.value = 0.32;
 
@@ -63,7 +65,7 @@ function build() {
 export function blow(i) {
   audio ??= build();
   const { context, tone, loud, depth, band, breath } = audio;
-  context.resume();
+  wake(context);
   const now = context.currentTime;
   const f = pitch(i);
   const glide = audio.playing ? 0.028 : 0.002;

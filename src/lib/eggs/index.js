@@ -28,6 +28,13 @@ function listenToKeys() {
     // Enter and Space on a button are for the button, unless a word is being typed.
     if (type(e.key)) e.preventDefault();
   });
+  // The release of a key is never heard when the window loses the focus, nor on a Mac while Command is down.
+  const hush = () => {
+    if (down.size) onStage.flute?.stop();
+    down.clear();
+  };
+  addEventListener("blur", hush);
+  addEventListener("keydown", (e) => e.key === "Meta" && hush());
   addEventListener("keyup", (e) => {
     const note = KEYS.indexOf(e.key.toLowerCase());
     if (!down.delete(note)) return;
