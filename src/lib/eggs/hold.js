@@ -10,9 +10,16 @@ import { found } from "./nest.js";
 const FULL = 1.9; // seconds to full speed
 const TOP = 113; // radians a second, about eighteen turns
 const REACH = 1.2; // seconds between the nearest thing starting to give way and the farthest
-const PULL = 7.5e7; // px³/s², how strongly the wheel attracts
+const PULL = 1.4e8; // px³/s², how strongly the wheel attracts at first
+const GROWS = 3.4; // how many times stronger that gets
+const GROWN = 8; // seconds until it is that strong
 const DECAY = 3.6; // seconds of full drag in which an orbit loses most of its height
 const BACK = 1.3; // seconds between the nearest thing going home and the farthest
+
+const SMEAR = [
+  [0.005, 0.42],
+  [0.01, 0.2],
+]; // seconds back, and how strong that still shows
 
 /** Starts it. Returns what to call when the logo is let go. */
 export function holdLogo() {
@@ -30,9 +37,11 @@ export function holdLogo() {
   let rest = 0; // the turn it stops at
   let size = 1;
   let caught = 0;
+  let gravity = 1; // how many times as strong as at first
 
   flock.tick = (dt) => {
     held += dt;
+    if (!released) gravity = 1 + (GROWS - 1) * clamp((held - 1) / GROWN) ** 1.5;
     if (!released) {
       speed += (TOP * clamp(held / FULL) ** 2 - speed) * dt * 6;
       turn += speed * dt;
@@ -53,7 +62,7 @@ export function holdLogo() {
     const chance = (n) => (i * n) % 1; // even, but never regular
     l.far = distance(l) / farthest;
     l.late = l.far * REACH + chance(0.618034) * 0.7;
-    l.near = Math.min(distance(l) * 0.85, mix(44, ring, chance(0.56984) ** 0.7));
+    l.near = Math.min(distance(l) * 0.85, mix(54, ring, chance(0.56984) ** 0.7));
     l.start = l.out = distance(l);
     l.lean = Math.atan2(cy - l.home.y, cx - l.home.x); // where on its orbit it comes closest
     l.drift = (chance(0.754878) - 0.5) * 0.7; // an orbit slowly turns itself, no two alike
@@ -64,6 +73,16 @@ export function holdLogo() {
     l.dragged = 0; // seconds of full drag so far
     l.orbits = false;
   });
+  /** Where a thing is on its orbit when it has come `around` so far. */
+  const place = (l, around, to) => {
+    const oval = (l.out - l.close) / (l.out + l.close);
+    const r = (2 * l.out * l.close) / (l.out + l.close) / (1 + oval * Math.cos(around));
+    const [along, across] = [r * Math.cos(around), r * Math.sin(around) * l.flat];
+    to.x = cx + along * Math.cos(l.lean) - across * Math.sin(l.lean);
+    to.y = cy + along * Math.sin(l.lean) + across * Math.cos(l.lean);
+    return r;
+  };
+  const at = {};
   flock.move = (l, dt) => {
     if (released && held - released >= l.late) {
       if (!l.homing) {
@@ -79,44 +98,49 @@ export function holdLogo() {
       l.dragged += dt * mix(0.16, 1, clamp(ring / Math.hypot(l.x - cx, l.y - cy)) ** 2);
     }
     if (!l.fell) return true;
-    // Its closest point stays, its farthest comes in: what drag does to a satellite.
-    l.out = l.near + (l.start - l.near) * Math.exp(-l.dragged / DECAY);
+    // Its closest point stays, its farthest comes in: what drag does to a satellite. And as the wheel gets
+    // heavier, every orbit tightens.
+    l.close = Math.max(Math.min(l.near, 50), l.near / gravity ** 0.3);
+    l.out = l.close + ((l.start - l.close) * Math.exp(-l.dragged / DECAY)) / gravity ** 0.3;
     if (!l.orbits && l.fell > 1.2) {
       l.orbits = true;
       if (++caught > flock.letters.length / 2) found("hold");
     }
-    const oval = (l.out - l.near) / (l.out + l.near);
-    const width = (2 * l.out * l.near) / (l.out + l.near);
+    const oval = (l.out - l.close) / (l.out + l.close);
+    const width = (2 * l.out * l.close) / (l.out + l.close);
     const reach = 1 + oval * Math.cos(l.around);
-    // Equal areas in equal times. The pull grows with the wheel's speed.
-    const pace = Math.sqrt(PULL / width ** 3) * reach * reach * ease(clamp(l.fell / 0.7));
-    l.around += pace * dt;
+    // Equal areas in equal times.
+    l.pace = Math.sqrt((PULL * gravity) / width ** 3) * reach * reach * ease(clamp(l.fell / 0.7));
+    l.around += l.pace * dt;
     l.lean += l.drift * dt * clamp(l.fell);
-    const r = width / (1 + oval * Math.cos(l.around));
-    const [along, across] = [r * Math.cos(l.around), r * Math.sin(l.around)];
-    const x = cx + along * Math.cos(l.lean) - across * l.flat * Math.sin(l.lean);
-    const y = cy + along * Math.sin(l.lean) + across * l.flat * Math.cos(l.lean);
-    l.v = { x: (x - l.x) / dt, y: (y - l.y) / dt };
-    l.x = x;
-    l.y = y;
+    const r = place(l, l.around, at);
+    // Let go, it flies off with the speed it has, within reason.
+    const [vx, vy] = [(at.x - l.x) / dt, (at.y - l.y) / dt];
+    const most = Math.min(1, 2000 / (Math.hypot(vx, vy) + 1));
+    l.v = { x: vx * most, y: vy * most };
+    l.x = at.x;
+    l.y = at.y;
     // One half of a tilted orbit is nearer to the eye. Close to the wheel things are a little smaller.
-    const depth = (across / (r + 1)) * Math.sqrt(1 - l.flat * l.flat);
+    const depth = Math.sin(l.around) * Math.sqrt(1 - l.flat * l.flat);
     l.to.size = mix(1, mix(0.62, 1, clamp(r / 420)) * (1 + 0.35 * depth), clamp(l.fell / 0.6));
-    l.tilt += (l.tumble + pace * 0.5) * clamp(l.fell) * dt;
+    l.tilt += (l.tumble + l.pace * 0.4) * clamp(l.fell) * dt;
     l.to.tilt = l.tilt;
     return true;
   };
-  // Fast things smear, as they would on film.
+  // Fast things smear along their orbit, as they would on film.
   const ghost = {};
   flock.under = (context, sharp, put) => {
+    if (flock.late > 12) return; // not on a device that has trouble enough
     for (const l of flock.letters) {
-      const speed = Math.hypot(l.v.x, l.v.y);
-      if (l.homing || l.kind === "line" || speed < 550) continue;
-      ghost.x = l.x - l.v.x * 0.008;
-      ghost.y = l.y - l.v.y * 0.008;
+      if (l.homing || !l.fell || l.kind === "line") continue;
+      const blur = clamp((Math.hypot(l.v.x, l.v.y) - 550) / 900) * l.alpha;
+      if (!blur) continue;
       ghost.tilt = l.tilt;
       ghost.size = l.size;
-      put(l.print, ghost, l.alpha * clamp((speed - 550) / 900) * 0.4);
+      for (const [back, strength] of SMEAR) {
+        place(l, l.around - l.pace * back, ghost);
+        put(l.print, ghost, blur * strength);
+      }
     }
   };
   flock.paint = (context, sharp, strength) => {

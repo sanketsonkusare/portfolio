@@ -21,14 +21,25 @@ export function markPainter(spot, ink, big) {
   mark.addPath(half, new DOMMatrix().translate(2 * MARK_CENTRE[0], 2 * MARK_CENTRE[1]).scale(-1, -1));
   const unit = Math.min(spot.width / MARK_BOX.w, spot.height / MARK_BOX.h);
   const film = pen();
+  let ring = 0; // the size of the finished ring on the film, if that is what it holds
   return (context, at, t, sharp, strength = 1) => {
     // All moments the shutter is open are blended, each as strongly as the others. The film is a small
     // canvas that moves with the logo; it is exposed in pure white and then tinted.
     const middle = at(t - SHUTTER / 2);
     const side = Math.ceil(27 * big * 1.7 * sharp);
-    if (film.canvas.width !== side) film.canvas.width = film.canvas.height = side;
+    if (film.canvas.width !== side) {
+      film.canvas.width = film.canvas.height = side;
+      ring = 0;
+    }
     const [left, top] = [Math.round(middle.x * sharp - side / 2), Math.round(middle.y * sharp - side / 2)];
     const [now, then] = [at(t), at(t - SHUTTER)];
+    // At full speed it sees half a turn, and the mark looks the same upside down, so every picture is the
+    // same even ring. One is enough then, until the size changes.
+    const whole = Math.abs(now.turn - then.turn) > 2.9 ? now.scale : 0;
+    context.setTransform(1, 0, 0, 1, 0, 0);
+    context.globalAlpha = strength;
+    if (whole && Math.abs(whole - ring) < 0.004) return void context.drawImage(film.canvas, left, top);
+    ring = whole;
     const count = moments(Math.max((Math.abs(now.turn - then.turn) * 180) / Math.PI, Math.hypot(now.x - then.x, now.y - then.y)));
     film.setTransform(1, 0, 0, 1, 0, 0);
     film.globalCompositeOperation = "source-over";
@@ -50,8 +61,6 @@ export function markPainter(spot, ink, big) {
     film.globalAlpha = 1;
     film.fillStyle = ink;
     film.fillRect(0, 0, side, side);
-    context.setTransform(1, 0, 0, 1, 0, 0);
-    context.globalAlpha = strength;
     context.drawImage(film.canvas, left, top);
   };
 }

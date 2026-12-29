@@ -11,6 +11,7 @@ const PULL = 13; // how firmly a letter goes where it is sent; it never overshoo
  * @param {boolean} [everything]  also the objects, icons and lines  @param {boolean} [logo]  and the logo
  * @returns the flock. Set `move(letter, dt)` to steer; it may change `to` or `v`, or return true if it
  *   moved the letter itself. Set `paint(context, sharp)` to draw something of your own on top.
+ *   `late` counts the frames that came too late, to leave out what is not needed.
  */
 export function letLoose(mood, everything = false, logo = false) {
   running.finish?.();
@@ -35,7 +36,7 @@ export function letLoose(mood, everything = false, logo = false) {
   page.classList.add("morphing");
   root.classList.add(mood);
 
-  const flock = { letters, w, h, birth, printLarge, move: null, paint: null, still: null, home };
+  const flock = { letters, w, h, birth, printLarge, late: 0, move: null, paint: null, still: null, home };
   let frame = 0;
   let last = 0;
   let late = 0;
@@ -79,7 +80,7 @@ export function letLoose(mood, everything = false, logo = false) {
     }
   };
   const put = (picture, l, alpha) => {
-    if (alpha < 0.01) return;
+    if (alpha < 0.01 || l.x < -40 || l.y < -40 || l.x > w + 40 || l.y > h + 40) return;
     context.globalAlpha = alpha;
     const [c, s] = [Math.cos(l.tilt) * l.size * sharp, Math.sin(l.tilt) * l.size * sharp];
     context.setTransform(c, s, -s, c, l.x * sharp, l.y * sharp);
@@ -89,7 +90,8 @@ export function letLoose(mood, everything = false, logo = false) {
   const draw = (now) => {
     const passed = last ? now - last : 16;
     last = now;
-    if (passed > 24 && ++late === 6 && sharp > 1) {
+    if (passed > 24) flock.late = ++late;
+    if (passed > 24 && late === 6 && sharp > 1) {
       sharp = 1;
       canvas.width = w;
       canvas.height = h;
