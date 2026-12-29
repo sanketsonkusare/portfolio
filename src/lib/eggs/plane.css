@@ -40,16 +40,12 @@
   will-change: transform;
 }
 
-/* All else is on the canvas while its wake blows through, except the nest. */
-.blown .page .object {
+/* All else is on the canvas while its wake blows through. */
+.gusty .page .object {
   opacity: 0 !important;
   transition: none;
 }
-.blown .bar {
+.gusty .bar {
   border-color: transparent;
   transition: none;
-}
-.blown .nest .inside svg:not(.logo),
-.blown .nest .inside svg:not(.logo) * {
-  color: var(--ink) !important;
 }

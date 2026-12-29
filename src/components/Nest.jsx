@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { EGGS, foundOnServer, foundSoFar, subscribe, withinReach } from "../lib/eggs/nest.js";
+import { extra } from "../lib/pictures.js";
 import Logo from "./Logo.jsx";
 
 // The order of the objects in public/objects/fronts.webp, see lib/pictures.js.
@@ -62,6 +63,11 @@ export default function Nest() {
     const t = setTimeout(() => say(left ? (count === 1 ? `You found an egg. ${left} more are hidden.` : `${EGGS[fresh].name}. ${left} to go.`) : "That is all of them.", 5000), wait);
     return () => clearTimeout(t);
   }, [fresh]);
+
+  // The page's animations take the eggs along, and draw them from this picture, see lib/pieces.js.
+  useEffect(() => {
+    if (total) extra("eggs");
+  }, [total]);
 
   if (!total) return null;
   const rest = withinReach().filter((id) => !found.includes(id));

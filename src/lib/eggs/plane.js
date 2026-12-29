@@ -179,7 +179,7 @@ function pickUp(phrase, pointer) {
     running.finish = null; // it goes on; only the page is taken over from here
     picture.style.display = "none"; // the résumé itself is not one of the things that are lifted off
     root.classList.add("lifting");
-    flock = letLoose("blown", true, true);
+    flock = letLoose("gusty", true, true);
     root.classList.remove("lifting");
     picture.style.display = "";
     const letter = document.querySelector(".letter");

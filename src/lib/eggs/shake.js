@@ -25,7 +25,7 @@ export function fall() {
     l.wait = chance(i, 0.618034) * 0.3 + (1 - l.home.y / flock.h) * 0.25;
     l.v = { x: (chance(i, 0.754878) - 0.5) * 420, y: -chance(i, 0.56984) * 260 };
     l.spin = (chance(i, 0.32472) - 0.5) * 14;
-    l.high = l.kind === "letter" ? 9 : l.kind === "line" ? 1.4 : Math.min(30, (l.print.h ?? 20) * 0.5);
+    l.high = { letter: 9, line: 1.4, egg: 15 }[l.kind] ?? Math.min(30, (l.print.h ?? 20) * 0.5);
     l.climb = LIE + chance(i, 0.381966) * 0.5 + (l.home.x / flock.w) * 0.5;
   });
   flock.tick = (dt) => {

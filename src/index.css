@@ -968,8 +968,11 @@ footer.bar {
 .spelling .nest {
   opacity: 0.25;
 }
-.holding .nest,
-.opening .nest {
+/* Everything flies, the eggs too: they are on the canvas. */
+:is(.holding, .opening, .gusty) .nest[data-lifted] .egg {
+  opacity: 0 !important;
+}
+:is(.holding, .opening, .gusty) .nest-note {
   opacity: 0;
 }
 
