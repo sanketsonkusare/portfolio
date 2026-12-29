@@ -11,6 +11,13 @@ const ENTRY = 300; // ms the logo takes to come in, see `.intro .logo` in index.
 
 const pause = (ms) => new Promise((go) => setTimeout(go, ms));
 
+/** What can wait until everything else is done: the heavy pictures, and the hidden things. */
+const afterwards = () =>
+  setTimeout(() => {
+    loadQuietly();
+    import("./eggs/index.js").then((m) => m.hideEggs());
+  }, SWEEP);
+
 export async function arrive() {
   const root = document.documentElement;
   const portrait = document.querySelector('.view:not([hidden]) [data-object="me"] img');
@@ -20,12 +27,12 @@ export async function arrive() {
     const shown = performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? performance.now();
     await Promise.all([ready, pause(Math.max(0, shown + ENTRY - performance.now()))]);
     if (root.classList.contains("intro") && performance.now() < TOO_LATE) {
-      playIntro({ onDone: () => setTimeout(loadQuietly, SWEEP) });
+      playIntro({ onDone: afterwards });
       return;
     }
     root.classList.replace("intro", "waiting");
   }
   await ready;
   if (root.classList.replace("waiting", "arriving")) setTimeout(() => root.classList.remove("arriving"), SWEEP);
-  setTimeout(loadQuietly, SWEEP);
+  afterwards();
 }

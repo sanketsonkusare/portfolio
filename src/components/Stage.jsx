@@ -1,12 +1,18 @@
 import { useEffect, useRef } from "react";
+import { tricks } from "../lib/eggs/tricks.js";
 import { ObjectView } from "../lib/objectView.js";
 import { stageLayout } from "../lib/objects.js";
 import { smoothCorners } from "../lib/smoothCorners.js";
 
-/** The large object in an open story. Drag to turn it. */
-export default function Stage({ id, alt }) {
+/** The large object in an open story. Drag to turn it. Some do more, see lib/eggs/tricks.js; `onWin` is for those. */
+export default function Stage({ id, alt, onWin }) {
   const ground = useRef(null);
   const object = useRef(null);
+  const tally = useRef(null);
+  const win = useRef(onWin);
+  useEffect(() => {
+    win.current = onWin;
+  }, [onWin]);
 
   useEffect(() => {
     const g = ground.current;
@@ -24,16 +30,30 @@ export default function Stage({ id, alt }) {
     const watch = new ResizeObserver(layout);
     watch.observe(g);
 
+    const say = (text) => {
+      const el = tally.current;
+      if (text) el.textContent = text;
+      el.classList.toggle("said", Boolean(text));
+    };
+    const trick = tricks[id]?.({ ground: g, object: el, view, say, win: () => win.current?.() });
     let from = null;
     const down = (e) => {
       if (e.button) return;
-      from = { x: e.clientX, yaw: view.yaw };
+      from = { x: e.clientX, yaw: view.yaw, moved: false };
       g.setPointerCapture(e.pointerId);
+      trick?.down?.(e);
     };
-    const move = (e) => from && view.drag(from.yaw + (e.clientX - from.x) * 0.13);
-    const up = () => {
+    const move = (e) => {
       if (!from) return;
+      from.moved ||= Math.abs(e.clientX - from.x) > 6;
+      trick?.move?.(e);
+      if (trick?.turns !== false && from.moved) view.drag(from.yaw + (e.clientX - from.x) * 0.13);
+    };
+    const up = (e) => {
+      if (!from) return;
+      if (!from.moved && e.type === "pointerup") trick?.tap?.();
       from = null;
+      trick?.up?.();
       view.release();
     };
     g.addEventListener("pointerdown", down);
@@ -42,6 +62,7 @@ export default function Stage({ id, alt }) {
     g.addEventListener("pointercancel", up);
     return () => {
       watch.disconnect();
+      trick?.leave?.();
       view.destroy();
       g.removeEventListener("pointerdown", down);
       g.removeEventListener("pointermove", move);
@@ -53,6 +74,7 @@ export default function Stage({ id, alt }) {
   return (
     <div ref={ground} className="ground" data-object={id}>
       {id === "me" ? <img ref={object} src="/objects/me.webp" alt={alt} /> : <canvas ref={object} role="img" aria-label={alt} />}
+      <span ref={tally} className="tally" aria-hidden="true" />
     </div>
   );
 }

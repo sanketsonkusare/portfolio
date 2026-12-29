@@ -153,6 +153,16 @@ export const stories = {
     text: "This is how I switch off after a long day of building.",
     links: []
   },
+  // Not in the letter: it takes the place of `lift` after a full set, see lib/eggs/tricks.js.
+  medal: {
+    tint: "#e8ecf5",
+    darkTint: "#2c3344",
+    title: "Silver medal",
+    alt: "Silver medal on a blue ribbon",
+    facts: [],
+    text: "Twelve reps, a full set. This one is yours. Mine is from university.",
+    links: []
+  },
   mail: {
     tint: "#f9ede8",
     darkTint: "#3e2e29",

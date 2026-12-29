@@ -60,10 +60,10 @@ function Contact() {
   );
 }
 
-export default function Story({ id, story, onClose }) {
+export default function Story({ id, story, onClose, onWin }) {
   return (
     <div className="story" style={{ "--tint": story.tint, "--tint-dark": story.darkTint }}>
-      <Stage id={id} alt={story.alt} />
+      <Stage id={id} alt={story.alt} onWin={onWin} />
       <div className="story-text">
         <h2>{story.title}</h2>
         {story.facts.length > 0 && (

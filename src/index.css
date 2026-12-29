@@ -265,6 +265,21 @@ main {
 .ground:active {
   cursor: grabbing;
 }
+.tally {
+  z-index: 1;
+  right: 22px;
+  bottom: 13px;
+  font-size: 13px;
+  color: var(--mut);
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.tally.said {
+  opacity: 1;
+  transition-duration: 0.1s;
+}
 .ground > * {
   position: absolute;
   pointer-events: none;
@@ -700,6 +715,39 @@ footer.bar {
 .dimming-slowly *,
 .dimming-slowly *::before {
   transition: color 0.4s ease-in-out, background-color 0.4s ease-in-out, border-color 0.4s ease-in-out, fill 0.4s ease-in-out !important;
+}
+
+/* The hidden things, see lib/eggs. While a word is spelled or the logo is held, all else steps back. */
+.object,
+footer.bar nav,
+.theme-toggle {
+  transition: opacity 0.4s;
+}
+.spelling .object,
+.holding .object {
+  opacity: 0.12;
+}
+.spelling :is(footer.bar nav, .theme-toggle),
+.holding :is(footer.bar nav, .theme-toggle) {
+  opacity: 0.25;
+}
+:is(.spelling, .holding) .morphing svg:not(.logo),
+:is(.spelling, .holding) .morphing svg:not(.logo) * {
+  color: var(--mut) !important;
+}
+.spelling .morphing .logo,
+.spelling .morphing .logo * {
+  color: var(--ink) !important;
+}
+.arising .object {
+  opacity: 0;
+  transition-duration: 1s;
+}
+.logo-button {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 /* black objects need a little more light to stand out from a dark page */

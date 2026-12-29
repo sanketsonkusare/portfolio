@@ -54,6 +54,8 @@ export default function Paragraph({ parts, firstOrder }) {
     phrases.current[active]?.focus({ preventScroll: true });
     change(null);
   };
+  // A full set with the dumbbell: its story turns into the medal's.
+  const win = () => morphStory(root.current, phrases.current[active], true, () => setShown("medal"), true);
   const press = (e, id) => {
     e.preventDefault();
     change(active === id ? null : id);
@@ -100,7 +102,7 @@ export default function Paragraph({ parts, firstOrder }) {
         })}
       </p>
       <Fold open={open} onClosed={() => setShown(null)}>
-        {shown && <Story key={shown} id={shown} story={stories[shown]} onClose={close} />}
+        {shown && <Story key={shown} id={shown} story={stories[shown]} onClose={close} onWin={win} />}
       </Fold>
     </section>
   );

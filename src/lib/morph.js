@@ -235,8 +235,9 @@ function stageOf(story) {
  * @param {HTMLElement} section  the paragraph
  * @param {HTMLElement | null} phrase  the phrase whose story opens, or closes
  * @param {boolean} opening  @param {() => void} update
+ * @param {boolean} [inPlace]  the new large object grows where the old one stood, instead of out of the phrase
  */
-export function morphStory(section, phrase, opening, update) {
+export function morphStory(section, phrase, opening, update, inPlace = false) {
   running.finish?.();
   document.documentElement.classList.remove("arriving");
   const old = section.querySelector(".fold.open .story");
@@ -261,13 +262,15 @@ export function morphStory(section, phrase, opening, update) {
   }
 
   const total = FLIGHT + SPREAD;
-  const [start, end] = opening ? [small, large] : [large, small];
+  const seed = { x: large.x + large.size * 0.2, y: large.y + large.size * 0.3, size: large.size * 0.6 };
+  const [start, end] = inPlace ? [seed, large] : opening ? [small, large] : [large, small];
   // The small picture is always loaded, so it leads; the sharp one takes over as it grows.
   const sharp = (time) => (opening ? clamp((time / total) * 3) : 1 - clamp((time / total) * 3 - 2));
   const pictures = [
     { picture: small.picture, from: start, to: end, alpha: opening ? () => 1 : (time) => 1 - sharp(time) },
     { picture: large.picture, from: start, to: end, alpha: sharp },
   ];
+  if (inPlace) pictures.shift();
   if (opening && old) pictures.unshift({ picture: oldStage.picture, from: oldStage, to: oldStage, alpha: fadeOut });
 
   const [box, inner] = [section.getBoundingClientRect(), story.getBoundingClientRect()];
