@@ -259,6 +259,7 @@ main {
   background: var(--tint);
   cursor: grab;
   touch-action: pan-y;
+  -webkit-touch-callout: none;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -723,16 +724,30 @@ footer.bar nav,
 .theme-toggle {
   transition: opacity 0.4s;
 }
-.spelling .object,
-.holding .object {
+.spelling .object {
   opacity: 0.12;
 }
-.spelling :is(footer.bar nav, .theme-toggle),
-.holding :is(footer.bar nav, .theme-toggle) {
+/* Here all of it is on the canvas. */
+.waiting .object > * {
+  transition: none;
+}
+.holding .object {
+  opacity: 0;
+  transition: none;
+}
+.holding .bar {
+  border-color: transparent;
+  transition: none;
+}
+.handing *,
+.handing *::before {
+  transition: none !important;
+}
+.spelling :is(footer.bar nav, .theme-toggle) {
   opacity: 0.25;
 }
-:is(.spelling, .holding) .morphing svg:not(.logo),
-:is(.spelling, .holding) .morphing svg:not(.logo) * {
+.spelling .morphing svg:not(.logo),
+.spelling .morphing svg:not(.logo) * {
   color: var(--mut) !important;
 }
 .spelling .morphing .logo,
@@ -750,8 +765,202 @@ footer.bar nav,
   -webkit-touch-callout: none;
 }
 
+/* ---- what the tricks on a stage need, see lib/eggs/tricks.js */
+.table {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.ground > .grip {
+  position: absolute;
+  width: 54px;
+  height: 54px;
+  margin: -27px 0 0 -27px;
+  pointer-events: auto;
+  touch-action: none;
+}
+.note {
+  left: 48%;
+  top: 14px;
+  width: 168px;
+  height: 130px;
+  padding: 10px 0 0 16px;
+  font: 500 21px/1.1 "Note", cursive;
+  white-space: nowrap;
+  color: #2b3a67;
+  background: #fbf8f1;
+  border-radius: 5px;
+  rotate: 3deg;
+  opacity: 0;
+}
+
+/* ---- the nest, see components/Nest.jsx */
+footer.bar {
+  position: relative;
+}
+.nest {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  display: flex;
+  transition: opacity 0.3s;
+}
+.egg {
+  position: relative;
+  width: 25px;
+  height: 40px;
+  transform-origin: 50% 82%;
+}
+.shell,
+.inside {
+  position: absolute;
+  pointer-events: none;
+}
+.shell {
+  left: 50%;
+  bottom: -2px;
+  width: 44px;
+  height: 44px;
+  margin-left: -22px;
+  background: url(/objects/eggs.webp) 0 0 / 400% 100%;
+}
+.shell.back {
+  background-position-x: 33.333%;
+}
+.shell.front {
+  background-position-x: 66.667%;
+}
+.shell.cap {
+  background-position-x: 100%;
+}
+.inside {
+  left: 50%;
+  bottom: 10px;
+  width: 27px;
+  height: 27px;
+  margin-left: -13.5px;
+  background: url(/objects/fronts.webp) calc(var(--at) * 11.1111%) 0 / 1000% 100%;
+}
+.inside.drawn {
+  bottom: 15px;
+  display: grid;
+  place-items: center;
+  background: none;
+}
+.inside .logo {
+  width: 14px;
+  height: 16px;
+}
+.inside svg {
+  width: 100%;
+  overflow: visible;
+}
+.inside text {
+  font: 600 14px "Host Grotesk", sans-serif;
+  fill: currentColor;
+}
+.egg:not(.broken) {
+  transition: translate 0.25s var(--ease);
+}
+.nest-note {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 24px);
+  translate: -50% 0;
+  width: max-content;
+  max-width: calc(100vw - 48px);
+  text-align: center;
+  font-size: 13px;
+  color: var(--mut);
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.nest-note.said {
+  opacity: 1;
+}
+.nest.rising .egg {
+  animation: rise 0.55s var(--ease) calc(var(--i) * 45ms) backwards;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+/* A find: the egg trembles, the top comes off, and what was inside pops up. */
+.breaking {
+  --start: 0.25s;
+}
+.rising .breaking {
+  --start: 0.95s;
+}
+.breaking .whole {
+  animation: tremble 0.45s linear var(--start) both;
+}
+.breaking :is(.back, .front) {
+  animation: show 0.01s linear calc(var(--start) + 0.44s) backwards;
+}
+.breaking .inside {
+  animation: pop 0.5s cubic-bezier(0.25, 1.3, 0.5, 1) calc(var(--start) + 0.45s) backwards;
+}
+.breaking .cap {
+  animation: come-off 0.7s calc(var(--start) + 0.44s) both;
+}
+@keyframes tremble {
+  0%, 100% { rotate: 0deg; }
+  20%, 60% { rotate: -7deg; }
+  40%, 80% { rotate: 7deg; }
+  99.9% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes show {
+  from { opacity: 0; }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+    scale: 0.6;
+  }
+}
+@keyframes come-off {
+  0% { opacity: 0; }
+  0.1% {
+    opacity: 1;
+    translate: 0 0;
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+  }
+  40% {
+    translate: 9px -15px;
+    rotate: 40deg;
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  100% {
+    translate: 19px 16px;
+    rotate: 130deg;
+    opacity: 0;
+  }
+}
+@media (hover: hover) {
+  .egg:not(.broken):hover {
+    translate: 0 -2px;
+  }
+}
+.spelling .nest {
+  opacity: 0.25;
+}
+.holding .nest,
+.opening .nest {
+  opacity: 0;
+}
+
 /* black objects need a little more light to stand out from a dark page */
-[data-theme="dark"] :is([data-object="auto"], [data-object="lift"]) canvas {
+[data-theme="dark"] :is([data-object="auto"], [data-object="lift"]) canvas,
+[data-theme="dark"] .inside[data-object="lift"] {
   filter: brightness(1.55);
 }
 [data-theme="dark"] .ground:is([data-object="auto"], [data-object="lift"]) canvas {
@@ -766,6 +975,20 @@ footer.bar nav,
   .story {
     grid-template-columns: minmax(0, 1fr);
     gap: 14px;
+  }
+  /* No room between the place and the icons: the nest gets a line of its own. */
+  footer.bar:has(.nest) {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .nest {
+    position: relative;
+    order: -1;
+    inset: auto;
+    translate: none;
+    width: 100%;
+    justify-content: center;
+    margin-bottom: 4px;
   }
   .ground {
     height: 184px;

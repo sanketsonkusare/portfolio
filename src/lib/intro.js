@@ -1,21 +1,21 @@
 // The opening, as one movement. The logo appears in the middle (index.css does that part, before any
 // script has run) and starts to turn from rest, barely at first, then faster and faster. It is a little out of
-// balance, so the speed makes it shake, and as it shakes the page's letters fly off it and curve to
-// their places. Then it runs down and glides to its own place while the last letters land.
+// balance, so the speed makes it shake, and as it shakes the whole page flies off it, letters, objects,
+// icons and lines, and curves to its place. Then it runs down and glides to its own place while the last letters land.
 // Zero on the clock is the moment the first letter flies off, at full speed.
 // Everything is drawn on one canvas, so nothing can fall out of step.
-import { clamp, HANDOVER, lettersIn, mix, pen, printer, running } from "./letters.js";
+import { clamp, HANDOVER, mix, pen, running } from "./letters.js";
 import { markPainter } from "./paintMark.js";
+import { piecesOf } from "./pieces.js";
 
 const PICK_UP = 1800; // ms the logo takes from rest to full speed
-const GATHER = 560; // ms, only when it plays again: meanwhile the page is drawn back into the logo
+const GATHER = 900; // ms, only when it plays again: the page is drawn back into the logo, the nearest first
 const AGAIN = 1900; // ms it takes to full speed then
 const FULL = 420; // ms it stays at full speed after the first letter
 const RELEASE = 560; // ms between the first and the last letter to leave the logo
 const FLIGHT = 860; // ms each letter takes to its place
 const HOME = [480, 1500]; // ms, when the logo leaves the middle and when it is in the header
-const OBJECTS = 790; // ms, when the 3D objects start to settle in
-const TURNS = 6660; // degrees in all, whole half turns: about twelve turns a second at full speed
+const TURNS = 9900; // degrees in all, whole half turns: about eighteen turns a second at full speed
 const LANDED = RELEASE + FLIGHT;
 
 /** Starts and stops without a jerk. */
@@ -33,7 +33,7 @@ export function spun(t, up, full, end) {
 // The logo as an unbalanced wheel on a springy mount. Its heavy side pulls outwards with the square of
 // the speed, so it hardly moves while it turns slowly and shakes hard near the pace the mount swings at.
 const HEAVY = 3.8; // px the weight is off centre: more shakes harder
-const SWING = [13, 14.4]; // swings a second of the mount, sideways and up and down
+const SWING = [19.5, 21.4]; // swings a second of the mount, sideways and up and down
 const DAMPING = 0.16; // how soon a swing dies out
 
 /** The whole ride of the logo, a step for each ms from `-lead`: its turn in degrees and its shaking in px. */
@@ -91,7 +91,7 @@ export function playIntro({ again = false, onDone } = {}) {
   // ---- the logo at any moment
   const lead = again ? AGAIN : PICK_UP;
   const wheel = ride(lead);
-  const awayAt = (t) => (t < 0 ? (again ? ease(clamp((t + lead) / GATHER)) : 1) : 1 - ease(clamp((t - HOME[0]) / (HOME[1] - HOME[0]))));
+  const awayAt = (t) => (t < 0 ? (again ? ease(clamp((t + lead) / 520)) : 1) : 1 - ease(clamp((t - HOME[0]) / (HOME[1] - HOME[0]))));
   const logoAt = (t) => {
     const away = awayAt(t);
     const now = wheel(t);
@@ -100,9 +100,9 @@ export function playIntro({ again = false, onDone } = {}) {
   };
 
   // ---- the letters. Each leaves along one of the mark's two arms, wherever that points just then.
-  const print = printer(dpr);
   const push = Math.min(Math.max(w, h), 1500) * 0.95;
-  const found = lettersIn(page, true).sort((a, b) => a.y - b.y || a.x - b.x);
+  const found = piecesOf(page).sort((a, b) => a.y - b.y || a.x - b.x);
+  const farthest = Math.max(...found.map((l) => Math.hypot(l.x - cx, l.y - cy)));
   const letters = found.map((l, i) => {
     const chance = (n) => (i * n) % 1; // even, but never regular
     const leaves = RELEASE * ((i + chance(0.754878) * 12) / (found.length + 12)) ** 1.25; // most of them early
@@ -110,13 +110,9 @@ export function playIntro({ again = false, onDone } = {}) {
     const angle = source.turn + (i % 2) * Math.PI + (chance(0.56984) - 0.5) * 1.1;
     const rim = 9 * source.scale;
     const force = push * mix(0.55, 1, chance(0.32472));
-    const [x, y] = [l.x + l.width / 2, l.y - l.style.size * 0.35];
     return {
       ...l,
-      print: print(l),
       leaves,
-      x,
-      y,
       fromX: source.x + Math.cos(angle) * rim,
       fromY: source.y + Math.sin(angle) * rim,
       // What flies off a wheel leaves along its rim more than straight outwards.
@@ -124,7 +120,7 @@ export function playIntro({ again = false, onDone } = {}) {
       pushY: (Math.sin(angle) * 0.6 + Math.cos(angle) * 0.8) * force,
       tilt: (chance(0.6823) - 0.5) * 4,
       near: chance(0.45) * 0.55,
-      early: chance(0.61) * 0.12,
+      far: Math.hypot(l.x - cx, l.y - cy) / farthest,
     };
   });
 
@@ -143,12 +139,12 @@ export function playIntro({ again = false, onDone } = {}) {
   let sharp = dpr; // canvas pixels per screen pixel
   const paintLogo = markPainter(spot, ink, big);
   const drawLogo = (t, strength) => paintLogo(context, logoAt, t, sharp, strength);
-  const put = ({ print: { canvas: picture, side } }, x, y, size, tilt, alpha) => {
+  const put = ({ picture: { canvas: picture, w: wide, h: tall } }, x, y, size, tilt, alpha) => {
     if (alpha < 0.01) return;
     context.globalAlpha = alpha;
     const [c, s] = [Math.cos(tilt) * size * sharp, Math.sin(tilt) * size * sharp];
     context.setTransform(c, s, -s, c, x * sharp, y * sharp);
-    context.drawImage(picture, -side / 2, -side / 2, side, side);
+    context.drawImage(picture, -wide / 2, -tall / 2, wide, tall);
   };
 
   let frame = 0;
@@ -156,20 +152,16 @@ export function playIntro({ again = false, onDone } = {}) {
   let time = 0;
   let late = 0;
   let landed = false;
-  let settled = false;
-  const settle = () => {
-    settled = true;
-    root.classList.replace("waiting", "arriving");
-    setTimeout(() => root.classList.remove("arriving"), 1100);
-  };
   const land = () => {
     landed = true;
     page.classList.add("landing");
     page.classList.remove("morphing");
+    root.classList.remove("waiting", "opening");
+    root.classList.add("handing"); // the real things take over at once, without fading in
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
         page.classList.remove("landing");
-        root.classList.remove("opening"); // the lines fade in
+        root.classList.remove("handing");
       }),
     );
   };
@@ -180,7 +172,6 @@ export function playIntro({ again = false, onDone } = {}) {
     cancelAnimationFrame(frame);
     skips.forEach((type) => removeEventListener(type, skip));
     if (!landed) land();
-    if (!settled) settle();
     canvas.remove();
     running.finish = null;
     onDone?.();
@@ -200,7 +191,6 @@ export function playIntro({ again = false, onDone } = {}) {
       canvas.height = h;
     }
     const t = time - lead;
-    if (t >= OBJECTS && !settled) settle();
     if (t >= LANDED && !landed) land();
     const strength = 1 - clamp((t - LANDED) / HANDOVER);
 
@@ -210,9 +200,10 @@ export function playIntro({ again = false, onDone } = {}) {
       if (t < l.leaves) {
         if (!again) continue;
         // Drawn in: from its place on the page to the logo.
-        const u = ease(clamp(((t + lead) / GATHER) * 1.12 - l.early));
+        // The nearest go first, the farthest last.
+        const u = clamp((t + lead - 120 - l.far * (GATHER - 420)) / 380) ** 2.2;
         const to = logoAt(t);
-        put(l, mix(l.x, to.x, u), mix(l.y, to.y, u), mix(1, 0.35, u), l.tilt * u, clamp((1 - u) * 5));
+        put(l, mix(l.x, to.x, u), mix(l.y, to.y, u), mix(1, 0.35, u), l.tilt * u * 2, clamp((1 - u) * 5));
         continue;
       }
       const u = clamp((t - l.leaves) / FLIGHT);

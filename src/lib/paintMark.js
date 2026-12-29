@@ -6,7 +6,7 @@ import { MARK, MARK_BOX, MARK_CENTRE } from "./mark.js";
 // six sides would seem to slow down and turn backwards, like the wheels of a wagon in a film.
 const SHUTTER = 28;
 
-/** How many moments to blend for a turn of `degrees`. Only these divide full white without a remainder. */
+/** How many moments to blend for a turn of `degrees`, or a move of as many px. Only these divide full white without a remainder. */
 const moments = (degrees) => (degrees < 0.3 ? 1 : degrees < 1.5 ? 3 : degrees < 4 ? 5 : degrees < 45 ? 17 : 51);
 
 /**
@@ -28,7 +28,8 @@ export function markPainter(spot, ink, big) {
     const side = Math.ceil(27 * big * 1.7 * sharp);
     if (film.canvas.width !== side) film.canvas.width = film.canvas.height = side;
     const [left, top] = [Math.round(middle.x * sharp - side / 2), Math.round(middle.y * sharp - side / 2)];
-    const count = moments((Math.abs(at(t).turn - at(t - SHUTTER).turn) * 180) / Math.PI);
+    const [now, then] = [at(t), at(t - SHUTTER)];
+    const count = moments(Math.max((Math.abs(now.turn - then.turn) * 180) / Math.PI, Math.hypot(now.x - then.x, now.y - then.y)));
     film.setTransform(1, 0, 0, 1, 0, 0);
     film.globalCompositeOperation = "source-over";
     film.globalAlpha = 1;

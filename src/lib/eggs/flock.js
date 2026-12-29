@@ -1,26 +1,27 @@
-// The letters of the page, let loose: each hangs on a spring and can be sent anywhere and called back.
-// Both hidden things that move the page's letters, a typed word and a held logo, are built on this.
-import { clamp, HANDOVER, lettersIn, pen, printer, running } from "../letters.js";
+// The page, let loose: each letter, and if asked each object, icon and line, hangs on a spring and can
+// be sent anywhere and called back. Typed words, the held logo and the shaken page are built on this.
+import { clamp, HANDOVER, pen, printer, running } from "../letters.js";
+import { piecesOf } from "../pieces.js";
 
 const PULL = 13; // how firmly a letter goes where it is sent; it never overshoots
 
 /**
  * Takes the letters off the page.
  * @param {string} mood  a class for <html> while they are loose, see index.css
+ * @param {boolean} [everything]  also the objects, icons and lines  @param {boolean} [logo]  and the logo
  * @returns the flock. Set `move(letter, dt)` to steer; it may change `to` or `v`, or return true if it
  *   moved the letter itself. Set `paint(context, sharp)` to draw something of your own on top.
  */
-export function letLoose(mood) {
+export function letLoose(mood, everything = false, logo = false) {
   running.finish?.();
   const root = document.documentElement;
   const page = document.querySelector(".page");
   const [w, h, dpr] = [root.clientWidth, innerHeight, Math.min(devicePixelRatio || 1, 2)];
-  const print = printer(dpr);
   const printLarge = printer(dpr, 5);
   const birth = (l) => ({ v: { x: 0, y: 0 }, x: l.home.x, y: l.home.y, size: 1, alpha: 1, tilt: 0, large: 0, to: { ...l.home, size: 1, alpha: 1, tilt: 0, large: 0 }, ...l });
-  const letters = lettersIn(page, true).map((l) =>
-    birth({ char: l.char, style: l.style, home: { x: l.x + l.width / 2, y: l.y - l.style.size * 0.35 }, print: print(l) }),
-  );
+  const letters = piecesOf(page, logo)
+    .filter((p) => everything || p.kind === "letter")
+    .map(({ x, y, picture, ...p }) => birth({ ...p, home: { x, y }, print: picture }));
 
   const context = pen();
   const { canvas } = context;
@@ -49,7 +50,13 @@ export function letLoose(mood) {
     page.classList.add("landing");
     page.classList.remove("morphing");
     root.classList.remove(mood);
-    requestAnimationFrame(() => requestAnimationFrame(() => page.classList.remove("landing")));
+    if (everything) root.classList.add("handing"); // the real things take over at once, without fading in
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        page.classList.remove("landing");
+        root.classList.remove("handing");
+      }),
+    );
   };
   const end = () => {
     cancelAnimationFrame(frame);
@@ -76,7 +83,7 @@ export function letLoose(mood) {
     context.globalAlpha = alpha;
     const [c, s] = [Math.cos(l.tilt) * l.size * sharp, Math.sin(l.tilt) * l.size * sharp];
     context.setTransform(c, s, -s, c, l.x * sharp, l.y * sharp);
-    context.drawImage(picture.canvas, -picture.side / 2, -picture.side / 2, picture.side, picture.side);
+    context.drawImage(picture.canvas, -picture.w / 2, -picture.h / 2, picture.w, picture.h);
   };
 
   const draw = (now) => {

@@ -73,7 +73,7 @@ export function printer(dpr, fine = 1.5) {
       context.fillStyle = `rgb(${style.color.join()})`;
       context.textAlign = "center";
       context.fillText(char, side / 2, side / 2 + style.size * 0.35);
-      prints.set(key, { canvas, side });
+      prints.set(key, { canvas, w: side, h: side });
     }
     return prints.get(key);
   };
