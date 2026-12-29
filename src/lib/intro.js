@@ -1,23 +1,22 @@
 // The opening, as one movement. The logo appears in the middle (index.css does that part, before any
-// script has run) and starts to turn, slowly and smoothly, faster and faster. At full speed it begins
-// to shake, and while it shakes the page's letters come off it and curve straight to their places.
-// Then it calms down and glides, still spinning, to its own place while the last letters land.
-// Zero on the clock is the moment the first letter comes off.
+// script has run) and starts to turn, slowly and smoothly, faster and faster. It is a little out of
+// balance, so the speed makes it shake, and as it shakes the page's letters fly off it and curve to
+// their places. Then it runs down and glides to its own place while the last letters land.
+// Zero on the clock is the moment the first letter flies off, at full speed.
 // Everything is drawn on one canvas, so nothing can fall out of step.
 import { clamp, HANDOVER, lettersIn, mix, pen, running } from "./letters.js";
 import { MARK, MARK_BOX, MARK_CENTRE } from "./mark.js";
 
-const PICK_UP = 1250; // ms the logo takes from rest to full speed
+const PICK_UP = 1400; // ms the logo takes from rest to full speed
 const GATHER = 560; // ms, only when it plays again: meanwhile the page is drawn back into the logo
-const AGAIN = 1350; // ms it takes to full speed then
+const AGAIN = 1500; // ms it takes to full speed then
 const FULL = 420; // ms it stays at full speed after the first letter
-const SHAKING = [-230, 0, 440, 800]; // ms: it begins to shake, shakes fully, starts to calm down, is calm
 const RELEASE = 560; // ms between the first and the last letter to leave the logo
 const FLIGHT = 860; // ms each letter takes to its place
 const HOME = [480, 1500]; // ms, when the logo leaves the middle and when it is in the header
 const OBJECTS = 790; // ms, when the 3D objects start to settle in
-const TURNS = 1260; // degrees in all, whole half turns. Much faster and a six-sided mark seems to flicker.
-const SHAKE = 9; // px the logo shakes either way at the height of it
+const TURNS = 3420; // degrees in all, whole half turns: about six turns a second at full speed
+const SHUTTER = 16.7; // ms of movement each picture holds, as a film camera does; this is what makes the spin smooth
 const LANDED = RELEASE + FLIGHT;
 
 /** Starts and stops without a jerk. */
@@ -31,11 +30,43 @@ export function spun(t, up, full, end) {
   if (t < full) return (up / 2 + t) / way;
   return 1 - ((end - full) * rising(clamp((end - t) / (end - full)))) / way;
 }
-/** How hard it shakes, from 0 to 1. */
-export function shaking(t) {
-  const [begins, fully, calming, calm] = SHAKING;
-  return t < fully ? ease(clamp((t - begins) / (fully - begins))) : 1 - ease(clamp((t - calming) / (calm - calming)));
+
+// The logo as an unbalanced wheel on a springy mount. Its heavy side pulls outwards with the square of
+// the speed, so it hardly moves while it turns slowly and shakes hard near the pace the mount swings at.
+const HEAVY = 3.6; // px the weight is off centre: more shakes harder
+const SWING = [6.6, 7.3]; // swings a second of the mount, sideways and up and down
+const DAMPING = 0.16; // how soon a swing dies out
+
+/** The whole ride of the logo, a step for each ms from `-lead`: its turn in degrees and its shaking in px. */
+export function ride(lead) {
+  const steps = Math.ceil(lead + HOME[1]) + 1;
+  const turn = new Float64Array(steps);
+  const x = new Float64Array(steps);
+  const y = new Float64Array(steps);
+  const [wx, wy] = SWING.map((f) => (f * 2 * Math.PI) / 1000);
+  let [vx, vy] = [0, 0];
+  for (let i = 0; i < steps; i++) turn[i] = TURNS * spun(i - lead, lead, FULL, HOME[1]);
+  for (let i = 1; i < steps; i++) {
+    const angle = (turn[i] * Math.PI) / 180;
+    const speed = ((turn[i] - turn[i - 1]) * Math.PI) / 180;
+    const pull = HEAVY * speed * speed;
+    vx += pull * Math.cos(angle) - 2 * DAMPING * wx * vx - wx * wx * x[i - 1];
+    vy += pull * Math.sin(angle) - 2 * DAMPING * wy * vy - wy * wy * y[i - 1];
+    x[i] = x[i - 1] + vx;
+    y[i] = y[i - 1] + vy;
+  }
+  /** At any moment `t`, also between two steps. */
+  return (t) => {
+    const at = Math.min(steps - 1, Math.max(0, t + lead));
+    const i = Math.min(steps - 2, Math.floor(at));
+    const between = (list) => mix(list[i], list[i + 1], at - i);
+    return { turn: between(turn), x: between(x), y: between(y) };
+  };
 }
+
+/** How many moments to blend for a turn of `degrees`. Only these divide full white without a remainder. */
+const moments = (degrees) => (degrees < 0.3 ? 1 : degrees < 1.5 ? 3 : degrees < 4 ? 5 : 17);
+
 /** A path from `p` that sets off with a push `m` and comes to rest at `q`. */
 export const curve = (p, m, q, t) => p + (q - p) * ease(t) + m * t * (1 - t) ** 3 * (1 + 3 * t);
 
@@ -85,16 +116,13 @@ export function playIntro({ again = false, onDone } = {}) {
 
   // ---- the logo at any moment
   const lead = again ? AGAIN : PICK_UP;
+  const wheel = ride(lead);
   const awayAt = (t) => (t < 0 ? (again ? ease(clamp((t + lead) / GATHER)) : 1) : 1 - ease(clamp((t - HOME[0]) / (HOME[1] - HOME[0]))));
   const logoAt = (t) => {
     const away = awayAt(t);
-    // Two uneven beats in each direction, so the shaking never looks like a pattern.
-    const power = shaking(t);
-    const reach = SHAKE * power * mix(0.3, 1, away);
-    const x = (Math.sin(t * 0.083) + Math.sin(t * 0.131 + 1.3)) * 0.5 * reach;
-    const y = (Math.sin(t * 0.097 + 2.1) + Math.sin(t * 0.121)) * 0.5 * reach;
-    const turn = TURNS * spun(t, lead, FULL, HOME[1]) + Math.sin(t * 0.109 + 0.7) * 5 * power;
-    return { x: mix(hx, cx, away) + x, y: mix(hy, cy, away) + y, scale: mix(1, big, away), turn: (turn * Math.PI) / 180 };
+    const now = wheel(t);
+    const reach = mix(0.3, 1, away); // the small logo in the header shakes less
+    return { x: mix(hx, cx, away) + now.x * reach, y: mix(hy, cy, away) + now.y * reach, scale: mix(1, big, away), turn: (now.turn * Math.PI) / 180 };
   };
 
   // ---- the letters. Each leaves along one of the mark's two arms, wherever that points just then.
@@ -117,9 +145,9 @@ export function playIntro({ again = false, onDone } = {}) {
       y,
       fromX: source.x + Math.cos(angle) * rim,
       fromY: source.y + Math.sin(angle) * rim,
-      // Outwards, and along with the spin.
-      pushX: (Math.cos(angle) * 0.8 - Math.sin(angle) * 0.6) * force,
-      pushY: (Math.sin(angle) * 0.8 + Math.cos(angle) * 0.6) * force,
+      // What flies off a wheel leaves along its rim more than straight outwards.
+      pushX: (Math.cos(angle) * 0.6 - Math.sin(angle) * 0.8) * force,
+      pushY: (Math.sin(angle) * 0.6 + Math.cos(angle) * 0.8) * force,
       tilt: (chance(0.6823) - 0.5) * 4,
       near: chance(0.45) * 0.55,
       early: chance(0.61) * 0.12,
@@ -139,23 +167,42 @@ export function playIntro({ again = false, onDone } = {}) {
 
   // ---- drawing
   let sharp = dpr; // canvas pixels per screen pixel
-  const mark = new Path2D(`M${MARK.split(" ").join("L")}Z`);
+  const half = new Path2D(`M${MARK.split(" ").join("L")}Z`);
+  const mark = new Path2D(half);
+  mark.addPath(half, new DOMMatrix().translate(2 * MARK_CENTRE[0], 2 * MARK_CENTRE[1]).scale(-1, -1));
   const unit = Math.min(spot.width / MARK_BOX.w, spot.height / MARK_BOX.h);
+  const film = pen();
   const drawLogo = (t, strength) => {
-    // Two faint earlier turns soften the spin, as an eye or a camera would.
-    const { x, y, scale } = logoAt(t);
-    for (const [late, part] of [[14, 0.16], [7, 0.3], [0, 1]]) {
-      const { turn } = logoAt(t - late);
-      context.globalAlpha = part * strength;
-      context.fillStyle = ink;
-      for (const half of [0, Math.PI]) {
-        context.setTransform(sharp, 0, 0, sharp, x * sharp, y * sharp);
-        context.rotate(turn + half);
-        context.scale(unit * scale, unit * scale);
-        context.translate(-MARK_CENTRE[0], -MARK_CENTRE[1]);
-        context.fill(mark);
-      }
+    // All moments the shutter is open are blended, each as strongly as the others. The film is a small
+    // canvas that moves with the logo; it is exposed in pure white and then tinted.
+    const middle = logoAt(t - SHUTTER / 2);
+    const side = Math.ceil(27 * big * 1.7 * sharp);
+    if (film.canvas.width !== side) film.canvas.width = film.canvas.height = side;
+    const [left, top] = [Math.round(middle.x * sharp - side / 2), Math.round(middle.y * sharp - side / 2)];
+    const count = moments(((logoAt(t).turn - logoAt(t - SHUTTER).turn) * 180) / Math.PI);
+    film.setTransform(1, 0, 0, 1, 0, 0);
+    film.globalCompositeOperation = "source-over";
+    film.globalAlpha = 1;
+    film.clearRect(0, 0, side, side);
+    film.globalCompositeOperation = "lighter";
+    film.globalAlpha = 1 / count;
+    film.fillStyle = "#fff";
+    for (let i = 0; i < count; i++) {
+      const { x, y, scale, turn } = logoAt(count === 1 ? t : t - (SHUTTER * i) / count);
+      film.setTransform(sharp, 0, 0, sharp, x * sharp - left, y * sharp - top);
+      film.rotate(turn);
+      film.scale(unit * scale, unit * scale);
+      film.translate(-MARK_CENTRE[0], -MARK_CENTRE[1]);
+      film.fill(mark);
     }
+    film.setTransform(1, 0, 0, 1, 0, 0);
+    film.globalCompositeOperation = "source-in";
+    film.globalAlpha = 1;
+    film.fillStyle = ink;
+    film.fillRect(0, 0, side, side);
+    context.setTransform(1, 0, 0, 1, 0, 0);
+    context.globalAlpha = strength;
+    context.drawImage(film.canvas, left, top);
   };
   const put = ({ print: { canvas: picture, side } }, x, y, size, tilt, alpha) => {
     if (alpha < 0.01) return;

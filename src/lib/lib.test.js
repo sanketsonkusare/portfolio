@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { writeTheme, otherTheme } from "./theme.js";
-import { curve, ease, shaking, spun } from "./intro.js";
+import { curve, ease, ride, spun } from "./intro.js";
 import { borrow, pairLetters } from "./morph.js";
 import { pathFor, viewFor } from "./paths.js";
 
@@ -52,15 +52,24 @@ test("in the opening everything comes to rest without a jerk", () => {
   assert.ok((curve(0, 900, 0, step) - 0) / step > 890);
 });
 test("the logo picks up speed smoothly, holds it, and ends its turns exactly and at rest", () => {
-  const at = (t) => spun(t, 1250, 420, 1500);
+  const at = (t) => spun(t, 1400, 420, 1500);
   const speed = (t) => (at(t + 1) - at(t - 1)) / 2;
-  assert.equal(at(-1250), 0);
+  assert.equal(at(-1400), 0);
   assert.ok(Math.abs(at(1500) - 1) < 1e-9 && speed(1499) < speed(0) * 1e-3);
-  for (let t = -1240; t < 0; t += 20) assert.ok(speed(t + 20) >= speed(t) - 1e-12, `faster at ${t}`);
-  for (let t = -1240; t < 1480; t += 10) assert.ok(Math.abs(speed(t + 10) - speed(t)) < speed(0) * 0.02, `no jerk at ${t}`);
+  for (let t = -1390; t < 0; t += 10) assert.ok(speed(t + 10) >= speed(t) - 1e-12, `faster at ${t}`);
+  for (let t = -1390; t < 1480; t += 10) assert.ok(Math.abs(speed(t + 10) - speed(t)) < speed(0) * 0.02, `no jerk at ${t}`);
 });
-test("the logo turns without shaking until it is nearly at full speed, and shakes while the letters come off", () => {
-  assert.equal(shaking(-400), 0);
-  for (const t of [0, 200, 400]) assert.equal(shaking(t), 1);
-  assert.equal(shaking(900), 0);
+test("the logo shakes because of its speed: not at first, hard while the letters fly off, not at the end", () => {
+  const wheel = ride(1400);
+  const furthest = (from, to) => {
+    let most = 0;
+    for (let t = from; t <= to; t++) most = Math.max(most, Math.hypot(wheel(t).x, wheel(t).y));
+    return most;
+  };
+  assert.ok(furthest(-1400, -900) < 0.8);
+  assert.ok(furthest(0, 420) > 6 && furthest(0, 420) < 14, String(furthest(0, 420)));
+  assert.ok(furthest(1350, 1500) < 0.5);
+  assert.ok(Math.abs(wheel(1500).turn % 180) < 1e-6);
+  // Smooth enough for 60 pictures a second: never more than a few pixels from one to the next.
+  for (let t = -1400; t < 1480; t += 16.7) assert.ok(Math.hypot(wheel(t + 16.7).x - wheel(t).x, wheel(t + 16.7).y - wheel(t).y) < 8);
 });
