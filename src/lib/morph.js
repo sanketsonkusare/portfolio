@@ -2,6 +2,7 @@
 // letter's new place. The letters are drawn on one canvas, so hundreds of them stay cheap.
 import { flushSync } from "react-dom";
 import { clamp, glide, HANDOVER, lettersIn, mix, pen, running } from "./letters.js";
+import { pacer } from "./pace.js";
 
 const FLIGHT = 460; // ms each letter travels
 const SPREAD = 130; // ms between the first letter to leave and the last
@@ -83,10 +84,8 @@ const kindOf = ({ from, to, extra, growing }) => (!from ? "arrives" : !to ? "lea
 function fly({ host, area, letters, pictures, hide, reveal = true, others = [] }) {
   const context = pen();
   const { canvas } = context;
-  const dpr = Math.min(devicePixelRatio || 1, 2);
   const home = host === document.body ? { left: -scrollX, top: -scrollY } : host.getBoundingClientRect();
-  canvas.width = area.w * dpr;
-  canvas.height = area.h * dpr;
+  const pace = pacer(canvas, area.w, area.h);
   canvas.className = "morph";
   canvas.setAttribute("aria-hidden", "true");
   Object.assign(canvas.style, { width: `${area.w}px`, height: `${area.h}px`, left: `${area.x - home.left}px`, top: `${area.y - home.top}px` });
@@ -103,7 +102,7 @@ function fly({ host, area, letters, pictures, hide, reveal = true, others = [] }
   flights.sort((p, q) => p.font.localeCompare(q.font));
 
   let frame = 0;
-  let begin = 0;
+  let time = 0;
   let landed = false;
   const land = () => {
     landed = true;
@@ -117,13 +116,13 @@ function fly({ host, area, letters, pictures, hide, reveal = true, others = [] }
     others.forEach((a) => a.cancel());
     if (!landed) land();
     hide.classList.remove("morphing");
-    canvas.remove();
+    pace.over();
     running.finish = null;
   };
 
   const draw = (now) => {
-    begin ||= now;
-    const time = now - begin;
+    time += pace.step(now);
+    const dpr = pace.sharp;
     const done = clamp((time - FLIGHT - SPREAD) / HANDOVER);
     if (time >= FLIGHT + SPREAD && !landed) land();
     context.setTransform(1, 0, 0, 1, 0, 0);

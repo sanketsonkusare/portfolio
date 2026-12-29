@@ -1,9 +1,12 @@
 // The page, let loose: each letter, and if asked each object, icon and line, hangs on a spring and can
 // be sent anywhere and called back. Typed words, the held logo and the shaken page are built on this.
-import { clamp, HANDOVER, pen, printer, running } from "../letters.js";
+import { clamp, HANDOVER, pen, printer, running, stamp } from "../letters.js";
+import { pacer } from "../pace.js";
 import { piecesOf } from "../pieces.js";
 
 const PULL = 13; // how firmly a letter goes where it is sent; it never overshoots
+const STEP = 1000 / 120; // ms. The springs go in steps of about this, so they do the same on every screen.
+const LONGEST = 45; // ms a step has at most: longer ones would make the springs swing
 
 /**
  * Takes the letters off the page.
@@ -11,7 +14,7 @@ const PULL = 13; // how firmly a letter goes where it is sent; it never overshoo
  * @param {boolean} [everything]  also the objects, icons and lines  @param {boolean} [logo]  and the logo
  * @returns the flock. Set `move(letter, dt)` to steer; it may change `to` or `v`, or return true if it
  *   moved the letter itself. Set `paint(context, sharp)` to draw something of your own on top.
- *   `late` counts the frames that came too late, to leave out what is not needed.
+ *   `level` is how much trouble the computer has, from 0 to 3, to leave out what is not needed.
  */
 export function letLoose(mood, everything = false, logo = false) {
   running.finish?.();
@@ -26,9 +29,7 @@ export function letLoose(mood, everything = false, logo = false) {
 
   const context = pen();
   const { canvas } = context;
-  let sharp = dpr;
-  canvas.width = w * sharp;
-  canvas.height = h * sharp;
+  const pace = pacer(canvas, w, h, 16);
   canvas.className = "morph";
   canvas.setAttribute("aria-hidden", "true");
   Object.assign(canvas.style, { width: `${w}px`, height: `${h}px`, left: 0, top: `${scrollY}px` });
@@ -36,10 +37,9 @@ export function letLoose(mood, everything = false, logo = false) {
   page.classList.add("morphing");
   root.classList.add(mood);
 
-  const flock = { letters, w, h, birth, printLarge, late: 0, move: null, paint: null, still: null, home };
+  const flock = { letters, w, h, birth, printLarge, level: pace.level, move: null, paint: null, still: null, home };
   let frame = 0;
-  let last = 0;
-  let late = 0;
+  let shown = 0; // the level of the last picture
   let going = null; // what to do once everything is home
   let landing = 0;
 
@@ -62,7 +62,7 @@ export function letLoose(mood, everything = false, logo = false) {
   const end = () => {
     cancelAnimationFrame(frame);
     if (!landing) land();
-    canvas.remove();
+    pace.over();
     running.finish = null;
     removeEventListener("scroll", end);
     removeEventListener("resize", end);
@@ -82,36 +82,37 @@ export function letLoose(mood, everything = false, logo = false) {
   const put = (picture, l, alpha) => {
     if (alpha < 0.01 || l.x < -40 || l.y < -40 || l.x > w + 40 || l.y > h + 40) return;
     context.globalAlpha = alpha;
+    const { sharp } = pace;
     const [c, s] = [Math.cos(l.tilt) * l.size * sharp, Math.sin(l.tilt) * l.size * sharp];
     context.setTransform(c, s, -s, c, l.x * sharp, l.y * sharp);
-    context.drawImage(picture.canvas, -picture.w / 2, -picture.h / 2, picture.w, picture.h);
+    stamp(context, picture);
   };
 
   const draw = (now) => {
-    const passed = last ? now - last : 16;
-    last = now;
-    if (passed > 24) flock.late = ++late;
-    if (passed > 24 && late === 6 && sharp > 1) {
-      sharp = 1;
-      canvas.width = w;
-      canvas.height = h;
-    }
-    // Small, even steps keep the springs steady whatever the screen's pace.
-    const steps = 2;
-    const dt = Math.min(passed, 34) / 1000 / steps;
+    const passed = pace.step(now);
+    flock.level = pace.level;
+    const steps = Math.max(1, Math.min(pace.level > 1 ? 2 : 6, Math.round(passed / STEP)), Math.ceil(passed / LONGEST));
+    const dt = passed / 1000 / steps;
     let restless = 0;
+    let busy = Boolean(flock.tick || flock.paint || flock.under || landing) || shown !== pace.sharp;
     for (let i = 0; i < steps; i++) flock.tick?.(dt);
     const blend = 1 - Math.exp(-12 * dt * steps);
     for (const l of letters) {
       for (let i = 0; i < steps; i++) if (!flock.move?.(l, dt)) spring(l, dt);
       for (const k of ["size", "alpha", "tilt", "large"]) l[k] += (l.to[k] - l[k]) * blend;
+      busy ||= Math.abs(l.x - l.to.x) + Math.abs(l.y - l.to.y) > 0.02 || Math.abs(l.size - l.to.size) + Math.abs(l.alpha - l.to.alpha) + Math.abs(l.tilt - l.to.tilt) + Math.abs(l.large - l.to.large) > 0.002;
       if (going) restless = Math.max(restless, Math.abs(l.x - l.to.x), Math.abs(l.y - l.to.y), Math.abs(l.alpha - l.to.alpha) * 20, Math.abs(l.size - l.to.size) * 30);
     }
 
     if (going && restless < 0.4 && (flock.still?.() ?? true) && !landing) {
       landing = now;
       land();
+      busy = true;
     }
+    frame = requestAnimationFrame(draw);
+    if (!busy) return; // a word that stands still is already on the canvas
+    const { sharp } = pace;
+    shown = sharp;
     const strength = landing ? 1 - clamp((now - landing) / HANDOVER) : 1;
     context.setTransform(1, 0, 0, 1, 0, 0);
     context.clearRect(0, 0, canvas.width, canvas.height);
@@ -122,7 +123,6 @@ export function letLoose(mood, everything = false, logo = false) {
     }
     flock.paint?.(context, sharp, strength);
     if (landing && strength <= 0) end();
-    else frame = requestAnimationFrame(draw);
   };
   frame = requestAnimationFrame(draw);
   // Until the first frame the canvas is empty, so draw where everything is now.

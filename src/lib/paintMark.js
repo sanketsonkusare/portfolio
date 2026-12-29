@@ -12,7 +12,7 @@ const moments = (degrees) => (degrees < 0.3 ? 1 : degrees < 1.5 ? 3 : degrees < 
 /**
  * @param {DOMRect} spot  the logo's box in the header, which sets its size
  * @param {string} ink  its colour  @param {number} big  the largest scale it will be painted at
- * @returns {(context, at: (t: number) => { x, y, scale, turn }, t: number, sharp: number, strength?: number) => void}
+ * @returns {(context, at: (t: number) => { x, y, scale, turn }, t: number, pace: { sharp: number, level: number }, strength?: number) => void}
  *   paints it as `at` places it at the moment `t`; `turn` is in radians
  */
 export function markPainter(spot, ink, big) {
@@ -22,7 +22,7 @@ export function markPainter(spot, ink, big) {
   const unit = Math.min(spot.width / MARK_BOX.w, spot.height / MARK_BOX.h);
   const film = pen();
   let ring = 0; // the size of the finished ring on the film, if that is what it holds
-  return (context, at, t, sharp, strength = 1) => {
+  return (context, at, t, { sharp, level }, strength = 1) => {
     // All moments the shutter is open are blended, each as strongly as the others. The film is a small
     // canvas that moves with the logo; it is exposed in pure white and then tinted.
     const middle = at(t - SHUTTER / 2);
@@ -40,7 +40,8 @@ export function markPainter(spot, ink, big) {
     context.globalAlpha = strength;
     if (whole && Math.abs(whole - ring) < 0.004) return void context.drawImage(film.canvas, left, top);
     ring = whole;
-    const count = moments(Math.max((Math.abs(now.turn - then.turn) * 180) / Math.PI, Math.hypot(now.x - then.x, now.y - then.y)));
+    const most = level > 1 ? 17 : 51; // a slow computer blends fewer
+    const count = Math.min(most, moments(Math.max((Math.abs(now.turn - then.turn) * 180) / Math.PI, Math.hypot(now.x - then.x, now.y - then.y))));
     film.setTransform(1, 0, 0, 1, 0, 0);
     film.globalCompositeOperation = "source-over";
     film.globalAlpha = 1;

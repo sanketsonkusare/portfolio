@@ -1,6 +1,6 @@
 // The page as a skin: its letters, objects, icons and lines are lifted onto one canvas, and each beat
 // pushes them outwards for a moment as it passes. Under the canvas the page stays as it is and can be used.
-import { HANDOVER, pen, running } from "../letters.js";
+import { HANDOVER, pen, running, stamp } from "../letters.js";
 import { piecesOf } from "../pieces.js";
 import { PASSED, pressure } from "./heartbeatMath.js";
 
@@ -55,7 +55,7 @@ export function liftPage(ground, object, now, onTaken) {
     for (const p of letters) {
       const { x, y, picture, outX, outY } = p;
       const push = pushOn(p);
-      context.drawImage(picture.canvas, x + outX * push - picture.w / 2, y + outY * push - picture.h / 2, picture.w, picture.h);
+      stamp(context, picture, x + outX * push, y + outY * push);
     }
     // A line bends as one piece, like a string.
     context.strokeStyle = color;

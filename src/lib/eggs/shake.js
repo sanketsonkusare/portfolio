@@ -157,10 +157,19 @@ export function listenToShaking() {
   listenToGrabbing();
   // Or the window itself, where the browser tells its place. Brave and some others keep it to themselves.
   const window_ = counter(5, 1500);
+  // Nobody can drag the window with the mouse on the page, so then there is nothing to look at.
   let was = window.screenX;
-  setInterval(() => {
+  const look = () => {
     const moved = window.screenX - was;
     was = window.screenX;
     if (window_(Math.abs(moved) > 18 ? moved : 0)) fall();
-  }, 50);
+  };
+  let looking = setInterval(look, 50);
+  const page = document.documentElement;
+  page.addEventListener("mouseenter", () => clearInterval(looking));
+  page.addEventListener("mouseleave", () => {
+    clearInterval(looking);
+    was = window.screenX;
+    looking = setInterval(look, 50);
+  });
 }

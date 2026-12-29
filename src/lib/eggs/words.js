@@ -133,7 +133,8 @@ function arise(done) {
     for (const l of mine.letters) {
       if (!l.smoke || l.guest) continue;
       const picture = violet(l);
-      for (let k = 1; k <= 5; k++) put(picture, { ...l, y: l.y + k * 11 * l.smoke, size: 1 + k * 0.09 }, l.alpha * l.smoke * 0.5 * (1 - k / 6));
+      const thin = mine.level ? 2 : 1; // less of it on a slow computer
+      for (let k = thin; k <= 5; k += thin) put(picture, { ...l, y: l.y + k * 11 * l.smoke, size: 1 + k * 0.09 }, l.alpha * l.smoke * 0.5 * thin * (1 - k / 6));
     }
   };
 }

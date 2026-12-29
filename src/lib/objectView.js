@@ -1,6 +1,7 @@
 // Draws one 3D object and leans it a few degrees towards the cursor (or with the scroll on touch).
 // Each object is a sheet of 25 pre-rendered angles, 1.5 degrees apart, blended so the turn looks continuous.
 import { BARS, BONES, jointsAt } from "./camera.js";
+import { clock } from "./pace.js";
 import { drawFront, fronts, large, largeSheet, sheet } from "./pictures.js";
 
 const STEP = 1.5;
@@ -29,19 +30,19 @@ const views = new Set();
 export const viewOf = (el) => [...views].find((v) => v.el === el);
 const moving = new Set();
 let frame = 0;
-let last = 0;
+let ticking = null; // its clock
 let cursor = null;
 
 function wake(view) {
   moving.add(view);
   if (!frame) {
-    last = performance.now();
+    ticking = clock();
+    ticking(performance.now());
     frame = requestAnimationFrame(tick);
   }
 }
 function tick(now) {
-  const dt = clamp((now - last) / 1000, 0.001, 0.032);
-  last = now;
+  const dt = clamp(ticking(now) / 1000, 0.001, 0.15);
   moving.forEach((v) => v.step(dt) || moving.delete(v));
   frame = moving.size ? requestAnimationFrame(tick) : 0;
 }
@@ -144,8 +145,11 @@ export class ObjectView {
       return false;
     }
     if (!this.bars && this.sheet && !this.sheet.ready) return false;
-    this.speed += (26 * (this.target - this.yaw) - 10.4 * this.speed) * dt;
-    this.yaw += this.speed * dt;
+    const parts = Math.ceil(dt / 0.034); // more than one only where frames come slowly
+    for (let i = 0; i < parts; i++) {
+      this.speed += ((26 * (this.target - this.yaw) - 10.4 * this.speed) * dt) / parts;
+      this.yaw += (this.speed * dt) / parts;
+    }
     let busy = Math.abs(this.target - this.yaw) > 0.01 || Math.abs(this.speed) > 0.01;
     if (!busy) this.yaw = this.target;
     if (this.large && this.id === "pose" && this.joints < 1) {
@@ -185,7 +189,7 @@ export class ObjectView {
     c.clearRect(0, 0, w, w);
     if (this.large && Math.abs(this.yaw) < 0.02 && front.ready) c.drawImage(front.image, 0, 0, w, w);
     else {
-      const cell = sheet.image.naturalWidth / COLUMNS;
+      const cell = sheet.image.width / COLUMNS;
       const show = (i, alpha) => {
         c.globalAlpha = alpha;
         c.drawImage(sheet.image, (i % COLUMNS) * cell, Math.floor(i / COLUMNS) * cell, cell, cell, 0, 0, w, w);
@@ -202,7 +206,7 @@ export class ObjectView {
   /** Cut each bar out of the picture, slide its cap and stretch its middle. */
   drawBars(image, w) {
     const c = this.context;
-    const g = image.naturalWidth / w;
+    const g = image.width / w;
     const ease = Math.min(1, this.time / 1.6);
     c.clearRect(0, 0, w, w);
     BARS.forEach((bar, i) => {

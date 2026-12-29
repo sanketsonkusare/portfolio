@@ -1,6 +1,6 @@
 // Everything on the page as loose pieces that can fly: the letters, the 3D objects, the icons, the eggs, and the
 // thin lines, which come apart into short strokes. Each piece knows its middle and how to look.
-import { lettersIn, pen, printer } from "./letters.js";
+import { lettersIn, pen, printer, running } from "./letters.js";
 import { extra, fronts } from "./pictures.js";
 
 const STROKE = 26; // px, how long the pieces of a line are
@@ -108,6 +108,17 @@ function drawStroke(length, thick, color) {
   context.fillStyle = color;
   context.fillRect(0, 0, 2, 2);
   return { canvas: context.canvas, w: length, h: thick };
+}
+
+const calm = () => new Promise((go) => (window.requestIdleCallback ? requestIdleCallback(go, { timeout: 1000 }) : setTimeout(go, 60)));
+
+/** Measures and prints the letters of the page a bit at a time while nothing else happens, so that lifting them off later is quick. */
+export async function rehearse() {
+  const print = printer(Math.min(devicePixelRatio || 1, 2));
+  for (const part of document.querySelectorAll(".bar, .view:not([hidden]) :is(p, h2, h3, .line)")) {
+    await calm();
+    if (!running.finish && part.isConnected) lettersIn(part, true).forEach(print);
+  }
 }
 
 /**

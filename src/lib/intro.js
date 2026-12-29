@@ -4,7 +4,8 @@
 // icons and lines, and curves to its place. Then it runs down and glides to its own place while the last letters land.
 // Zero on the clock is the moment the first letter flies off, at full speed.
 // Everything is drawn on one canvas, so nothing can fall out of step.
-import { clamp, HANDOVER, mix, pen, running } from "./letters.js";
+import { clamp, HANDOVER, mix, pen, running, stamp } from "./letters.js";
+import { pacer } from "./pace.js";
 import { markPainter } from "./paintMark.js";
 import { piecesOf } from "./pieces.js";
 
@@ -14,6 +15,8 @@ const AGAIN = 1900; // ms it takes to full speed then
 const FULL = 420; // ms it stays at full speed after the first letter
 const RELEASE = 560; // ms between the first and the last letter to leave the logo
 const FLIGHT = 860; // ms each letter takes to its place
+const GATHERED = GATHER + 80; // ms after which the last thing is in the logo
+const ROOM = 240; // px around the logo, for its shaking
 const HOME = [480, 1500]; // ms, when the logo leaves the middle and when it is in the header
 const TURNS = 9900; // degrees in all, whole half turns: about eighteen turns a second at full speed
 const LANDED = RELEASE + FLIGHT;
@@ -78,7 +81,7 @@ export function playIntro({ again = false, onDone } = {}) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return onDone?.();
   if (scrollY) scrollTo(0, 0);
 
-  const [w, h, dpr] = [root.clientWidth, innerHeight, Math.min(devicePixelRatio || 1, 2)];
+  const [w, h] = [root.clientWidth, innerHeight];
   const middleOf = (r) => [r.left + r.width / 2, r.top + r.height / 2];
   const shown = logo.getBoundingClientRect();
   root.classList.remove("intro", "arriving");
@@ -126,31 +129,40 @@ export function playIntro({ again = false, onDone } = {}) {
 
   const context = pen();
   const { canvas } = context;
-  canvas.width = w * dpr;
-  canvas.height = h * dpr;
+  const pace = pacer(canvas, w, h);
   canvas.className = "morph";
   canvas.setAttribute("aria-hidden", "true");
-  Object.assign(canvas.style, { width: `${w}px`, height: `${h}px`, left: 0, top: 0 });
+  // While the logo is alone, the canvas is only as large as that takes: on a large screen a hundredth of the work.
+  const all = { x: 0, y: 0, w, h };
+  const middle = Math.min(w, h) > ROOM + 40 ? { x: Math.round((cx - ROOM / 2) / 20) * 20, y: Math.round((cy - ROOM / 2) / 20) * 20, w: ROOM, h: ROOM } : all;
+  const cover = (part) => {
+    if (part === pace.part) return;
+    pace.cover(part);
+    Object.assign(canvas.style, { width: `${part.w}px`, height: `${part.h}px`, left: `${part.x}px`, top: `${part.y}px` });
+  };
+  cover(again ? all : middle);
   document.body.append(canvas);
   page.classList.add("morphing");
   root.classList.add("waiting", "opening");
 
   // ---- drawing
-  let sharp = dpr; // canvas pixels per screen pixel
   const paintLogo = markPainter(spot, ink, big);
-  const drawLogo = (t, strength) => paintLogo(context, logoAt, t, sharp, strength);
-  const put = ({ picture: { canvas: picture, w: wide, h: tall } }, x, y, size, tilt, alpha) => {
+  const placed = (t) => {
+    const at = logoAt(t);
+    return { ...at, x: at.x - pace.part.x, y: at.y - pace.part.y };
+  };
+  const drawLogo = (t, strength) => paintLogo(context, placed, t, pace, strength);
+  const put = ({ picture }, x, y, size, tilt, alpha) => {
     if (alpha < 0.01) return;
+    const { sharp, part } = pace;
     context.globalAlpha = alpha;
     const [c, s] = [Math.cos(tilt) * size * sharp, Math.sin(tilt) * size * sharp];
-    context.setTransform(c, s, -s, c, x * sharp, y * sharp);
-    context.drawImage(picture, -wide / 2, -tall / 2, wide, tall);
+    context.setTransform(c, s, -s, c, (x - part.x) * sharp, (y - part.y) * sharp);
+    stamp(context, picture);
   };
 
   let frame = 0;
-  let last = 0;
   let time = 0;
-  let late = 0;
   let landed = false;
   const land = () => {
     landed = true;
@@ -168,31 +180,26 @@ export function playIntro({ again = false, onDone } = {}) {
   // Anything the visitor does ends it: nobody should have to wait for an animation.
   const skips = ["pointerdown", "keydown", "wheel", "touchmove"];
   const skip = () => running.finish?.();
-  const finish = () => {
+  const finish = (fade = 0) => {
     cancelAnimationFrame(frame);
     skips.forEach((type) => removeEventListener(type, skip));
     if (!landed) land();
-    canvas.remove();
+    if (fade) canvas.animate({ opacity: [1, 0] }, { duration: fade, fill: "forwards" }).finished.then(pace.over);
+    else pace.over();
     running.finish = null;
     onDone?.();
   };
-  running.finish = finish;
+  running.finish = () => finish();
   skips.forEach((type) => addEventListener(type, skip, { passive: true }));
 
   const draw = (now) => {
-    // After a hiccup it goes on from where it was, instead of jumping ahead.
-    const passed = last && now ? now - last : 0;
-    time += Math.min(passed, 34);
-    last = now;
     // A device that can't keep up gets a coarser picture, which is hard to notice in motion.
-    if (passed > 24 && ++late === 4 && sharp > 1) {
-      sharp = 1;
-      canvas.width = w;
-      canvas.height = h;
-    }
+    time += pace.step(now);
+    if (pace.level > 2 && !again) return finish(180); // and if that is no help, the page at once instead of a few jerky pictures
     const t = time - lead;
     if (t >= LANDED && !landed) land();
     const strength = 1 - clamp((t - LANDED) / HANDOVER);
+    cover(t < 0 && (!again || t + lead > GATHERED) ? middle : all);
 
     context.setTransform(1, 0, 0, 1, 0, 0);
     context.clearRect(0, 0, canvas.width, canvas.height);

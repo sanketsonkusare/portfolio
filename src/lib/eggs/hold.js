@@ -201,7 +201,7 @@ export function holdLogo() {
   // Fast things smear along their orbit, as they would on film.
   const ghost = {};
   flock.under = (context, sharp, put) => {
-    if (flock.late > 12) return; // not on a device that has trouble enough
+    if (flock.level > 1) return; // not on a device that has trouble enough
     for (const l of flock.letters) {
       if (!l.fell || l.climb?.done || l.kind === "line") continue;
       const blur = clamp((Math.hypot(l.v.x, l.v.y) - 550) / 900) * l.alpha;
@@ -224,7 +224,7 @@ export function holdLogo() {
         return { x: cx + Math.cos(angle) * shake, y: cy + Math.sin(angle) * shake, scale: size, turn: angle };
       },
       0,
-      sharp,
+      { sharp, level: flock.level },
       strength,
     );
   };
