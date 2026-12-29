@@ -1,5 +1,5 @@
 // The opening, as one movement. The logo appears in the middle (index.css does that part, before any
-// script has run) and starts to turn, slowly and smoothly, faster and faster. It is a little out of
+// script has run) and starts to turn, slowly at first and faster at a constant rate. It is a little out of
 // balance, so the speed makes it shake, and as it shakes the page's letters fly off it and curve to
 // their places. Then it runs down and glides to its own place while the last letters land.
 // Zero on the clock is the moment the first letter flies off, at full speed.
@@ -15,26 +15,28 @@ const RELEASE = 560; // ms between the first and the last letter to leave the lo
 const FLIGHT = 860; // ms each letter takes to its place
 const HOME = [480, 1500]; // ms, when the logo leaves the middle and when it is in the header
 const OBJECTS = 790; // ms, when the 3D objects start to settle in
-const TURNS = 3420; // degrees in all, whole half turns: about six turns a second at full speed
-const SHUTTER = 16.7; // ms of movement each picture holds, as a film camera does; this is what makes the spin smooth
+const TURNS = 7200; // degrees in all, whole half turns: about twelve turns a second at full speed
+// ms of movement each picture holds, as a film camera does. It is longer than one picture lasts, or the
+// six sides would seem to slow down and turn backwards, like the wheels of a wagon in a film.
+const SHUTTER = 28;
 const LANDED = RELEASE + FLIGHT;
 
 /** Starts and stops without a jerk. */
 export const ease = (t) => t * t * t * (10 + t * (6 * t - 15));
-/** The way covered while speed rises from 0 to 1 without a jerk, for t from 0 to 1. It ends at 1/2. */
-const rising = (t) => t ** 3 - t ** 4 / 2;
-/** How far the spin has come at `t`, from 0 to 1: `up` ms to full speed, steady until `full`, at rest at `end`. */
+/** The way covered while speed falls from 1 to 0 without a jerk, looking back from the end. From 0 to 1/2. */
+const falling = (t) => t ** 3 - t ** 4 / 2;
+/** How far the spin has come at `t`, from 0 to 1: gaining speed evenly for `up` ms, steady until `full`, at rest at `end`. */
 export function spun(t, up, full, end) {
   const way = up / 2 + full + (end - full) / 2;
-  if (t < 0) return (up * rising(clamp(1 + t / up))) / way;
+  if (t < 0) return ((up / 2) * clamp(1 + t / up) ** 2) / way;
   if (t < full) return (up / 2 + t) / way;
-  return 1 - ((end - full) * rising(clamp((end - t) / (end - full)))) / way;
+  return 1 - ((end - full) * falling(clamp((end - t) / (end - full)))) / way;
 }
 
 // The logo as an unbalanced wheel on a springy mount. Its heavy side pulls outwards with the square of
 // the speed, so it hardly moves while it turns slowly and shakes hard near the pace the mount swings at.
-const HEAVY = 3.6; // px the weight is off centre: more shakes harder
-const SWING = [6.6, 7.3]; // swings a second of the mount, sideways and up and down
+const HEAVY = 3.8; // px the weight is off centre: more shakes harder
+const SWING = [13, 14.4]; // swings a second of the mount, sideways and up and down
 const DAMPING = 0.16; // how soon a swing dies out
 
 /** The whole ride of the logo, a step for each ms from `-lead`: its turn in degrees and its shaking in px. */
@@ -65,7 +67,7 @@ export function ride(lead) {
 }
 
 /** How many moments to blend for a turn of `degrees`. Only these divide full white without a remainder. */
-const moments = (degrees) => (degrees < 0.3 ? 1 : degrees < 1.5 ? 3 : degrees < 4 ? 5 : 17);
+const moments = (degrees) => (degrees < 0.3 ? 1 : degrees < 1.5 ? 3 : degrees < 4 ? 5 : degrees < 45 ? 17 : 51);
 
 /** A path from `p` that sets off with a push `m` and comes to rest at `q`. */
 export const curve = (p, m, q, t) => p + (q - p) * ease(t) + m * t * (1 - t) ** 3 * (1 + 3 * t);

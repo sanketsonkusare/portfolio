@@ -51,12 +51,13 @@ test("in the opening everything comes to rest without a jerk", () => {
   // A letter leaves at once, in the direction it is pushed.
   assert.ok((curve(0, 900, 0, step) - 0) / step > 890);
 });
-test("the logo picks up speed smoothly, holds it, and ends its turns exactly and at rest", () => {
+test("the logo gains speed at a constant rate, holds it, and ends its turns exactly and at rest", () => {
   const at = (t) => spun(t, 1400, 420, 1500);
   const speed = (t) => (at(t + 1) - at(t - 1)) / 2;
   assert.equal(at(-1400), 0);
   assert.ok(Math.abs(at(1500) - 1) < 1e-9 && speed(1499) < speed(0) * 1e-3);
-  for (let t = -1390; t < 0; t += 10) assert.ok(speed(t + 10) >= speed(t) - 1e-12, `faster at ${t}`);
+  const gain = speed(-690) - speed(-700);
+  for (let t = -1390; t < -10; t += 10) assert.ok(Math.abs(speed(t + 10) - speed(t) - gain) < gain * 1e-3, `an even gain at ${t}`);
   for (let t = -1390; t < 1480; t += 10) assert.ok(Math.abs(speed(t + 10) - speed(t)) < speed(0) * 0.02, `no jerk at ${t}`);
 });
 test("the logo shakes because of its speed: not at first, hard while the letters fly off, not at the end", () => {
@@ -70,6 +71,6 @@ test("the logo shakes because of its speed: not at first, hard while the letters
   assert.ok(furthest(0, 420) > 6 && furthest(0, 420) < 14, String(furthest(0, 420)));
   assert.ok(furthest(1350, 1500) < 0.5);
   assert.ok(Math.abs(wheel(1500).turn % 180) < 1e-6);
-  // Smooth enough for 60 pictures a second: never more than a few pixels from one to the next.
-  for (let t = -1400; t < 1480; t += 16.7) assert.ok(Math.hypot(wheel(t + 16.7).x - wheel(t).x, wheel(t + 16.7).y - wheel(t).y) < 8);
+  // It never jumps: only a few pixels from one picture to the next.
+  for (let t = -1400; t < 1480; t += 16.7) assert.ok(Math.hypot(wheel(t + 16.7).x - wheel(t).x, wheel(t + 16.7).y - wheel(t).y) < 13);
 });
