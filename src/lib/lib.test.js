@@ -51,26 +51,25 @@ test("in the opening everything comes to rest without a jerk", () => {
   // A letter leaves at once, in the direction it is pushed.
   assert.ok((curve(0, 900, 0, step) - 0) / step > 890);
 });
-test("the logo gains speed at a constant rate, holds it, and ends its turns exactly and at rest", () => {
-  const at = (t) => spun(t, 1400, 420, 1500);
+test("the logo eases out of standing still, gains speed all the way, and ends its turns exactly and at rest", () => {
+  const at = (t) => spun(t, 1800, 420, 1500);
   const speed = (t) => (at(t + 1) - at(t - 1)) / 2;
-  assert.equal(at(-1400), 0);
+  assert.equal(at(-1800), 0);
+  assert.ok(speed(-1500) < speed(0) * 0.03, "barely turning at first");
+  for (let t = -1790; t < -10; t += 10) assert.ok(speed(t + 10) > speed(t), `faster at ${t}`);
   assert.ok(Math.abs(at(1500) - 1) < 1e-9 && speed(1499) < speed(0) * 1e-3);
-  const gain = speed(-690) - speed(-700);
-  for (let t = -1390; t < -10; t += 10) assert.ok(Math.abs(speed(t + 10) - speed(t) - gain) < gain * 1e-3, `an even gain at ${t}`);
-  for (let t = -1390; t < 1480; t += 10) assert.ok(Math.abs(speed(t + 10) - speed(t)) < speed(0) * 0.02, `no jerk at ${t}`);
 });
 test("the logo shakes because of its speed: not at first, hard while the letters fly off, not at the end", () => {
-  const wheel = ride(1400);
+  const wheel = ride(1800);
   const furthest = (from, to) => {
     let most = 0;
     for (let t = from; t <= to; t++) most = Math.max(most, Math.hypot(wheel(t).x, wheel(t).y));
     return most;
   };
-  assert.ok(furthest(-1400, -900) < 0.8);
+  assert.ok(furthest(-1800, -900) < 0.8);
   assert.ok(furthest(0, 420) > 6 && furthest(0, 420) < 14, String(furthest(0, 420)));
   assert.ok(furthest(1350, 1500) < 0.5);
   assert.ok(Math.abs(wheel(1500).turn % 180) < 1e-6);
   // It never jumps: only a few pixels from one picture to the next.
-  for (let t = -1400; t < 1480; t += 16.7) assert.ok(Math.hypot(wheel(t + 16.7).x - wheel(t).x, wheel(t + 16.7).y - wheel(t).y) < 13);
+  for (let t = -1800; t < 1480; t += 16.7) assert.ok(Math.hypot(wheel(t + 16.7).x - wheel(t).x, wheel(t + 16.7).y - wheel(t).y) < 13);
 });

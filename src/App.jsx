@@ -16,7 +16,7 @@ export default function App({ path = "/" }) {
   // Fetch the GitHub numbers shortly after the page is up (and after the opening, so as not to disturb it), so they are there when Long opens.
   const [settled, setSettled] = useState(false);
   useEffect(() => {
-    const timer = setTimeout(() => setSettled(true), document.documentElement.classList.contains("intro") ? 3800 : 800);
+    const timer = setTimeout(() => setSettled(true), document.documentElement.classList.contains("intro") ? 4300 : 800);
     return () => clearTimeout(timer);
   }, []);
 

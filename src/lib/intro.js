@@ -1,5 +1,5 @@
 // The opening, as one movement. The logo appears in the middle (index.css does that part, before any
-// script has run) and starts to turn, slowly at first and faster at a constant rate. It is a little out of
+// script has run) and starts to turn from rest, barely at first, then faster and faster. It is a little out of
 // balance, so the speed makes it shake, and as it shakes the page's letters fly off it and curve to
 // their places. Then it runs down and glides to its own place while the last letters land.
 // Zero on the clock is the moment the first letter flies off, at full speed.
@@ -7,15 +7,15 @@
 import { clamp, HANDOVER, lettersIn, mix, pen, running } from "./letters.js";
 import { MARK, MARK_BOX, MARK_CENTRE } from "./mark.js";
 
-const PICK_UP = 1400; // ms the logo takes from rest to full speed
+const PICK_UP = 1800; // ms the logo takes from rest to full speed
 const GATHER = 560; // ms, only when it plays again: meanwhile the page is drawn back into the logo
-const AGAIN = 1500; // ms it takes to full speed then
+const AGAIN = 1900; // ms it takes to full speed then
 const FULL = 420; // ms it stays at full speed after the first letter
 const RELEASE = 560; // ms between the first and the last letter to leave the logo
 const FLIGHT = 860; // ms each letter takes to its place
 const HOME = [480, 1500]; // ms, when the logo leaves the middle and when it is in the header
 const OBJECTS = 790; // ms, when the 3D objects start to settle in
-const TURNS = 7200; // degrees in all, whole half turns: about twelve turns a second at full speed
+const TURNS = 6660; // degrees in all, whole half turns: about twelve turns a second at full speed
 // ms of movement each picture holds, as a film camera does. It is longer than one picture lasts, or the
 // six sides would seem to slow down and turn backwards, like the wheels of a wagon in a film.
 const SHUTTER = 28;
@@ -25,11 +25,11 @@ const LANDED = RELEASE + FLIGHT;
 export const ease = (t) => t * t * t * (10 + t * (6 * t - 15));
 /** The way covered while speed falls from 1 to 0 without a jerk, looking back from the end. From 0 to 1/2. */
 const falling = (t) => t ** 3 - t ** 4 / 2;
-/** How far the spin has come at `t`, from 0 to 1: gaining speed evenly for `up` ms, steady until `full`, at rest at `end`. */
+/** How far the spin has come at `t`, from 0 to 1: from rest, slowly gaining speed for `up` ms, steady until `full`, at rest at `end`. */
 export function spun(t, up, full, end) {
-  const way = up / 2 + full + (end - full) / 2;
-  if (t < 0) return ((up / 2) * clamp(1 + t / up) ** 2) / way;
-  if (t < full) return (up / 2 + t) / way;
+  const way = up / 3 + full + (end - full) / 2;
+  if (t < 0) return ((up / 3) * clamp(1 + t / up) ** 3) / way;
+  if (t < full) return (up / 3 + t) / way;
   return 1 - ((end - full) * falling(clamp((end - t) / (end - full)))) / way;
 }
 
