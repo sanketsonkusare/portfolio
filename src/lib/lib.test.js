@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { writeTheme, otherTheme } from "./theme.js";
+import { turned, uprightTurn } from "./intro.js";
 import { borrow, pairLetters } from "./morph.js";
 import { pathFor, viewFor } from "./paths.js";
 
@@ -39,4 +40,11 @@ test("a story borrows its letters from the pressed phrase first, then from the l
   const word = (text, at) => [...text].map((char, i) => ({ char, at: at + i }));
   const twins = borrow(word("Aabz", 0), word("a", 10), word("bab", 20)).map((p) => p.twin?.at ?? null);
   assert.deepEqual(twins, [10, 10, 20, null]);
+});
+
+test("in the opening the logo ends upright and at rest, whatever way it was turned", () => {
+  for (const from of [0, 37, 200, 359]) assert.equal((from + uprightTurn(from)) % 180, 0);
+  assert.equal(turned(0, 0.4, 1440), 0);
+  assert.ok(Math.abs(turned(1, 0.4, 1440) - 1440) < 1e-9);
+  assert.ok(Math.abs(turned(1, 0.4, 1440) - turned(0.999, 0.4, 1440)) < 0.01);
 });

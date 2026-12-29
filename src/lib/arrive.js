@@ -1,17 +1,31 @@
-// The entrance. The words are there at once; the objects wait until all of them can be shown,
-// then settle in together in one sweep. index.html sets the class "waiting" before the first paint.
+// The entrance. On a first visit to the front page the opening plays (lib/intro.js). Otherwise the
+// words are there at once, and the 3D objects wait until all of them can be shown, then settle in
+// together in one sweep. index.html chooses, with the class "intro" or "waiting", before the first paint.
+import { playIntro } from "./intro.js";
 import { fronts, loadQuietly } from "./pictures.js";
 
 const PATIENCE = 2500; // ms. After this the objects come in, ready or not.
-const SWEEP = 1100; // ms the whole entrance takes, see `.arriving` in index.css
+const TOO_LATE = 4000; // ms since the visit began. Past this the visitor gets the page, not a show.
+const SWEEP = 1100; // ms the objects take, see `.arriving` in index.css
+const ENTRY = 480; // ms the logo takes to come in, see `.intro .logo` in index.css
+
+const pause = (ms) => new Promise((go) => setTimeout(go, ms));
 
 export async function arrive() {
   const root = document.documentElement;
   const portrait = document.querySelector('.view:not([hidden]) [data-object="me"] img');
-  await Promise.race([
-    Promise.all([fronts().done, document.fonts.ready, portrait?.decode().catch(() => {})]),
-    new Promise((go) => setTimeout(go, PATIENCE)),
-  ]);
+  const ready = Promise.race([Promise.all([fronts().done, document.fonts.ready, portrait?.decode().catch(() => {})]), pause(PATIENCE)]);
+
+  if (root.classList.contains("intro")) {
+    const shown = performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? performance.now();
+    await Promise.all([ready, pause(Math.max(0, shown + ENTRY - performance.now()))]);
+    if (root.classList.contains("intro") && performance.now() < TOO_LATE) {
+      playIntro({ onDone: () => setTimeout(loadQuietly, SWEEP) });
+      return;
+    }
+    root.classList.replace("intro", "waiting");
+  }
+  await ready;
   if (root.classList.replace("waiting", "arriving")) setTimeout(() => root.classList.remove("arriving"), SWEEP);
   setTimeout(loadQuietly, SWEEP);
 }

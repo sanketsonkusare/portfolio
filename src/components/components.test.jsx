@@ -37,7 +37,7 @@ test("a story shows its facts and links; the mail story has a copy button and so
 });
 test("the header shows the name and the theme button", () => {
   const html = render(<Header theme="light" onToggleTheme={noop} view="short" onChangeView={noop} />);
-  assert.match(html, /<h1>.*Sanket Sonkusare<\/h1>/);
+  assert.match(html, /<h1>.*aria-label="Play the opening again".*Sanket Sonkusare<\/span><\/h1>/);
   assert.match(html, /Switch to dark theme/);
 });
 test("the page opens on Short, with Long hidden and complete, and one button to switch", () => {

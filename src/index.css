@@ -158,7 +158,51 @@ main {
     scale 0.3s var(--ease),
     opacity 0.6s;
 }
+/* The opening, see lib/intro.js. Until the script takes over, the logo turns alone in the middle. */
+.intro :is(main, footer, .controls, h1 > span) {
+  opacity: 0;
+}
+.bar {
+  transition: border-color 0.4s;
+}
+.intro .bar,
+.opening .bar {
+  border-color: transparent;
+}
+.intro .logo {
+  translate: calc(min(50vw - 24px, 560px) - 10px) calc(50vh - 34px); /* from the header to the middle */
+  scale: 3.6;
+  animation:
+    enter 0.48s var(--ease) backwards,
+    turn 0.9s linear infinite;
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    scale: 1.6;
+  }
+}
+@keyframes turn {
+  to {
+    rotate: 360deg;
+  }
+}
+.morphing .bar .logo,
+.morphing .bar .logo * {
+  color: var(--ink) !important;
+}
+.logo-button {
+  position: relative;
+  display: block;
+}
+.logo-button::after {
+  content: "";
+  position: absolute;
+  inset: -10px;
+}
+
 /* the entrance, see lib/arrive.js */
+.intro .object > *,
 .waiting .object > * {
   opacity: 0;
 }
