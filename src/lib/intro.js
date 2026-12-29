@@ -1,22 +1,37 @@
 // The opening, as one movement. The logo appears in the middle (index.css does that part, before any
-// script has run) and starts to spin. As it spins, the page's letters stream off it and curve straight
-// to their places, and while they are still landing the logo glides, spinning, to its own.
+// script has run) and charges up: it starts to turn slowly, gathers speed and shakes harder and harder.
+// Then it lets go: the page's letters burst off it and curve straight to their places, and while they
+// are still landing the logo glides, spinning, to its own. Zero on the clock is the moment it lets go.
 // Everything is drawn on one canvas, so nothing can fall out of step.
 import { clamp, HANDOVER, lettersIn, mix, pen, running } from "./letters.js";
 import { MARK, MARK_BOX, MARK_CENTRE } from "./mark.js";
 
-const GATHER = 560; // ms, only when it plays again: the page is drawn back into the logo first
-const RELEASE = [90, 640]; // ms, when the first and the last letter leave the logo
+const CHARGE = 850; // ms the logo takes to charge up
+const GATHER = 560; // ms, only when it plays again: meanwhile the page is drawn back into the logo
+const AGAIN = 1000; // ms the charge takes then
+const RELEASE = 540; // ms between the first and the last letter to leave the logo
 const FLIGHT = 860; // ms each letter takes to its place
-const HOME = [470, 1430]; // ms, when the logo leaves the middle and when it is in the header
-const OBJECTS = 860; // ms, when the 3D objects start to settle in
-const TURNS = 720; // degrees. Much faster and a six-sided mark seems to flicker.
-const LANDED = RELEASE[1] + FLIGHT;
+const HOME = [380, 1340]; // ms, when the logo leaves the middle and when it is in the header
+const OBJECTS = 770; // ms, when the 3D objects start to settle in
+const TURNS = 900; // degrees in all, whole half turns. Much faster and a six-sided mark seems to flicker.
+const SHAKE = 9; // px the logo shakes either way when fully charged
+const LANDED = RELEASE + FLIGHT;
 
 /** Starts and stops without a jerk. */
 export const ease = (t) => t * t * t * (10 + t * (6 * t - 15));
-/** How far a spin has come: up to speed quickly, then a long run down to rest. */
-export const spun = (t) => t * t * (6 + t * (3 * t - 8));
+/**
+ * How far the spin has come at `t`, from 0 to 1. It creeps at first, is fastest when it lets go at
+ * zero, and runs down to rest at `end`.
+ */
+export function spun(t, charge, end) {
+  const up = charge / 2.4; // what the build-up adds to the way, at a top speed of 1
+  const way = up + end / 2;
+  if (t < 0) return (up * clamp(1 + t / charge) ** 2.4) / way;
+  const u = clamp(t / end);
+  return (up + end * (u - u ** 3 + u ** 4 / 2)) / way;
+}
+/** How charged the logo is: builds up to 1, then is gone in a moment. */
+export const charged = (t, charge) => (t < 0 ? clamp(1 + t / charge) ** 1.7 : clamp(1 - t / 200) ** 2);
 /** A path from `p` that sets off with a push `m` and comes to rest at `q`. */
 export const curve = (p, m, q, t) => p + (q - p) * ease(t) + m * t * (1 - t) ** 3 * (1 + 3 * t);
 
@@ -64,13 +79,21 @@ export function playIntro({ again = false, onDone } = {}) {
   const big = again ? 3.6 : shown.width / spot.width;
   const ink = getComputedStyle(logo).color;
 
-  // ---- the logo at any moment. It starts `lead` ms before zero when the page is gathered in first.
-  const lead = again ? GATHER : 0;
-  const turnAt = (t) => TURNS * (again ? 1.5 : 1) * spun(clamp((t + lead) / (HOME[1] + lead)));
-  const awayAt = (t) => (t < 0 ? ease(clamp((t + lead) / lead)) : 1 - ease(clamp((t - HOME[0]) / (HOME[1] - HOME[0]))));
+  // ---- the logo at any moment
+  const lead = again ? AGAIN : CHARGE;
+  const awayAt = (t) => (t < 0 ? (again ? ease(clamp((t + lead) / GATHER)) : 1) : 1 - ease(clamp((t - HOME[0]) / (HOME[1] - HOME[0]))));
   const logoAt = (t) => {
     const away = awayAt(t);
-    return { x: mix(hx, cx, away), y: mix(hy, cy, away), scale: mix(1, big, away), turn: (turnAt(t) * Math.PI) / 180 };
+    const power = charged(t, lead);
+    // Two uneven beats in each direction, so the shaking never looks like a pattern.
+    const shake = SHAKE * power * away;
+    const x = (Math.sin(t * 0.083) + Math.sin(t * 0.131 + 1.3)) * 0.5 * shake;
+    const y = (Math.sin(t * 0.097 + 2.1) + Math.sin(t * 0.121)) * 0.5 * shake;
+    const wobble = Math.sin(t * 0.109 + 0.7) * 5 * power;
+    // It pulls itself together while it charges, and springs open when it lets go.
+    const size = 1 - 0.12 * (t < 0 ? power : 1 - ease(clamp(t / 130))) + (t > 0 ? 0.16 * Math.sin(Math.PI * clamp(t / 340)) ** 2 : 0);
+    const turn = TURNS * spun(t, lead, HOME[1]) + wobble;
+    return { x: mix(hx, cx, away) + x, y: mix(hy, cy, away) + y, scale: mix(1, big, away) * mix(1, size, away), turn: (turn * Math.PI) / 180 };
   };
 
   // ---- the letters. Each leaves along one of the mark's two arms, wherever that points just then.
@@ -79,7 +102,7 @@ export function playIntro({ again = false, onDone } = {}) {
   const found = lettersIn(page, true).sort((a, b) => a.y - b.y || a.x - b.x);
   const letters = found.map((l, i) => {
     const chance = (n) => (i * n) % 1; // even, but never regular
-    const leaves = mix(again ? 0 : RELEASE[0], RELEASE[1], (i + chance(0.754878) * 12) / (found.length + 12));
+    const leaves = RELEASE * ((i + chance(0.754878) * 12) / (found.length + 12)) ** 1.25; // most of them early
     const source = logoAt(leaves);
     const angle = source.turn + (i % 2) * Math.PI + (chance(0.56984) - 0.5) * 1.1;
     const rim = 9 * source.scale;
@@ -200,7 +223,7 @@ export function playIntro({ again = false, onDone } = {}) {
       if (t < l.leaves) {
         if (!again) continue;
         // Drawn in: from its place on the page to the logo.
-        const u = ease(clamp(((t + lead) / lead) * 1.12 - l.early));
+        const u = ease(clamp(((t + lead) / GATHER) * 1.12 - l.early));
         const to = logoAt(t);
         put(l, mix(l.x, to.x, u), mix(l.y, to.y, u), mix(1, 0.35, u), l.tilt * u, clamp((1 - u) * 5));
         continue;
