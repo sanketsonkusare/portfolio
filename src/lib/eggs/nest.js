@@ -41,10 +41,12 @@ export const subscribe = (f) => {
 export const foundSoFar = () => (list ??= load());
 export const foundOnServer = () => NONE;
 
-/** The ids this visitor can find: a phone has no keys to type on and no console. */
+/** A phone has no keys to type on, and no console. */
+export const canType = () => !matchMedia("(hover: none) and (pointer: coarse)").matches;
+
+/** The ids this visitor can find. */
 export function withinReach() {
-  const touchOnly = matchMedia("(hover: none) and (pointer: coarse)").matches;
-  return Object.keys(EGGS).filter((id) => !touchOnly || !EGGS[id].keyboard || foundSoFar().includes(id));
+  return Object.keys(EGGS).filter((id) => canType() || !EGGS[id].keyboard || foundSoFar().includes(id));
 }
 
 const waiting = new Set();

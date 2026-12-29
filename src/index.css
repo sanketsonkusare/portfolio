@@ -663,6 +663,9 @@ footer.bar {
 .morphing .ground > * {
   opacity: 0;
 }
+.morphing .ground > .note {
+  opacity: 0 !important;
+}
 .landing :not(.activity-scroll, .legend i, :has(> svg)) {
   transition: none !important;
 }
@@ -886,6 +889,23 @@ footer.bar {
 .egg:not(.broken) {
   transition: translate 0.25s var(--ease);
 }
+/* The first hint stands where the eggs will be; on phones above the line, so that nothing has to move. */
+.first-hint {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  white-space: nowrap;
+  font-size: 13px;
+  color: color-mix(in srgb, var(--mut) 80%, var(--page));
+  pointer-events: none;
+  animation: first-hint 1.6s ease-out;
+}
+@keyframes first-hint {
+  from {
+    opacity: 0;
+  }
+}
 .nest-note {
   position: absolute;
   left: 50%;
@@ -1000,6 +1020,11 @@ footer.bar {
   .story {
     grid-template-columns: minmax(0, 1fr);
     gap: 14px;
+  }
+  .first-hint {
+    top: auto;
+    bottom: calc(100% + 14px);
+    translate: -50% 0;
   }
   /* No room between the place and the icons: the nest gets a line of its own. */
   footer.bar:has(.nest) {

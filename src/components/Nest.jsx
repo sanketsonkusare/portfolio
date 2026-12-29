@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { EGGS, foundOnServer, foundSoFar, subscribe, withinReach } from "../lib/eggs/nest.js";
+import { canType, EGGS, foundOnServer, foundSoFar, subscribe, withinReach } from "../lib/eggs/nest.js";
 import { extra } from "../lib/pictures.js";
 import Logo from "./Logo.jsx";
 
@@ -36,6 +36,25 @@ function Inside({ id }) {
   );
 }
 
+const QUIET = 2600; // ms the page is still before the first hint comes
+
+/** Until something is found, one quiet line where the eggs will be. */
+function FirstHint() {
+  const [hint, setHint] = useState("");
+  useEffect(() => {
+    const root = document.documentElement;
+    let timer = 0;
+    const look = () => {
+      // Not during the opening, nor while the objects still settle in.
+      if (root.matches(".intro, .waiting, .opening, .arriving")) return (timer = setTimeout(look, 300));
+      timer = setTimeout(() => setHint(canType() ? "type “arise”" : "hold the logo"), QUIET);
+    };
+    look();
+    return () => clearTimeout(timer);
+  }, []);
+  return hint && <p className="first-hint">{hint}</p>;
+}
+
 /** The eggs at the bottom of the page. They only appear once the first hidden thing is found. */
 export default function Nest() {
   const found = useSyncExternalStore(subscribe, foundSoFar, foundOnServer);
@@ -69,7 +88,7 @@ export default function Nest() {
     if (total) extra("eggs");
   }, [total]);
 
-  if (!total) return null;
+  if (!total) return <FirstHint />;
   const rest = withinReach().filter((id) => !found.includes(id));
   return (
     <div className={fresh && found.length === 1 ? "nest rising" : "nest"} style={{ "--eggs": total }}>

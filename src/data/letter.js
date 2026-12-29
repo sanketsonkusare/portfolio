@@ -165,7 +165,7 @@ export const stories = {
     title: "Silver medal",
     alt: "Silver medal on a blue ribbon",
     facts: [],
-    text: "Twelve reps, a full set. This one is yours. Mine is from university.",
+    text: "Twelve reps, a full set. This medal is yours. I won mine at a university competition.",
     links: []
   },
   mail: {
