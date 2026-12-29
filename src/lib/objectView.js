@@ -25,6 +25,8 @@ export const preload = (id) => id !== "me" && large(id);
 
 // ---- one animation loop for everything, which stops when nothing moves
 const views = new Set();
+/** The view that draws on an element, for the hidden things that turn an object themselves. */
+export const viewOf = (el) => [...views].find((v) => v.el === el);
 const moving = new Set();
 let frame = 0;
 let last = 0;
