@@ -4,6 +4,8 @@ import { running } from "../letters.js";
 import { KEYS } from "./flute.js";
 import { holdLogo } from "./hold.js";
 import { EGGS, found, foundSoFar, subscribe, withinReach } from "./nest.js";
+import { listenToThrowing } from "./plane.js";
+import { listenToSwitch } from "./bulb.js";
 import { listenToShaking } from "./shake.js";
 import { onStage } from "./tricks.js";
 import { spell, type } from "./words.js";
@@ -72,6 +74,8 @@ export function hideEggs() {
   listenToKeys();
   listenToLogo();
   listenToShaking();
+  listenToThrowing();
+  listenToSwitch();
   subscribe(() => {
     if (withinReach().every((id) => foundSoFar().includes(id))) setTimeout(() => spell("you found them all"), 3200);
   });

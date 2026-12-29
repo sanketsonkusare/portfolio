@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { useContributions } from "../hooks/useContributions.js";
+import { piano } from "../lib/eggs/piano.js";
 import { describeDay, emptyYear, monthLabels, toWeeks } from "../lib/contrib.js";
 
 const CELL = 10;
@@ -36,6 +37,10 @@ export default function GitHubActivity({ username, open = true, load = true, dat
     if (el && open) el.scrollLeft = el.scrollWidth;
   }, [status, open]);
 
+  // A hidden thing: the days can be played, see lib/eggs/piano.js.
+  const graph = useRef(null);
+  useEffect(() => (ready && graph.current ? piano(graph.current, scroller.current, days) : undefined), [ready, days]);
+
   // An empty grid would look like a year without work, so say what happened instead.
   if (status === "error") return <p className="activity-note">The graph did not load. My profile has the same one.</p>;
 
@@ -45,6 +50,7 @@ export default function GitHubActivity({ username, open = true, load = true, dat
     <div className="activity">
       <div className="activity-scroll" ref={scroller}>
         <svg
+          ref={graph}
           viewBox={`0 0 ${width} ${height}`}
           role="img"
           aria-label={ready ? `${total} GitHub contributions in the last year` : "GitHub contributions, loading"}

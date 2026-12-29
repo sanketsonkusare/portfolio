@@ -817,7 +817,7 @@ footer.bar {
 }
 .egg {
   position: relative;
-  width: 25px;
+  width: min(25px, calc((100vw - 40px) / var(--eggs)));
   height: 40px;
   transform-origin: 50% 82%;
 }
@@ -856,6 +856,13 @@ footer.bar {
   display: grid;
   place-items: center;
   background: none;
+}
+.inside.lines path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .inside .logo {
   width: 14px;

@@ -15,6 +15,14 @@ function Inside({ id }) {
         <Logo />
       </i>
     );
+  if (id === "bulb" || id === "piano")
+    return (
+      <i className="inside drawn lines">
+        <svg viewBox="0 0 30 24" aria-hidden="true">
+          {id === "bulb" ? <path d="M12.5 16.5c0-2-2.5-3-2.5-6a5 5 0 0 1 10 0c0 3-2.5 4-2.5 6zM13 19.5h4" /> : <path d="M12 17V6.5l8-1.7v10.4M12 17a2.2 1.8 0 1 1-4.4 0a2.2 1.8 0 0 1 4.4 0zM20 15.2a2.2 1.8 0 1 1-4.4 0a2.2 1.8 0 0 1 4.4 0z" />}
+        </svg>
+      </i>
+    );
   const text = { word: "abc", console: ">_", shake: "?!" }[id];
   return (
     <i className="inside drawn">
@@ -58,7 +66,7 @@ export default function Nest() {
   if (!total) return null;
   const rest = withinReach().filter((id) => !found.includes(id));
   return (
-    <div className={fresh && found.length === 1 ? "nest rising" : "nest"}>
+    <div className={fresh && found.length === 1 ? "nest rising" : "nest"} style={{ "--eggs": total }}>
       <p role="status" className={note ? "nest-note said" : "nest-note"}>
         {note || "\u00a0"}
       </p>

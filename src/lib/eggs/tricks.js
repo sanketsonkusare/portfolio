@@ -2,6 +2,8 @@
 import noteFont from "../../assets/fonts/caveat-note.woff2";
 import { clamp, mix } from "../letters.js";
 import { extra, large } from "../pictures.js";
+import { heartbeat } from "./heartbeat.js";
+import { video } from "./video.js";
 import { blow, KEYS, NAMES, rest } from "./flute.js";
 import { found } from "./nest.js";
 
@@ -369,4 +371,4 @@ function envelope({ ground, object, view }) {
   return trick;
 }
 
-export const tricks = { lift: dumbbell, flute, pose, devrev: chain, mail: envelope };
+export const tricks = { lift: dumbbell, flute, pose, devrev: chain, mail: envelope, aroven: heartbeat, auto: video };
