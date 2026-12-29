@@ -148,7 +148,8 @@ export function holdLogo() {
     climbTo(c, c.around, at);
     const x = at.x + (c.ox + (c.ux + c.follow * c.ox) * c.age) * fades;
     const y = at.y + (c.oy + (c.uy + c.follow * c.oy) * c.age) * fades;
-    Object.assign(l.v, { x: (x - l.x) / dt, y: (y - l.y) / dt });
+    l.v.x = (x - l.x) / dt;
+    l.v.y = (y - l.y) / dt;
     l.x = x;
     l.y = y;
     l.tilt = l.to.tilt = c.upright - c.lean * left ** 3;
@@ -188,7 +189,8 @@ export function holdLogo() {
     l.around += l.pace * dt;
     l.lean += l.drift * dt * clamp(l.fell);
     const r = place(l, l.around, at);
-    l.v = { x: (at.x - l.x) / dt, y: (at.y - l.y) / dt };
+    l.v.x = (at.x - l.x) / dt;
+    l.v.y = (at.y - l.y) / dt;
     l.x = at.x;
     l.y = at.y;
     // One half of a tilted orbit is nearer to the eye. Close to the wheel things are a little smaller.
@@ -201,14 +203,15 @@ export function holdLogo() {
   // Fast things smear along their orbit, as they would on film.
   const ghost = {};
   flock.under = (context, sharp, put) => {
-    if (flock.level > 1) return; // not on a device that has trouble enough
+    const smears = SMEAR.slice(0, Math.max(0, SMEAR.length - flock.level)); // fewer, or none, on a device that has trouble enough
+    if (!smears.length) return;
     for (const l of flock.letters) {
       if (!l.fell || l.climb?.done || l.kind === "line") continue;
       const blur = clamp((Math.hypot(l.v.x, l.v.y) - 550) / 900) * l.alpha;
       if (!blur) continue;
       ghost.tilt = l.tilt;
       ghost.size = l.size;
-      for (const [back, strength] of SMEAR) {
+      for (const [back, strength] of smears) {
         if (l.climb) Object.assign(ghost, { x: l.x - l.v.x * back, y: l.y - l.v.y * back });
         else place(l, l.around - l.pace * back, ghost);
         put(l.print, ghost, blur * strength);

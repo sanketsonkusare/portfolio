@@ -39,7 +39,7 @@ export function letLoose(mood, everything = false, logo = false) {
 
   const flock = { letters, w, h, birth, printLarge, level: pace.level, move: null, paint: null, still: null, home };
   let frame = 0;
-  let shown = 0; // the level of the last picture
+  let shown = 0; // how sharp the last picture was
   let going = null; // what to do once everything is home
   let landing = 0;
 

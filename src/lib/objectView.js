@@ -109,8 +109,8 @@ export class ObjectView {
   resize(cssSize) {
     if (this.id === "me" || !cssSize) return;
     const px = clamp(Math.round(cssSize * Math.min(devicePixelRatio || 1, 2.5)), 20, 1000);
-    if (px === this.el.width) return;
-    this.el.width = this.el.height = px;
+    // Also when only shown again after the other view: Safari's engine forgets what was on a canvas that was hidden.
+    if (px !== this.el.width) this.el.width = this.el.height = px;
     this.redraw();
   }
 

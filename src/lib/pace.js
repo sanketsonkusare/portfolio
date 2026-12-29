@@ -1,5 +1,6 @@
 // Keeps the big animations in step with the clock on any computer, and decides how finely they are drawn.
-// A good computer never notices any of this: it starts at the finest and stays there.
+// A good computer never notices any of this: it starts at the finest and stays there. Only late frames count, not what
+// the browser says about cores and memory: Brave makes those numbers up, and Safari keeps them to itself.
 import { clamp } from "./letters.js";
 
 const HICCUP = 34; // ms. One frame that takes longer is a hiccup: the animation waits instead of jumping ahead.
@@ -8,9 +9,6 @@ const COARSE = 1.3e6; // pixels a canvas has at most on a computer that has trou
 
 let beat = 1000 / 60; // ms between two pictures of this screen, at most 34: a phone saving power shows 30 a second
 let known = 0; // where the next animation starts, learned from the last one
-
-/** Few cores or little memory. Safari does not tell, so there only what is measured counts. */
-const weak = () => navigator.deviceMemory <= 4 || navigator.hardwareConcurrency <= 2;
 
 /** Looks how fast the screen is, over a few empty frames. Call it while little happens. */
 export function feelBeat() {
@@ -43,7 +41,7 @@ export function clock(first = 0) {
   return tick;
 }
 
-/** Canvas pixels per screen pixel for a level: 0 is as sharp as the screen, 1 half as sharp on a fine screen, 2 and 3 less if the canvas is huge. */
+/** Canvas pixels per screen pixel for a level: 0 is as sharp as the screen, 1 a pixel for each px, 2 and 3 fewer if the canvas is huge. */
 export const sharpness = (level, dpr, area) => (!level ? dpr : level === 1 ? Math.min(dpr, 1) : Math.min(dpr, 1, Math.max(0.6, Math.sqrt(COARSE / area))));
 
 /** Counts late frames. Returns whether there were too many lately; then it starts over. */
@@ -73,7 +71,7 @@ export function pacer(canvas, w, h, first = 0) {
   const tick = clock(first);
   const late = lateness();
   const pace = {
-    level: Math.max(known, weak() && w * h * dpr * dpr > 5e6 ? 1 : 0),
+    level: known,
     sharp: 0,
     part: null, // the part of the area the canvas covers now
     cover(part = { x: 0, y: 0, w, h }) {
