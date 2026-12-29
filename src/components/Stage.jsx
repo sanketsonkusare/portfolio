@@ -61,6 +61,7 @@ export default function Stage({ id, alt, onWin }) {
     // Safari would select the text beside the stage when the pointer is dragged out over it.
     const noSelection = (e) => e.preventDefault();
     g.addEventListener("selectstart", noSelection);
+    g.addEventListener("mousedown", noSelection); // and the focus stays in the paragraph, so that Escape still closes the story
     g.addEventListener("pointerdown", down);
     g.addEventListener("pointermove", move);
     g.addEventListener("pointerup", up);
@@ -70,6 +71,7 @@ export default function Stage({ id, alt, onWin }) {
       trick?.leave?.();
       view.destroy();
       g.removeEventListener("selectstart", noSelection);
+      g.removeEventListener("mousedown", noSelection);
       g.removeEventListener("pointerdown", down);
       g.removeEventListener("pointermove", move);
       g.removeEventListener("pointerup", up);

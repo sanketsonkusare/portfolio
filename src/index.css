@@ -1021,6 +1021,13 @@ footer.bar {
 }
 
 @media (max-width: 600px) {
+  footer.bar > nav {
+    flex: none;
+  }
+  footer.bar > span {
+    flex: 1 1 calc(100% - 210px); /* what the icons leave: the night's longer words take two lines there */
+    line-height: 1.35;
+  }
   .view {
     text-align: left; /* justified lines leave wide gaps on a narrow screen */
     hyphens: manual;

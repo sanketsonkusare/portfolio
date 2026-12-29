@@ -4,7 +4,7 @@ const FRONTS = ["devrev", "voice", "pose", "aroven", "auto", "lift", "flute", "m
 
 const pictures = new Map();
 
-const TURNS = navigator.deviceMemory <= 4 ? 1 : 3; // how many large sheets stay unpacked, 36 MB each
+const TURNS = globalThis.navigator?.deviceMemory <= 4 ? 1 : 3; // how many large sheets stay unpacked, 36 MB each
 const turns = []; // those that are, the last used one last
 
 /**
