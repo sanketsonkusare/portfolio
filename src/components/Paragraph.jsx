@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { stories } from "../data/letter.js";
 import { linkTo } from "../lib/links.js";
 import { morphStory } from "../lib/morph.js";
@@ -9,8 +9,8 @@ import Story from "./Story.jsx";
 
 const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** One paragraph of the letter, with room under it for the story of whichever phrase is pressed. */
-export default function Paragraph({ parts, firstOrder }) {
+/** One paragraph of the letter, with room under it for the story of whichever phrase is pressed. `onOpen` gets told what closes it. */
+export default function Paragraph({ parts, firstOrder, onOpen }) {
   const [active, setActive] = useState(null); // the pressed phrase
   const [shown, setShown] = useState(null); // the story on the page, kept while it closes
   const [open, setOpen] = useState(false);
@@ -36,17 +36,23 @@ export default function Paragraph({ parts, firstOrder }) {
     const el = root.current;
     const reveal = () => {
       const fold = el.querySelector(".fold");
-      const below = fold.getBoundingClientRect().top + fold.firstElementChild.scrollHeight + 20 - innerHeight;
-      const above = el.getBoundingClientRect().top - 20;
-      if (below > 0 && above > 0) scrollBy({ top: Math.min(below, above), behavior: still() ? "auto" : "smooth" });
+      // A story further up that is folding away takes everything below it along.
+      const folding = [...el.parentElement.querySelectorAll(".fold:not(.open)")].filter((f) => f.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING);
+      const gone = folding.reduce((sum, f) => sum + f.offsetHeight, 0);
+      const below = fold.getBoundingClientRect().top - gone + fold.firstElementChild.scrollHeight + 20 - innerHeight;
+      const above = el.getBoundingClientRect().top - gone - 20;
+      const top = gone && above < 0 ? above : Math.min(Math.max(0, below), above);
+      if (Math.abs(top) > 1) scrollBy({ top, behavior: still() ? "auto" : "smooth" });
     };
     reveal();
     const again = setTimeout(reveal, 640);
     return () => clearTimeout(again);
   }, [open, shown]);
 
+  const shut = useCallback(() => setActive(null), []);
   const change = (id) =>
     morphStory(root.current, phrases.current[id ?? active], Boolean(id), () => {
+      if (id) onOpen?.(shut);
       setActive(id);
       if (id) setShown(id);
     });
