@@ -1,0 +1,56 @@
+/* The heartbeat on Aroven's stage, see heartbeat.js. */
+.ground > .heart-trace {
+  z-index: -1; /* behind the logo */
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  opacity: 0;
+}
+.ground > .heart-rate {
+  top: 17px;
+  font-size: 13px;
+  line-height: 17px;
+  color: var(--mut);
+  white-space: pre-line;
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+}
+.heart-rate.now {
+  left: 20px;
+}
+.heart-rate.zone {
+  right: 20px;
+  text-align: right;
+}
+.heart-rate b {
+  display: block;
+  font-weight: 500;
+  line-height: 24px;
+  color: var(--ink);
+}
+.heart-rate.now b {
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+
+/* While the page is on the canvas (heartbeatWave.js), the stage and the nest stay real. */
+.pulsing .object {
+  opacity: 0;
+  transition: none;
+}
+.pulsing .bar {
+  border-color: transparent;
+  transition: none;
+}
+.pulsing .morphing .ground > :not(.tally) {
+  opacity: 1;
+}
+.pulsing .morphing :is(.nest, .nest *, .heart-rate) {
+  color: var(--mut) !important;
+}
+.pulsing .morphing .heart-rate b {
+  color: var(--ink) !important;
+}
+.pulsing .morphing .story a {
+  text-decoration-color: color-mix(in srgb, var(--ink) 30%, transparent) !important;
+}
