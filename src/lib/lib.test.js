@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { writeTheme, otherTheme } from "./theme.js";
-import { charged, curve, ease, spun } from "./intro.js";
+import { curve, ease, shaking, spun } from "./intro.js";
 import { borrow, pairLetters } from "./morph.js";
 import { pathFor, viewFor } from "./paths.js";
 
@@ -51,14 +51,16 @@ test("in the opening everything comes to rest without a jerk", () => {
   // A letter leaves at once, in the direction it is pushed.
   assert.ok((curve(0, 900, 0, step) - 0) / step > 890);
 });
-test("the logo starts slowly, is fastest when it lets go, and ends its turns exactly", () => {
-  const at = (t) => spun(t, 850, 1340);
+test("the logo picks up speed smoothly, holds it, and ends its turns exactly and at rest", () => {
+  const at = (t) => spun(t, 1250, 420, 1500);
   const speed = (t) => (at(t + 1) - at(t - 1)) / 2;
-  assert.equal(at(-850), 0);
-  assert.ok(Math.abs(at(1340) - 1) < 1e-9);
-  assert.ok(speed(-600) < speed(-200) && speed(-200) < speed(0) && speed(400) < speed(0) && speed(1339) < 1e-6);
-  assert.ok(Math.abs(speed(-2) - speed(2)) < speed(0) * 0.02, "no jump in speed at the turning point");
-  assert.equal(charged(-850, 850), 0);
-  assert.equal(charged(0, 850), 1);
-  assert.equal(charged(200, 850), 0);
+  assert.equal(at(-1250), 0);
+  assert.ok(Math.abs(at(1500) - 1) < 1e-9 && speed(1499) < speed(0) * 1e-3);
+  for (let t = -1240; t < 0; t += 20) assert.ok(speed(t + 20) >= speed(t) - 1e-12, `faster at ${t}`);
+  for (let t = -1240; t < 1480; t += 10) assert.ok(Math.abs(speed(t + 10) - speed(t)) < speed(0) * 0.02, `no jerk at ${t}`);
+});
+test("the logo turns without shaking until it is nearly at full speed, and shakes while the letters come off", () => {
+  assert.equal(shaking(-400), 0);
+  for (const t of [0, 200, 400]) assert.equal(shaking(t), 1);
+  assert.equal(shaking(900), 0);
 });

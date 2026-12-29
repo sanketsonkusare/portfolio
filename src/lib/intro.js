@@ -1,37 +1,41 @@
 // The opening, as one movement. The logo appears in the middle (index.css does that part, before any
-// script has run) and charges up: it starts to turn slowly, gathers speed and shakes harder and harder.
-// Then it lets go: the page's letters burst off it and curve straight to their places, and while they
-// are still landing the logo glides, spinning, to its own. Zero on the clock is the moment it lets go.
+// script has run) and starts to turn, slowly and smoothly, faster and faster. At full speed it begins
+// to shake, and while it shakes the page's letters come off it and curve straight to their places.
+// Then it calms down and glides, still spinning, to its own place while the last letters land.
+// Zero on the clock is the moment the first letter comes off.
 // Everything is drawn on one canvas, so nothing can fall out of step.
 import { clamp, HANDOVER, lettersIn, mix, pen, running } from "./letters.js";
 import { MARK, MARK_BOX, MARK_CENTRE } from "./mark.js";
 
-const CHARGE = 850; // ms the logo takes to charge up
+const PICK_UP = 1250; // ms the logo takes from rest to full speed
 const GATHER = 560; // ms, only when it plays again: meanwhile the page is drawn back into the logo
-const AGAIN = 1000; // ms the charge takes then
-const RELEASE = 540; // ms between the first and the last letter to leave the logo
+const AGAIN = 1350; // ms it takes to full speed then
+const FULL = 420; // ms it stays at full speed after the first letter
+const SHAKING = [-230, 0, 440, 800]; // ms: it begins to shake, shakes fully, starts to calm down, is calm
+const RELEASE = 560; // ms between the first and the last letter to leave the logo
 const FLIGHT = 860; // ms each letter takes to its place
-const HOME = [380, 1340]; // ms, when the logo leaves the middle and when it is in the header
-const OBJECTS = 770; // ms, when the 3D objects start to settle in
-const TURNS = 900; // degrees in all, whole half turns. Much faster and a six-sided mark seems to flicker.
-const SHAKE = 9; // px the logo shakes either way when fully charged
+const HOME = [480, 1500]; // ms, when the logo leaves the middle and when it is in the header
+const OBJECTS = 790; // ms, when the 3D objects start to settle in
+const TURNS = 1260; // degrees in all, whole half turns. Much faster and a six-sided mark seems to flicker.
+const SHAKE = 9; // px the logo shakes either way at the height of it
 const LANDED = RELEASE + FLIGHT;
 
 /** Starts and stops without a jerk. */
 export const ease = (t) => t * t * t * (10 + t * (6 * t - 15));
-/**
- * How far the spin has come at `t`, from 0 to 1. It creeps at first, is fastest when it lets go at
- * zero, and runs down to rest at `end`.
- */
-export function spun(t, charge, end) {
-  const up = charge / 2.4; // what the build-up adds to the way, at a top speed of 1
-  const way = up + end / 2;
-  if (t < 0) return (up * clamp(1 + t / charge) ** 2.4) / way;
-  const u = clamp(t / end);
-  return (up + end * (u - u ** 3 + u ** 4 / 2)) / way;
+/** The way covered while speed rises from 0 to 1 without a jerk, for t from 0 to 1. It ends at 1/2. */
+const rising = (t) => t ** 3 - t ** 4 / 2;
+/** How far the spin has come at `t`, from 0 to 1: `up` ms to full speed, steady until `full`, at rest at `end`. */
+export function spun(t, up, full, end) {
+  const way = up / 2 + full + (end - full) / 2;
+  if (t < 0) return (up * rising(clamp(1 + t / up))) / way;
+  if (t < full) return (up / 2 + t) / way;
+  return 1 - ((end - full) * rising(clamp((end - t) / (end - full)))) / way;
 }
-/** How charged the logo is: builds up to 1, then is gone in a moment. */
-export const charged = (t, charge) => (t < 0 ? clamp(1 + t / charge) ** 1.7 : clamp(1 - t / 200) ** 2);
+/** How hard it shakes, from 0 to 1. */
+export function shaking(t) {
+  const [begins, fully, calming, calm] = SHAKING;
+  return t < fully ? ease(clamp((t - begins) / (fully - begins))) : 1 - ease(clamp((t - calming) / (calm - calming)));
+}
 /** A path from `p` that sets off with a push `m` and comes to rest at `q`. */
 export const curve = (p, m, q, t) => p + (q - p) * ease(t) + m * t * (1 - t) ** 3 * (1 + 3 * t);
 
@@ -80,20 +84,17 @@ export function playIntro({ again = false, onDone } = {}) {
   const ink = getComputedStyle(logo).color;
 
   // ---- the logo at any moment
-  const lead = again ? AGAIN : CHARGE;
+  const lead = again ? AGAIN : PICK_UP;
   const awayAt = (t) => (t < 0 ? (again ? ease(clamp((t + lead) / GATHER)) : 1) : 1 - ease(clamp((t - HOME[0]) / (HOME[1] - HOME[0]))));
   const logoAt = (t) => {
     const away = awayAt(t);
-    const power = charged(t, lead);
     // Two uneven beats in each direction, so the shaking never looks like a pattern.
-    const shake = SHAKE * power * away;
-    const x = (Math.sin(t * 0.083) + Math.sin(t * 0.131 + 1.3)) * 0.5 * shake;
-    const y = (Math.sin(t * 0.097 + 2.1) + Math.sin(t * 0.121)) * 0.5 * shake;
-    const wobble = Math.sin(t * 0.109 + 0.7) * 5 * power;
-    // It pulls itself together while it charges, and springs open when it lets go.
-    const size = 1 - 0.12 * (t < 0 ? power : 1 - ease(clamp(t / 130))) + (t > 0 ? 0.16 * Math.sin(Math.PI * clamp(t / 340)) ** 2 : 0);
-    const turn = TURNS * spun(t, lead, HOME[1]) + wobble;
-    return { x: mix(hx, cx, away) + x, y: mix(hy, cy, away) + y, scale: mix(1, big, away) * mix(1, size, away), turn: (turn * Math.PI) / 180 };
+    const power = shaking(t);
+    const reach = SHAKE * power * mix(0.3, 1, away);
+    const x = (Math.sin(t * 0.083) + Math.sin(t * 0.131 + 1.3)) * 0.5 * reach;
+    const y = (Math.sin(t * 0.097 + 2.1) + Math.sin(t * 0.121)) * 0.5 * reach;
+    const turn = TURNS * spun(t, lead, FULL, HOME[1]) + Math.sin(t * 0.109 + 0.7) * 5 * power;
+    return { x: mix(hx, cx, away) + x, y: mix(hy, cy, away) + y, scale: mix(1, big, away), turn: (turn * Math.PI) / 180 };
   };
 
   // ---- the letters. Each leaves along one of the mark's two arms, wherever that points just then.

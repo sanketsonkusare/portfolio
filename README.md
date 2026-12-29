@@ -30,7 +30,7 @@ npm test          # node:test via scripts/test.mjs (uses the esbuild that ships 
 - `src/lib/morph.js` flies the letters and objects between Short (`/`) and Long (`/long`), and between a pressed phrase and its story. It draws them on one canvas, then hands over to the real text.
 - `scripts/prerender.mjs` runs at the end of `npm run build`. It writes the text and styles into `index.html` and `long/index.html`, so the letter shows before any script has run.
 - `src/lib/pictures.js`: the front views of all objects share one small file, `public/objects/fronts.webp`, which loads first. The sheets with every angle follow one at a time. If you change an object, rebuild `fronts.webp` too (middle angle of each `<id>-s.webp`, 132 px each, in the order listed there).
-- `src/lib/intro.js` is the opening: the logo charges up, lets go, the page's letters burst off it to their places, and it glides to the header, all in one movement. It plays once per visit on the front page, any key, tap or scroll skips it, and pressing the logo plays it again. The timings are at the top of the file.
+- `src/lib/intro.js` is the opening: the logo spins up smoothly, shakes at full speed, the page's letters come off it to their places, and it glides to the header, all in one movement. It plays once per visit on the front page, any key, tap or scroll skips it, and pressing the logo plays it again. The timings are at the top of the file.
 - `src/lib/arrive.js` lets all objects settle in together once they can be shown.
 - Changing the theme fades the whole page as one picture (`src/hooks/useTheme.js`).
 - The theme is dark by default. The toggle saves a visitor's choice in their browser.
