@@ -1,0 +1,98 @@
+/* The blown bulb, see bulb.js. The dark lies over everything and lets every press through. */
+.torch,
+.blown {
+  position: fixed;
+  z-index: 20;
+  pointer-events: none;
+}
+.torch {
+  left: 0;
+  top: 0;
+  max-width: none;
+  will-change: transform;
+}
+/* multiplies what is under it, as light does */
+.torch.light {
+  mix-blend-mode: color-dodge;
+}
+.blown {
+  inset: 0;
+  will-change: opacity;
+}
+.blown.glow {
+  background: #ffd996;
+  opacity: 0;
+}
+[data-theme="dark"] .blown.glow {
+  background: #6e6048;
+  mix-blend-mode: color-dodge;
+}
+.blown.black {
+  z-index: 21;
+  background: #000;
+  opacity: 0;
+}
+.blown.ember {
+  z-index: 22;
+  inset: auto;
+  opacity: 0;
+}
+.ember .i-bulb {
+  position: absolute;
+  translate: -50% -50%;
+  width: 19px;
+  height: 19px;
+}
+.i-bulb path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.i-bulb .filament {
+  stroke-width: 1.4;
+}
+.ember .i-bulb path {
+  stroke: transparent;
+}
+.ember .i-bulb .filament {
+  stroke: #ff9a3d;
+}
+
+/* An iPhone only reports a tap on something that looks pressable, see switchUnder in bulb.js. */
+@media (hover: none) {
+  .dimming {
+    cursor: pointer;
+  }
+}
+/* the last flip is a short one, the bulb is already going */
+.blowing::view-transition-old(root),
+.blowing::view-transition-new(root) {
+  animation-duration: 0.12s;
+}
+
+/* also dark beside the page, where the scrollbar has its place */
+:root:is(.blowing, .burnt) {
+  background: #000;
+  transition: background-color 0.6s;
+}
+:is(.blowing, .burnt) body {
+  background: var(--page);
+}
+:root.mending {
+  background: var(--page);
+}
+:root.burnt {
+  scrollbar-color: #1d1c1a #000;
+}
+/* The torch is the pointer; only over what can be pressed the hand comes back. */
+.burnt :not(a, a *, button, button *, .ground, .ground *) {
+  cursor: none;
+}
+:root:is(.blowing, .burnt) .theme-toggle svg:not(.i-bulb) {
+  display: none;
+}
+.burnt .theme-toggle {
+  color: var(--ink);
+}
