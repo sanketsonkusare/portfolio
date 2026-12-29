@@ -795,6 +795,14 @@ footer.bar nav,
   opacity: 0;
 }
 
+/* the page while it is being shaken with the mouse, see lib/eggs/shake.js */
+.grabbed,
+.grabbed * {
+  cursor: grabbing !important;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
 /* ---- the nest, see components/Nest.jsx */
 footer.bar {
   position: relative;

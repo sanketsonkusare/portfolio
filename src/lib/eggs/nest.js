@@ -10,7 +10,7 @@ export const EGGS = {
   pose: { name: "Perfectly still", hint: "Hold the pose. Really hold it.", object: "pose" },
   seal: { name: "The seal is broken", hint: "Not every letter should stay closed.", object: "mail" },
   chain: { name: "Two links, one chain", hint: "How strong is a chain, really?", object: "devrev" },
-  shake: { name: "All shaken up", hint: "Give it a good shake." },
+  shake: { name: "All shaken up", hint: "Grab it, and give it a good shake." },
   console: { name: "Under the hood", hint: "Developers know where to look.", keyboard: true },
 };
 

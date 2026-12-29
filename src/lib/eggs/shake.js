@@ -1,4 +1,4 @@
-// Shake the phone, or the browser window, and the whole page falls down in a heap. Then it climbs back.
+// Shake the phone, or on a computer the page or the whole window, and the whole page falls down in a heap. Then it climbs back.
 import { running } from "../letters.js";
 import { letLoose } from "./flock.js";
 import { EGGS, found } from "./nest.js";
@@ -97,6 +97,40 @@ function counter(enough, within) {
   };
 }
 
+/** On a computer: press on an empty spot, hold, and shake the mouse from side to side. */
+function listenToGrabbing() {
+  const root = document.documentElement;
+  let turned = null; // where the mouse last turned around, and which way it goes since
+  let shaken = null;
+  const down = (e) => {
+    const busy = e.pointerType === "touch" || e.button || e.target.closest?.("a, button, img, .ground, .phrase");
+    turned = busy ? null : { x: e.clientX, way: 0 };
+    shaken = counter(5, 1600);
+  };
+  const move = (e) => {
+    if (!turned) return;
+    const far = e.clientX - turned.x;
+    // Going on the same way only moves the turning point along; real travel back is a turn.
+    if (Math.sign(far) === turned.way) turned.x = e.clientX;
+    else if (Math.abs(far) > 50) {
+      turned = { x: e.clientX, way: Math.sign(far) };
+      root.classList.add("grabbed");
+      getSelection()?.removeAllRanges();
+      if (shaken(far)) {
+        up();
+        fall();
+      }
+    }
+  };
+  const up = () => {
+    turned = null;
+    root.classList.remove("grabbed");
+  };
+  addEventListener("pointerdown", down);
+  addEventListener("pointermove", move);
+  for (const kind of ["pointerup", "pointercancel", "blur"]) addEventListener(kind, up);
+}
+
 export function listenToShaking() {
   const sideways = counter(5, 1300);
   const upwards = counter(5, 1300);
@@ -119,8 +153,9 @@ export function listenToShaking() {
         })
         .catch(() => {});
 
-  // On a computer: the window itself.
   if (matchMedia("(pointer: coarse)").matches) return;
+  listenToGrabbing();
+  // Or the window itself, where the browser tells its place. Brave and some others keep it to themselves.
   const window_ = counter(5, 1500);
   let was = window.screenX;
   setInterval(() => {
