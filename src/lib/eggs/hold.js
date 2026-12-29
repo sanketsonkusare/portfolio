@@ -1,5 +1,6 @@
-// Hold the logo, and it spins faster and faster until the whole page circles around it: letters, objects,
-// icons and lines, the nearest first and the farthest last. Let go, and they go home in the same order.
+// Hold the logo, and it spins faster and faster until it pulls the whole page into orbit: letters,
+// objects, icons and lines, the nearest first and the farthest last, closer and
+// faster all the time. Let go, and they go home in the same order.
 import { clamp, mix } from "../letters.js";
 import { ease } from "../intro.js";
 import { markPainter } from "../paintMark.js";
@@ -8,7 +9,9 @@ import { found } from "./nest.js";
 
 const FULL = 1.9; // seconds to full speed
 const TOP = 113; // radians a second, about eighteen turns
-const REACH = 1.7; // seconds between the nearest thing starting to give way and the farthest
+const REACH = 1.2; // seconds between the nearest thing starting to give way and the farthest
+const PULL = 7.5e7; // px³/s², how strongly the wheel attracts
+const DECAY = 3.6; // seconds of full drag in which an orbit loses most of its height
 const BACK = 1.3; // seconds between the nearest thing going home and the farthest
 
 /** Starts it. Returns what to call when the logo is let go. */
@@ -40,26 +43,26 @@ export function holdLogo() {
     }
     size += ((released ? 1 : 1 + 1.6 * (caught / flock.letters.length)) - size) * dt * 7;
   };
-  // Everything gets an orbit of its own: an ellipse that swings close around the logo and far out into
-  // the page. What was far away on the page gets the wide ones, and goes round faster.
+  // Everything falls into an orbit of its own, by the laws planets follow. Its place on the page is the
+  // far end of the orbit, so it leaves gently and falls faster the closer it comes. Each time around the drag
+  // near the wheel takes some speed, so the far end creeps in, until it circles tight and fast.
   const distance = (l) => Math.hypot(l.home.x - cx, l.home.y - cy);
   const farthest = Math.max(...flock.letters.map(distance));
-  const middle = Math.atan2(flock.h / 2 - cy, flock.w / 2 - cx);
+  const ring = Math.min(165, Math.min(flock.w, flock.h) * 0.3); // px, the widest orbit in the end
   flock.letters.forEach((l, i) => {
     const chance = (n) => (i * n) % 1; // even, but never regular
     l.far = distance(l) / farthest;
-    l.late = l.far * REACH + chance(0.618034) * 0.12;
-    l.lean = Math.min(1.45, Math.max(0.12, middle + (chance(0.754878) - 0.5) * 1.1));
-    const edge = Math.min((flock.w - cx) / Math.cos(l.lean), (flock.h - cy) / Math.sin(l.lean));
-    const near = 46 + chance(0.56984) * 60;
-    const out = Math.max(near + 60, edge * mix(0.3, 0.98, clamp(l.far * 0.75 + chance(0.32472) * 0.25)));
-    l.long = (out + near) / 2;
-    l.off = (out - near) / 2; // how far the middle of the ellipse is from the logo
-    l.wide = l.long * mix(0.24, 0.62, chance(0.819173));
-    l.pace = mix(2.1, 3.5, l.far) * mix(0.85, 1.15, chance(0.671044));
-    l.tumble = (chance(0.45) < 0.5 ? -1 : 1) * mix(1.5, 6, l.far);
-    l.around = chance(0.6823) * 2 * Math.PI; // spread all along, or they would travel as a crowd
-    l.joined = 0;
+    l.late = l.far * REACH + chance(0.618034) * 0.7;
+    l.near = Math.min(distance(l) * 0.85, mix(44, ring, chance(0.56984) ** 0.7));
+    l.start = l.out = distance(l);
+    l.lean = Math.atan2(cy - l.home.y, cx - l.home.x); // where on its orbit it comes closest
+    l.drift = (chance(0.754878) - 0.5) * 0.7; // an orbit slowly turns itself, no two alike
+    l.flat = Math.max(Math.min(1, 34 / l.near), mix(0.42, 1, chance(0.819173))); // its plane is tilted, so we see it narrower
+    l.around = Math.PI;
+    l.tumble = (chance(0.45) - 0.5) * 5;
+    l.fell = 0; // seconds since it gave way
+    l.dragged = 0; // seconds of full drag so far
+    l.orbits = false;
   });
   flock.move = (l, dt) => {
     if (released && held - released >= l.late) {
@@ -70,26 +73,51 @@ export function holdLogo() {
       }
       return false; // the spring takes it from here, with the speed it has
     }
-    if (!released) {
-      const joined = clamp((held - 0.2 - l.late) / 1.1);
-      if (joined > 0.5 && l.joined <= 0.5 && ++caught > flock.letters.length / 2) found("hold");
-      l.joined = joined;
+    if (!released && held > 0.2 + l.late) {
+      l.fell += dt;
+      // The air whirls along with the wheel: thick close to it, thin far out.
+      l.dragged += dt * mix(0.16, 1, clamp(ring / Math.hypot(l.x - cx, l.y - cy)) ** 2);
     }
-    if (!l.joined) return true;
-    const pull = ease(l.joined);
-    l.around += l.pace * pull * dt;
-    const lean = l.lean + 0.12 * Math.sin(l.around * 0.31 + l.off);
-    const [along, across] = [l.off + l.long * Math.cos(l.around), l.wide * Math.sin(l.around)];
-    const x = mix(l.home.x, cx + along * Math.cos(lean) - across * Math.sin(lean), pull);
-    const y = mix(l.home.y, cy + along * Math.sin(lean) + across * Math.cos(lean), pull);
+    if (!l.fell) return true;
+    // Its closest point stays, its farthest comes in: what drag does to a satellite.
+    l.out = l.near + (l.start - l.near) * Math.exp(-l.dragged / DECAY);
+    if (!l.orbits && l.fell > 1.2) {
+      l.orbits = true;
+      if (++caught > flock.letters.length / 2) found("hold");
+    }
+    const oval = (l.out - l.near) / (l.out + l.near);
+    const width = (2 * l.out * l.near) / (l.out + l.near);
+    const reach = 1 + oval * Math.cos(l.around);
+    // Equal areas in equal times. The pull grows with the wheel's speed.
+    const pace = Math.sqrt(PULL / width ** 3) * reach * reach * ease(clamp(l.fell / 0.7));
+    l.around += pace * dt;
+    l.lean += l.drift * dt * clamp(l.fell);
+    const r = width / (1 + oval * Math.cos(l.around));
+    const [along, across] = [r * Math.cos(l.around), r * Math.sin(l.around)];
+    const x = cx + along * Math.cos(l.lean) - across * l.flat * Math.sin(l.lean);
+    const y = cy + along * Math.sin(l.lean) + across * l.flat * Math.cos(l.lean);
     l.v = { x: (x - l.x) / dt, y: (y - l.y) / dt };
     l.x = x;
     l.y = y;
-    // One side of the ellipse is nearer to the eye than the other.
-    l.to.size = mix(1, 1 + 0.4 * Math.sin(l.around), pull);
-    l.tilt += l.tumble * pull * dt;
+    // One half of a tilted orbit is nearer to the eye. Close to the wheel things are a little smaller.
+    const depth = (across / (r + 1)) * Math.sqrt(1 - l.flat * l.flat);
+    l.to.size = mix(1, mix(0.62, 1, clamp(r / 420)) * (1 + 0.35 * depth), clamp(l.fell / 0.6));
+    l.tilt += (l.tumble + pace * 0.5) * clamp(l.fell) * dt;
     l.to.tilt = l.tilt;
     return true;
+  };
+  // Fast things smear, as they would on film.
+  const ghost = {};
+  flock.under = (context, sharp, put) => {
+    for (const l of flock.letters) {
+      const speed = Math.hypot(l.v.x, l.v.y);
+      if (l.homing || l.kind === "line" || speed < 550) continue;
+      ghost.x = l.x - l.v.x * 0.008;
+      ghost.y = l.y - l.v.y * 0.008;
+      ghost.tilt = l.tilt;
+      ghost.size = l.size;
+      put(l.print, ghost, l.alpha * clamp((speed - 550) / 900) * 0.4);
+    }
   };
   flock.paint = (context, sharp, strength) => {
     const shake = (speed / TOP) ** 2 * 2.4;
@@ -112,7 +140,7 @@ export function holdLogo() {
     rest = Math.ceil((turn + speed / 6) / Math.PI) * Math.PI;
     // The nearest are home first, the farthest last; sooner after a short hold.
     const spread = BACK * clamp(held / (REACH + 1));
-    for (const l of flock.letters) l.late = l.joined ? l.far * spread : 0;
+    for (const l of flock.letters) l.late = l.fell ? l.far * spread : 0;
     flock.home();
   };
 }
