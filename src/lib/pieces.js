@@ -1,6 +1,6 @@
 // Everything on the page as loose pieces that can fly: the letters, the 3D objects, the icons, the eggs, and the
 // thin lines, which come apart into short strokes. Each piece knows its middle and how to look.
-import { lettersIn, pen, printer, running, stamp } from "./letters.js";
+import { broken, lettersIn, pen, printer, running, stamp } from "./letters.js";
 import { extra, fronts } from "./pictures.js";
 
 const STROKE = 26; // px, how long the pieces of a line are
@@ -136,7 +136,7 @@ export function piecesOf(page, logo = false) {
 
   for (const el of page.querySelectorAll(".object > *, .ground > :first-child")) {
     const r = el.getBoundingClientRect();
-    if (onScreen(r)) pieces.push({ kind: "object", ...middle(r), picture: { canvas: el, w: r.width, h: r.height } });
+    if (onScreen(r) && !broken(el)) pieces.push({ kind: "object", ...middle(r), picture: { canvas: el, w: r.width, h: r.height } });
   }
   for (const svg of page.querySelectorAll(`header .theme-toggle svg, footer nav svg, .story svg${logo ? ", header .logo" : ""}`)) {
     const r = svg.getBoundingClientRect();

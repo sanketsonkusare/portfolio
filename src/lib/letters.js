@@ -9,6 +9,9 @@ export const clamp = (x) => Math.min(1, Math.max(0, x));
 export const mix = (a, b, t) => a + (b - a) * t;
 export const glide = (t) => (t < 0.5 ? 8 * t ** 4 : 1 - (2 - 2 * t) ** 4 / 2); // slow, fast, slow; never overshoots
 
+/** A picture that did not load. Drawing it on a canvas is an error. */
+export const broken = (picture) => picture.complete && !picture.naturalWidth;
+
 export const pen = () => document.createElement("canvas").getContext("2d");
 
 // What was measured and printed before is used again, as long as it still fits.

@@ -1,7 +1,7 @@
 // Turns one view into another by flying every letter on screen from its old place to a matching
 // letter's new place. The letters are drawn on one canvas, so hundreds of them stay cheap.
 import { flushSync } from "react-dom";
-import { clamp, glide, HANDOVER, lettersIn, mix, pen, running } from "./letters.js";
+import { broken, clamp, glide, HANDOVER, lettersIn, mix, pen, running } from "./letters.js";
 import { pacer } from "./pace.js";
 
 const FLIGHT = 460; // ms each letter travels
@@ -131,6 +131,7 @@ function fly({ host, area, letters, pictures, hide, reveal = true, others = [] }
     const along = glide(clamp(time / (FLIGHT + SPREAD)));
     context.setTransform(dpr, 0, 0, dpr, -area.x * dpr, -area.y * dpr);
     for (const { picture, from, to, alpha } of pictures) {
+      if (broken(picture)) continue;
       context.globalAlpha = alpha(time) * (1 - done);
       const size = mix(from.size, to.size, along);
       if (context.globalAlpha > 0.01) context.drawImage(picture, mix(from.x, to.x, along), mix(from.y, to.y, along), size, size);

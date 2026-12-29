@@ -1113,10 +1113,17 @@ footer.bar {
   }
 }
 
-/* The graph's legend is nothing but colour. */
+/* What is nothing but a background colour would vanish where the visitor sets the colours. */
 @media (forced-colors: active) {
-  .legend i {
+  .legend i,
+  .job li::before {
     forced-color-adjust: none;
+  }
+  .job li::before {
+    background: CanvasText;
+  }
+  .activity text {
+    fill: CanvasText;
   }
 }
 @media (prefers-reduced-motion: reduce) {
