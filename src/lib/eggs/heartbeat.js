@@ -4,12 +4,13 @@ import { dubAfter, forerunner, promising, spike, tempoOf, zoneOf } from "./heart
 import { thump } from "./heartbeatSound.js";
 import { drawTrace } from "./heartbeatTrace.js";
 import { liftPage } from "./heartbeatWave.js";
-import { found } from "./nest.js";
+import { found, foundSoFar } from "./nest.js";
 import { room } from "./sound.js";
 
 const TRAVEL = 6; // px a pointer may move and still tap
 const FORGET = 1800; // ms without a tap after which a rhythm starts anew
 const ALONE = 8; // beats it goes on by itself
+const MOMENT = 420; // ms the page lies still for the egg
 const REST = 60; // bpm it calms down to
 const LATE = 1.1; // it leaves a tapping finger a little more than a beat before it beats by itself
 const SAME = 0.3; // a tap this soon after a beat, as part of one, is meant to be that beat
@@ -76,7 +77,10 @@ export function heartbeat({ ground, object }) {
     if (rhythm() || taps.length > 1) thump(wait / 1000, dub, rhythm() ? mix(0.35, 1, strength) * hard : 0.4);
     if (!rhythm()) return;
     count++;
-    if (count === 4) found("heart");
+    if (count === 4 && !foundSoFar().includes("heart")) {
+      lower(MOMENT); // the egg only shows on the real page
+      found("heart");
+    }
     if (!calming) strength += (1 - strength) * 0.45;
   }
 

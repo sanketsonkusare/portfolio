@@ -11,6 +11,7 @@ import { AWAKE, clockFace, cuesFor, DIM, light, wordAt } from "./videoCues.js";
 
 const DARKEN = 0.75; // seconds until the page is dark, and the voice begins
 const LIGHTEN = 0.95; // and until it is as before
+const SOFTLY = 320; // ms it takes when something else ends it
 const REST = 0.6; // seconds after the last word
 const STEP = 2; // seconds an arrow key moves
 const FIRM = 4.8; // how firmly the page scrolls along; it never overshoots
@@ -395,8 +396,12 @@ function playLetter(ground, onChange, onOver) {
     awake.forEach((settle) => settle());
     if (player.contains(document.activeElement)) focused?.focus?.({ preventScroll: true });
     root.classList.remove("cinema");
-    veil.canvas.remove();
-    player.remove();
+    // Cut short, the light still comes back softly, over a page that is already itself again.
+    for (const el of [veil.canvas, player]) {
+      if (!dark || calm) el.remove();
+      else el.animate({ opacity: [getComputedStyle(el).opacity, 0] }, { duration: SOFTLY, easing: "ease-out", fill: "forwards" }).onfinish = () => el.remove();
+    }
+    player.inert = true;
     onOver();
   }
   running.finish = finish;

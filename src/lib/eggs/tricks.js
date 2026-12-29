@@ -2,8 +2,6 @@
 import noteFont from "../../assets/fonts/caveat-note.woff2";
 import { clamp, mix } from "../letters.js";
 import { extra, large } from "../pictures.js";
-import { heartbeat } from "./heartbeat.js";
-import { video } from "./video.js";
 import { blow, KEYS, NAMES, rest } from "./flute.js";
 import { found } from "./nest.js";
 
@@ -370,5 +368,31 @@ function envelope({ ground, object, view }) {
   if (!handwriting) document.fonts.add((handwriting = new FontFace("Note", `url(${noteFont})`)));
   return trick;
 }
+
+/** A trick that is only fetched when its story opens, so that the page itself stays light. */
+const fetched = (load) => (stage) => {
+  let trick = null;
+  let left = false;
+  load().then(
+    (make) => left || (trick = make(stage)),
+    () => {}, // offline: the object still turns
+  );
+  const pass = (name) => (e) => trick?.[name]?.(e);
+  return {
+    get turns() {
+      return trick?.turns;
+    },
+    down: pass("down"),
+    move: pass("move"),
+    up: pass("up"),
+    tap: pass("tap"),
+    leave() {
+      left = true;
+      trick?.leave?.();
+    },
+  };
+};
+const heartbeat = fetched(() => import("./heartbeat.js").then((m) => m.heartbeat));
+const video = fetched(() => import("./video.js").then((m) => m.video));
 
 export const tricks = { lift: dumbbell, flute, pose, devrev: chain, mail: envelope, aroven: heartbeat, auto: video };

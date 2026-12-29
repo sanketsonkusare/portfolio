@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { useContributions } from "../hooks/useContributions.js";
-import { piano } from "../lib/eggs/piano.js";
 import { describeDay, emptyYear, monthLabels, toWeeks } from "../lib/contrib.js";
 
 const CELL = 10;
@@ -39,7 +38,19 @@ export default function GitHubActivity({ username, open = true, load = true, dat
 
   // A hidden thing: the days can be played, see lib/eggs/piano.js.
   const graph = useRef(null);
-  useEffect(() => (ready && graph.current ? piano(graph.current, scroller.current, days) : undefined), [ready, days]);
+  useEffect(() => {
+    if (!ready || !open || !graph.current) return;
+    let undo = null;
+    let left = false;
+    import("../lib/eggs/piano.js").then(
+      ({ piano }) => left || (undo = piano(graph.current, scroller.current, days)),
+      () => {},
+    );
+    return () => {
+      left = true;
+      undo?.();
+    };
+  }, [ready, open, days]);
 
   // An empty grid would look like a year without work, so say what happened instead.
   if (status === "error") return <p className="activity-note">The graph did not load. My profile has the same one.</p>;
