@@ -265,7 +265,6 @@ function envelope({ ground, object, view }) {
   note.className = "note";
   note.setAttribute("aria-hidden", "true");
   note.append("You really opened it.", document.createElement("br"), "Write one back?", document.createElement("br"), "Sanket");
-  ground.insertBefore(note, top.canvas);
   // Under a finger the seal moves, where the rest of the card would scroll the page.
   const grip = document.createElement("i");
   grip.className = "grip";
@@ -298,6 +297,7 @@ function envelope({ ground, object, view }) {
     }
     if (state === "falling" && seal.y > ground.offsetHeight * 0.6) {
       state = "open";
+      ground.insertBefore(note, top.canvas); // not before: nothing may give it away
       grip.remove();
       found("seal");
     }

@@ -24,7 +24,7 @@ export function lettersIn(root, onScreen = false) {
   while (walker.nextNode()) {
     const node = walker.currentNode;
     const parent = node.parentElement;
-    if (!node.data.trim() || parent.closest("svg, [role=status], dt")) continue;
+    if (!node.data.trim() || parent.closest("svg, [role=status], dt, .note")) continue;
     range.selectNodeContents(node);
     const area = range.getBoundingClientRect();
     if (!area.width || (onScreen && (area.bottom < 0 || area.top > innerHeight))) continue;
