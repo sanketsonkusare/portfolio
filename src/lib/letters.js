@@ -56,3 +56,25 @@ export function lettersIn(root, onScreen = false) {
   }
   return letters;
 }
+
+/** Pictures of the letters, each drawn once: moving pictures is cheap and glides between pixels.
+ * They are drawn `fine` times larger than shown, so a letter that comes near stays sharp. */
+export function printer(dpr, fine = 1.5) {
+  const prints = new Map();
+  return ({ char, style }) => {
+    const key = `${char} ${style.weight} ${style.size} ${style.color}`;
+    if (!prints.has(key)) {
+      const context = pen();
+      const side = Math.ceil(style.size * 2);
+      const { canvas } = context;
+      canvas.width = canvas.height = side * dpr * fine;
+      context.scale(dpr * fine, dpr * fine);
+      context.font = `${style.weight} ${style.size}px ${style.family}`;
+      context.fillStyle = `rgb(${style.color.join()})`;
+      context.textAlign = "center";
+      context.fillText(char, side / 2, side / 2 + style.size * 0.35);
+      prints.set(key, { canvas, side });
+    }
+    return prints.get(key);
+  };
+}

@@ -4,8 +4,8 @@
 // their places. Then it runs down and glides to its own place while the last letters land.
 // Zero on the clock is the moment the first letter flies off, at full speed.
 // Everything is drawn on one canvas, so nothing can fall out of step.
-import { clamp, HANDOVER, lettersIn, mix, pen, running } from "./letters.js";
-import { MARK, MARK_BOX, MARK_CENTRE } from "./mark.js";
+import { clamp, HANDOVER, lettersIn, mix, pen, printer, running } from "./letters.js";
+import { markPainter } from "./paintMark.js";
 
 const PICK_UP = 1800; // ms the logo takes from rest to full speed
 const GATHER = 560; // ms, only when it plays again: meanwhile the page is drawn back into the logo
@@ -16,9 +16,6 @@ const FLIGHT = 860; // ms each letter takes to its place
 const HOME = [480, 1500]; // ms, when the logo leaves the middle and when it is in the header
 const OBJECTS = 790; // ms, when the 3D objects start to settle in
 const TURNS = 6660; // degrees in all, whole half turns: about twelve turns a second at full speed
-// ms of movement each picture holds, as a film camera does. It is longer than one picture lasts, or the
-// six sides would seem to slow down and turn backwards, like the wheels of a wagon in a film.
-const SHUTTER = 28;
 const LANDED = RELEASE + FLIGHT;
 
 /** Starts and stops without a jerk. */
@@ -66,33 +63,8 @@ export function ride(lead) {
   };
 }
 
-/** How many moments to blend for a turn of `degrees`. Only these divide full white without a remainder. */
-const moments = (degrees) => (degrees < 0.3 ? 1 : degrees < 1.5 ? 3 : degrees < 4 ? 5 : degrees < 45 ? 17 : 51);
-
 /** A path from `p` that sets off with a push `m` and comes to rest at `q`. */
 export const curve = (p, m, q, t) => p + (q - p) * ease(t) + m * t * (1 - t) ** 3 * (1 + 3 * t);
-
-/** Pictures of the letters, each drawn once: moving pictures is cheap and glides between pixels. */
-function printer(dpr) {
-  const FINE = 1.5; // drawn larger than shown, so a letter that comes near stays sharp
-  const prints = new Map();
-  return ({ char, style }) => {
-    const key = `${char} ${style.weight} ${style.size} ${style.color}`;
-    if (!prints.has(key)) {
-      const context = pen();
-      const side = Math.ceil(style.size * 2);
-      const { canvas } = context;
-      canvas.width = canvas.height = side * dpr * FINE;
-      context.scale(dpr * FINE, dpr * FINE);
-      context.font = `${style.weight} ${style.size}px ${style.family}`;
-      context.fillStyle = `rgb(${style.color.join()})`;
-      context.textAlign = "center";
-      context.fillText(char, side / 2, side / 2 + style.size * 0.35);
-      prints.set(key, { canvas, side });
-    }
-    return prints.get(key);
-  };
-}
 
 /**
  * Plays the opening.
@@ -169,43 +141,8 @@ export function playIntro({ again = false, onDone } = {}) {
 
   // ---- drawing
   let sharp = dpr; // canvas pixels per screen pixel
-  const half = new Path2D(`M${MARK.split(" ").join("L")}Z`);
-  const mark = new Path2D(half);
-  mark.addPath(half, new DOMMatrix().translate(2 * MARK_CENTRE[0], 2 * MARK_CENTRE[1]).scale(-1, -1));
-  const unit = Math.min(spot.width / MARK_BOX.w, spot.height / MARK_BOX.h);
-  const film = pen();
-  const drawLogo = (t, strength) => {
-    // All moments the shutter is open are blended, each as strongly as the others. The film is a small
-    // canvas that moves with the logo; it is exposed in pure white and then tinted.
-    const middle = logoAt(t - SHUTTER / 2);
-    const side = Math.ceil(27 * big * 1.7 * sharp);
-    if (film.canvas.width !== side) film.canvas.width = film.canvas.height = side;
-    const [left, top] = [Math.round(middle.x * sharp - side / 2), Math.round(middle.y * sharp - side / 2)];
-    const count = moments(((logoAt(t).turn - logoAt(t - SHUTTER).turn) * 180) / Math.PI);
-    film.setTransform(1, 0, 0, 1, 0, 0);
-    film.globalCompositeOperation = "source-over";
-    film.globalAlpha = 1;
-    film.clearRect(0, 0, side, side);
-    film.globalCompositeOperation = "lighter";
-    film.globalAlpha = 1 / count;
-    film.fillStyle = "#fff";
-    for (let i = 0; i < count; i++) {
-      const { x, y, scale, turn } = logoAt(count === 1 ? t : t - (SHUTTER * i) / count);
-      film.setTransform(sharp, 0, 0, sharp, x * sharp - left, y * sharp - top);
-      film.rotate(turn);
-      film.scale(unit * scale, unit * scale);
-      film.translate(-MARK_CENTRE[0], -MARK_CENTRE[1]);
-      film.fill(mark);
-    }
-    film.setTransform(1, 0, 0, 1, 0, 0);
-    film.globalCompositeOperation = "source-in";
-    film.globalAlpha = 1;
-    film.fillStyle = ink;
-    film.fillRect(0, 0, side, side);
-    context.setTransform(1, 0, 0, 1, 0, 0);
-    context.globalAlpha = strength;
-    context.drawImage(film.canvas, left, top);
-  };
+  const paintLogo = markPainter(spot, ink, big);
+  const drawLogo = (t, strength) => paintLogo(context, logoAt, t, sharp, strength);
   const put = ({ print: { canvas: picture, side } }, x, y, size, tilt, alpha) => {
     if (alpha < 0.01) return;
     context.globalAlpha = alpha;
