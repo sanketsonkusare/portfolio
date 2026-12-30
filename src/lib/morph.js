@@ -1,14 +1,11 @@
 // Turns one view into another by flying every letter on screen from its old place to a matching
 // letter's new place. The letters are drawn on one canvas, so hundreds of them stay cheap.
 import { flushSync } from "react-dom";
+import { broken, clamp, glide, HANDOVER, lettersIn, mix, pen, running } from "./letters.js";
+import { pacer } from "./pace.js";
 
 const FLIGHT = 460; // ms each letter travels
 const SPREAD = 130; // ms between the first letter to leave and the last
-const HANDOVER = 90; // ms the canvas takes to give way to the real text
-
-const clamp = (x) => Math.min(1, Math.max(0, x));
-const mix = (a, b, t) => a + (b - a) * t;
-const glide = (t) => (t < 0.5 ? 8 * t ** 4 : 1 - (2 - 2 * t) ** 4 / 2); // slow, fast, slow; never overshoots
 
 /**
  * Pairs old letters with new ones of the same kind, in reading order. When one side has more of a
@@ -41,56 +38,31 @@ export function pairLetters(from, to) {
   return pairs;
 }
 
-const pen = () => document.createElement("canvas").getContext("2d");
-
-/**
- * Every visible letter in `root`, with where its baseline starts and how it looks.
- * With `onScreen`, letters outside the window are left out.
- */
-function lettersIn(root, onScreen = false) {
-  const letters = [];
-  const styles = new Map();
-  const context = pen();
-  const range = document.createRange();
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  while (walker.nextNode()) {
-    const node = walker.currentNode;
-    const parent = node.parentElement;
-    if (!node.data.trim() || parent.closest("svg, [role=status], dt")) continue;
-    range.selectNodeContents(node);
-    const area = range.getBoundingClientRect();
-    if (!area.width || (onScreen && (area.bottom < 0 || area.top > innerHeight))) continue;
-
-    if (!styles.has(parent)) {
-      const css = getComputedStyle(parent);
-      const size = parseFloat(css.fontSize);
-      context.font = `${css.fontWeight} ${size}px ${css.fontFamily}`;
-      styles.set(parent, {
-        size,
-        weight: css.fontWeight,
-        family: css.fontFamily,
-        color: css.color.match(/[\d.]+/g).slice(0, 3).map(Number),
-        ascent: context.measureText("x").fontBoundingBoxAscent,
-      });
-    }
-    const style = styles.get(parent);
-    for (let i = 0; i < node.data.length; i++) {
-      const char = node.data[i];
-      if (/\s/.test(char)) continue;
-      range.setStart(node, i);
-      range.setEnd(node, i + 1);
-      // Beside a hyphenated break there is a second box, for the hyphen: after the letter on the
-      // same line, or before it on the line above.
-      const boxes = [...range.getClientRects()];
-      const r = boxes.find((box) => box.top === boxes.at(-1).top);
-      if (r?.width && (!onScreen || (r.bottom > 0 && r.top < innerHeight))) letters.push({ char, x: r.left, y: r.top + style.ascent, style });
-    }
-  }
-  return letters;
-}
-
 const objectsIn = (root) =>
   [...root.querySelectorAll(".object")].map((el) => ({ el, id: el.dataset.object, place: el.getBoundingClientRect() })).filter((o) => o.place.width);
+
+/** The large object of the open story in `root`, if there is one. It stands for the small one of its name. */
+function stageIn(root) {
+  const story = root.querySelector(".fold.open .story");
+  const ground = story?.querySelector(".ground");
+  return ground?.offsetWidth ? { id: ground.dataset.object, ground, ...stageOf(story) } : null;
+}
+
+/** The phrase whose story is open. */
+const pressed = (root) => root.querySelector('.phrase[aria-expanded="true"]');
+
+/** Leaves the colour behind an element for a moment, to fade where it stood. */
+function fadeColor(el) {
+  const { backgroundColor, clipPath, borderRadius } = getComputedStyle(el);
+  return [...el.getClientRects()].map(({ left, top, width, height }) => {
+    const copy = document.createElement("div");
+    Object.assign(copy.style, { position: "fixed", left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px`, backgroundColor, clipPath, borderRadius, pointerEvents: "none", opacity: 0 });
+    document.body.append(copy);
+    const fade = copy.animate({ opacity: [1, 0] }, { duration: 260, easing: "ease-out" });
+    fade.onfinish = fade.oncancel = () => copy.remove();
+    return fade;
+  });
+}
 
 const easing = "cubic-bezier(0.76, 0, 0.24, 1)";
 
@@ -112,12 +84,21 @@ function pictureOf({ el, id, place }) {
   return { id, picture, x: place.left + picture.offsetLeft * scale, y: place.top + picture.offsetTop * scale, size: picture.offsetWidth * scale };
 }
 
+/** The pictures of an object that changes its size a lot. The small one leads; the sharp one takes over while it is large. */
+function resizing(small, large, from, to, growing) {
+  const total = FLIGHT + SPREAD;
+  const sharp = (time) => (growing ? clamp((time / total) * 3) : 1 - clamp((time / total) * 3 - 2));
+  return [
+    { picture: small, from, to, alpha: growing ? () => 1 : (time) => clamp(2 - 2 * sharp(time)) }, // there before the other goes, or the page shines through
+    { picture: large, from, to, alpha: sharp },
+  ];
+}
+
 const fadeOut = (time) => 1 - clamp(time / 180);
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-let finish = null; // ends the running change at once
 
 /** Lands a running flight now. */
-export const landNow = () => finish?.();
+export const landNow = () => running.finish?.();
 
 /** What each pair does on its way. */
 const kindOf = ({ from, to, extra, growing }) => (!from ? "arrives" : !to ? "leaves" : !extra ? "moves" : growing ? "splits" : "merges");
@@ -131,15 +112,13 @@ const kindOf = ({ from, to, extra, growing }) => (!from ? "arrives" : !to ? "lea
  * @param {{ picture, from, to, alpha: (time: number) => number }[]} flight.pictures  squares to draw under the letters
  * @param {HTMLElement} flight.hide  its own text stays unseen until the letters have landed
  * @param {boolean} [flight.reveal]  whether that text then appears
- * @param {Animation[]} [flight.running]  other animations that end with this one
+ * @param {Animation[]} [flight.others]  other animations that end with this one
  */
-function fly({ host, area, letters, pictures, hide, reveal = true, running = [] }) {
+function fly({ host, area, letters, pictures, hide, reveal = true, others = [] }) {
   const context = pen();
   const { canvas } = context;
-  const dpr = Math.min(devicePixelRatio || 1, 2);
   const home = host === document.body ? { left: -scrollX, top: -scrollY } : host.getBoundingClientRect();
-  canvas.width = area.w * dpr;
-  canvas.height = area.h * dpr;
+  const pace = pacer(canvas, area.w, area.h);
   canvas.className = "morph";
   canvas.setAttribute("aria-hidden", "true");
   Object.assign(canvas.style, { width: `${area.w}px`, height: `${area.h}px`, left: `${area.x - home.left}px`, top: `${area.y - home.top}px` });
@@ -156,7 +135,7 @@ function fly({ host, area, letters, pictures, hide, reveal = true, running = [] 
   flights.sort((p, q) => p.font.localeCompare(q.font));
 
   let frame = 0;
-  let begin = 0;
+  let time = 0;
   let landed = false;
   const land = () => {
     landed = true;
@@ -165,18 +144,18 @@ function fly({ host, area, letters, pictures, hide, reveal = true, running = [] 
     hide.classList.remove("morphing");
     requestAnimationFrame(() => requestAnimationFrame(() => hide.classList.remove("landing")));
   };
-  finish = () => {
+  running.finish = () => {
     cancelAnimationFrame(frame);
-    running.forEach((a) => a.cancel());
+    others.forEach((a) => a.cancel());
     if (!landed) land();
     hide.classList.remove("morphing");
-    canvas.remove();
-    finish = null;
+    pace.over();
+    running.finish = null;
   };
 
   const draw = (now) => {
-    begin ||= now;
-    const time = now - begin;
+    time += pace.step(now);
+    const dpr = pace.sharp;
     const done = clamp((time - FLIGHT - SPREAD) / HANDOVER);
     if (time >= FLIGHT + SPREAD && !landed) land();
     context.setTransform(1, 0, 0, 1, 0, 0);
@@ -185,6 +164,7 @@ function fly({ host, area, letters, pictures, hide, reveal = true, running = [] 
     const along = glide(clamp(time / (FLIGHT + SPREAD)));
     context.setTransform(dpr, 0, 0, dpr, -area.x * dpr, -area.y * dpr);
     for (const { picture, from, to, alpha } of pictures) {
+      if (broken(picture)) continue;
       context.globalAlpha = alpha(time) * (1 - done);
       const size = mix(from.size, to.size, along);
       if (context.globalAlpha > 0.01) context.drawImage(picture, mix(from.x, to.x, along), mix(from.y, to.y, along), size, size);
@@ -209,7 +189,7 @@ function fly({ host, area, letters, pictures, hide, reveal = true, running = [] 
       context.fillText(char, 0, 0);
     }
     if (done < 1) frame = requestAnimationFrame(draw);
-    else finish();
+    else running.finish();
   };
   // The first frame is drawn now, so the old text never blinks.
   draw(performance.now());
@@ -218,13 +198,14 @@ function fly({ host, area, letters, pictures, hide, reveal = true, running = [] 
 /**
  * Runs `update`, which swaps the view `from` for `to`, and flies the letters between them.
  * @param {HTMLElement} from  @param {HTMLElement} to  @param {() => void} update
+ * @param {number} [top]  how far down the new view is scrolled
  */
-export function morph(from, to, update) {
-  finish?.();
+export function morph(from, to, update, top = 0) {
+  running.finish?.();
   document.documentElement.classList.remove("arriving");
   const swap = () => {
     flushSync(update);
-    scrollTo(0, 0);
+    scrollTo(0, top);
   };
   if (still()) return swap();
 
@@ -233,24 +214,42 @@ export function morph(from, to, update) {
   const oldLetters = lettersIn(from, true);
   const oldObjects = objectsIn(from);
   const oldPictures = oldObjects.map(pictureOf);
+  const oldStage = stageIn(from);
+  const others = oldStage ? [oldStage.ground, pressed(from)].filter(Boolean).flatMap(fadeColor) : [];
   swap();
   const newObjects = objectsIn(to);
+  const newStage = stageIn(to);
   const pairs = pairLetters(oldLetters, lettersIn(to, true));
-  const gone = oldPictures.filter((p) => !newObjects.some((o) => o.id === p.id)); // these fade out where they stood
+  // A large object shrinks into the small one of its name; the one it stood beside gives way. And back again.
+  const shrinks = oldStage && newObjects.find((o) => o.id === oldStage.id);
+  const grows = newStage && oldPictures.find((p) => p.id === newStage.id);
+  const gone = oldPictures.filter((p) => !newObjects.some((o) => o.id === p.id) || p.id === shrinks?.id); // these fade out where they stood
+  const pictures = gone.map((p) => ({ picture: p.picture, from: p, to: p, alpha: fadeOut }));
+  if (oldStage && !shrinks) pictures.push({ picture: oldStage.picture, from: oldStage, to: oldStage, alpha: fadeOut });
+  if (shrinks) {
+    const small = pictureOf(shrinks);
+    pictures.push(...resizing(small.picture, oldStage.picture, oldStage, small, false));
+    others.push(shrinks.el.animate({ opacity: [0, 0] }, { duration: FLIGHT + SPREAD })); // the canvas shows it until then
+  }
+  if (grows) pictures.push(...resizing(grows.picture, newStage.picture, grows, newStage, true));
+  if (newStage) {
+    others.push(newStage.ground.animate({ opacity: [0, 0, 1] }, { duration: FLIGHT + SPREAD }));
+    if (pressed(to)) others.push(pressed(to).animate([{ backgroundColor: "transparent" }, { backgroundColor: "transparent", offset: 0.6 }, {}], { duration: FLIGHT + SPREAD }));
+  }
 
   const [w, h] = [document.documentElement.clientWidth, innerHeight];
-  const running = flyObjects(oldObjects, newObjects);
+  others.push(...flyObjects(oldObjects, newObjects.filter((o) => o !== shrinks)));
   const footerIs = footer.getBoundingClientRect().top;
-  if (footerIs > h) running.push(footer.animate({ transform: [`translateY(${footerWas - footerIs}px)`, `translateY(${h - footerIs}px)`] }, { duration: 260, easing: "ease-in" }));
-  else if (footerWas > h) running.push(footer.animate({ opacity: [0, 0, 1] }, { duration: FLIGHT + SPREAD }));
+  if (footerIs > h) others.push(footer.animate({ transform: [`translateY(${footerWas - footerIs}px)`, `translateY(${h - footerIs}px)`] }, { duration: 260, easing: "ease-in" }));
+  else if (footerWas > h) others.push(footer.animate({ opacity: [0, 0, 1] }, { duration: FLIGHT + SPREAD }));
 
   fly({
     host: document.body,
     area: { x: 0, y: 0, w, h },
     letters: pairs.map((p) => ({ from: p.from, to: p.to, kind: kindOf(p) })),
-    pictures: gone.map((p) => ({ picture: p.picture, from: p, to: p, alpha: fadeOut })),
+    pictures,
     hide: to,
-    running,
+    others,
   });
 }
 
@@ -276,6 +275,21 @@ export function borrow(letters, ...sources) {
   });
 }
 
+/**
+ * Changes a text, and lets the letters of the new one fly there out of other texts, which keep theirs.
+ * @param {HTMLElement} target  holds the text  @param {HTMLElement[]} sources  the first that has a letter gives it
+ * @param {() => void} update
+ */
+export function flyWords(target, sources, update) {
+  running.finish?.();
+  const old = still() ? [] : lettersIn(target);
+  update();
+  if (still()) return;
+  const letters = borrow(lettersIn(target), ...sources.map((s) => lettersIn(s))).map(({ letter, twin }) => ({ from: twin, to: letter, kind: twin ? "splits" : "arrives" }));
+  const area = { x: 0, y: 0, w: document.documentElement.clientWidth, h: innerHeight };
+  fly({ host: document.body, area, letters: [...old.map((l) => ({ from: l, to: null, kind: "leaves" })), ...letters], pictures: [], hide: target });
+}
+
 function stageOf(story) {
   const picture = story.querySelector(".ground > *");
   const { left: x, top: y, width: size } = picture.getBoundingClientRect();
@@ -288,9 +302,10 @@ function stageOf(story) {
  * @param {HTMLElement} section  the paragraph
  * @param {HTMLElement | null} phrase  the phrase whose story opens, or closes
  * @param {boolean} opening  @param {() => void} update
+ * @param {boolean} [inPlace]  the new large object grows where the old one stood, instead of out of the phrase
  */
-export function morphStory(section, phrase, opening, update) {
-  finish?.();
+export function morphStory(section, phrase, opening, update, inPlace = false) {
+  running.finish?.();
   document.documentElement.classList.remove("arriving");
   const old = section.querySelector(".fold.open .story");
   if (still() || (!opening && !old)) return flushSync(update);
@@ -313,14 +328,10 @@ export function morphStory(section, phrase, opening, update) {
     );
   }
 
-  const total = FLIGHT + SPREAD;
-  const [start, end] = opening ? [small, large] : [large, small];
-  // The small picture is always loaded, so it leads; the sharp one takes over as it grows.
-  const sharp = (time) => (opening ? clamp((time / total) * 3) : 1 - clamp((time / total) * 3 - 2));
-  const pictures = [
-    { picture: small.picture, from: start, to: end, alpha: opening ? () => 1 : (time) => 1 - sharp(time) },
-    { picture: large.picture, from: start, to: end, alpha: sharp },
-  ];
+  const seed = { x: large.x + large.size * 0.2, y: large.y + large.size * 0.3, size: large.size * 0.6 };
+  const [start, end] = inPlace ? [seed, large] : opening ? [small, large] : [large, small];
+  const pictures = resizing(small.picture, large.picture, start, end, opening);
+  if (inPlace) pictures.shift();
   if (opening && old) pictures.unshift({ picture: oldStage.picture, from: oldStage, to: oldStage, alpha: fadeOut });
 
   const [box, inner] = [section.getBoundingClientRect(), story.getBoundingClientRect()];

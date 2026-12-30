@@ -1,7 +1,8 @@
 // Draws one 3D object and leans it a few degrees towards the cursor (or with the scroll on touch).
 // Each object is a sheet of 25 pre-rendered angles, 1.5 degrees apart, blended so the turn looks continuous.
 import { BARS, BONES, jointsAt } from "./camera.js";
-import { drawFront, fronts, large, largeSheet, sheet } from "./pictures.js";
+import { clock } from "./pace.js";
+import { drawFront, fronts, large, largeSheet, sheet, sparing } from "./pictures.js";
 
 const STEP = 1.5;
 const FRAMES = 25;
@@ -27,19 +28,19 @@ export const preload = (id) => id !== "me" && large(id);
 const views = new Set();
 const moving = new Set();
 let frame = 0;
-let last = 0;
+let ticking = null; // its clock
 let cursor = null;
 
 function wake(view) {
   moving.add(view);
   if (!frame) {
-    last = performance.now();
+    ticking = clock();
+    ticking(performance.now());
     frame = requestAnimationFrame(tick);
   }
 }
 function tick(now) {
-  const dt = clamp((now - last) / 1000, 0.001, 0.032);
-  last = now;
+  const dt = clamp(ticking(now) / 1000, 0.001, 0.15);
   moving.forEach((v) => v.step(dt) || moving.delete(v));
   frame = moving.size ? requestAnimationFrame(tick) : 0;
 }
@@ -54,7 +55,7 @@ const onScroll = () => cursor === null && aimAll();
 export class ObjectView {
   /** @param {HTMLCanvasElement|HTMLImageElement} el  @param {string} id  @param {{large?: boolean, start?: number}} options */
   constructor(el, id, { large: big = false, start = 0 } = {}) {
-    Object.assign(this, { el, id, large: big, target: 0, speed: 0, time: 0, joints: 0, dragging: false });
+    Object.assign(this, { el, id, large: big, target: 0, speed: 0, time: 0, joints: 0, tone: 0, dragging: false });
     this.still = reducedMotion();
     this.bars = big && id === "voice";
     this.yaw = this.still || this.bars ? 0 : start;
@@ -77,7 +78,7 @@ export class ObjectView {
           wake(this);
         };
         this.sheet.waiting.add(this.begin);
-        if (big) this.timer = setTimeout(this.sheet.load, SHEET_WAIT);
+        if (big && !sparing()) this.timer = setTimeout(this.sheet.load, SHEET_WAIT);
       }
     }
     if (!views.size && !this.still) {
@@ -106,8 +107,8 @@ export class ObjectView {
   resize(cssSize) {
     if (this.id === "me" || !cssSize) return;
     const px = clamp(Math.round(cssSize * Math.min(devicePixelRatio || 1, 2.5)), 20, 1000);
-    if (px === this.el.width) return;
-    this.el.width = this.el.height = px;
+    // Also when only shown again after the other view: Safari's engine forgets what was on a canvas that was hidden.
+    if (px !== this.el.width) this.el.width = this.el.height = px;
     this.redraw();
   }
 
@@ -122,6 +123,7 @@ export class ObjectView {
   }
 
   drag(degrees) {
+    this.sheet?.load(); // on a slow line it has waited for this
     this.dragging = true;
     this.target = clamp(degrees, -MAX_TURN, MAX_TURN);
     wake(this);
@@ -142,8 +144,11 @@ export class ObjectView {
       return false;
     }
     if (!this.bars && this.sheet && !this.sheet.ready) return false;
-    this.speed += (26 * (this.target - this.yaw) - 10.4 * this.speed) * dt;
-    this.yaw += this.speed * dt;
+    const parts = Math.ceil(dt / 0.034); // more than one only where frames come slowly
+    for (let i = 0; i < parts; i++) {
+      this.speed += ((26 * (this.target - this.yaw) - 10.4 * this.speed) * dt) / parts;
+      this.yaw += (this.speed * dt) / parts;
+    }
     let busy = Math.abs(this.target - this.yaw) > 0.01 || Math.abs(this.speed) > 0.01;
     if (!busy) this.yaw = this.target;
     if (this.large && this.id === "pose" && this.joints < 1) {
@@ -177,13 +182,13 @@ export class ObjectView {
       return;
     }
     const { index, mix } = framesFor(this.yaw);
-    const key = `${(index + mix).toFixed(2)} ${this.joints.toFixed(2)}`;
+    const key = `${(index + mix).toFixed(2)} ${this.joints.toFixed(2)} ${this.tone.toFixed(2)}`;
     if (key === this.drawn) return;
     this.drawn = key;
     c.clearRect(0, 0, w, w);
     if (this.large && Math.abs(this.yaw) < 0.02 && front.ready) c.drawImage(front.image, 0, 0, w, w);
     else {
-      const cell = sheet.image.naturalWidth / COLUMNS;
+      const cell = sheet.image.width / COLUMNS;
       const show = (i, alpha) => {
         c.globalAlpha = alpha;
         c.drawImage(sheet.image, (i % COLUMNS) * cell, Math.floor(i / COLUMNS) * cell, cell, cell, 0, 0, w, w);
@@ -200,7 +205,7 @@ export class ObjectView {
   /** Cut each bar out of the picture, slide its cap and stretch its middle. */
   drawBars(image, w) {
     const c = this.context;
-    const g = image.naturalWidth / w;
+    const g = image.width / w;
     const ease = Math.min(1, this.time / 1.6);
     c.clearRect(0, 0, w, w);
     BARS.forEach((bar, i) => {
@@ -228,7 +233,9 @@ export class ObjectView {
       return t * t * (3 - 2 * t);
     };
     c.lineCap = "round";
-    c.strokeStyle = "#d8324a";
+    // Red, and green once the pose is held well, see lib/eggs/tricks.js.
+    const blend = (a, b) => Math.round(a + (b - a) * this.tone);
+    c.strokeStyle = `rgb(${blend(216, 38)}, ${blend(50, 166)}, ${blend(74, 112)})`;
     c.fillStyle = "#fff";
     c.lineWidth = w * 0.0055;
     BONES.forEach(([a, b], i) => {

@@ -4,7 +4,7 @@ export const letter = [
   ["Hi, I’m ", { id: "me", text: "Sanket", end: "." }, " I build AI and data systems at ", { id: "devrev", text: "DevRev", end: "." }],
   ["Before that, I taught ", { id: "voice", text: "a website to listen" }, " and ", { id: "pose", text: "a camera to score yoga", end: "." }],
   [
-    "On my own, I’m building ",
+    "I’m building ",
     { id: "aroven", text: "Aroven" },
     " for coaches and athletes. I\u00a0also made ",
     { id: "auto", text: "AutoVoyce", end: "," },
@@ -16,6 +16,7 @@ export const letter = [
 
 // What opens under a paragraph when its phrase is pressed. `tint` is the highlight and the ground
 // behind the object. An entry with `href` is a plain link and has no story.
+// A `text` with a link in it is a list of its parts. `work` is the work page that tells more, see work.js.
 export const stories = {
   me: {
     tint: "#f8f0df",
@@ -51,7 +52,8 @@ export const stories = {
       }
     ],
     text: "Customers keep their data in BigQuery, Snowflake and Postgres. I build what brings it into DevRev. One of my workflows replaced three separate connectors. It has registered 167 datasets without a failure.",
-    links: []
+    links: [],
+    work: "devrev"
   },
   voice: {
     tint: "#eef0f2",
@@ -68,8 +70,9 @@ export const stories = {
         value: "aug 25-mar 26"
       }
     ],
-    text: "You say what you want, and the page changes to match. I also built a support chatbot there. It sent 95% of questions to the right place and cut the response time by 40%.",
-    links: []
+    text: "You ask out loud. It gives a short answer, then opens the right page at the right section. I also built a support chatbot there. It hands you to a person when it gets stuck.",
+    links: [],
+    work: "scrobits"
   },
   pose: {
     tint: "#f5f1e8",
@@ -86,8 +89,9 @@ export const stories = {
         value: "nov 23-apr 24"
       }
     ],
-    text: "It finds your joints, recognises the pose and scores it while you hold it. It runs live inside a yoga app, with 93% accuracy.",
-    links: []
+    text: "It finds your joints, recognises the pose and scores it while you hold it. It is part of an app for people with dementia, and got 93% right in testing.",
+    links: [],
+    work: "manastik"
   },
   aroven: {
     tint: "#fbeae9",
@@ -100,7 +104,11 @@ export const stories = {
         value: "My first product"
       }
     ],
-    text: "Training, nutrition and daily check-ins in one place. Coaches also get a dashboard that shows which clients need attention.",
+    text: [
+      "Training, nutrition and daily check-ins in one place. Coaches also get a dashboard that shows which clients need attention. I’m building it with ",
+      { text: "@aditipolkam", href: "https://aditipolkam.me/" },
+      "."
+    ],
     links: [
       {
         label: "Visit the website",
@@ -151,6 +159,16 @@ export const stories = {
     alt: "Wooden flute",
     facts: [],
     text: "This is how I switch off after a long day of building.",
+    links: []
+  },
+  // Not in the letter: it takes the place of `lift` after a full set, see lib/eggs/tricks.js.
+  medal: {
+    tint: "#e8ecf5",
+    darkTint: "#2c3344",
+    title: "Silver medal",
+    alt: "Silver medal on a blue ribbon",
+    facts: [],
+    text: "Twelve reps, a full set. This medal is yours. I won mine at a university competition.",
     links: []
   },
   mail: {

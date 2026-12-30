@@ -3,6 +3,8 @@ import { contactLinks, person } from "../data/contact.js";
 import { linkTo } from "../lib/links.js";
 import ContactIcon from "./ContactIcon.jsx";
 import Stage from "./Stage.jsx";
+import WorkLink from "./WorkLink.jsx";
+import Words from "./Words.jsx";
 
 /** The email address with a copy button beside it, then the social links as icons. */
 function Contact() {
@@ -60,10 +62,10 @@ function Contact() {
   );
 }
 
-export default function Story({ id, story, onClose }) {
+export default function Story({ id, story, onClose, onWin }) {
   return (
     <div className="story" style={{ "--tint": story.tint, "--tint-dark": story.darkTint }}>
-      <Stage id={id} alt={story.alt} />
+      <Stage id={id} alt={story.alt} onWin={onWin} />
       <div className="story-text">
         <h2>{story.title}</h2>
         {story.facts.length > 0 && (
@@ -76,17 +78,22 @@ export default function Story({ id, story, onClose }) {
             ))}
           </dl>
         )}
-        {id === "mail" ? <Contact /> : <p>{story.text}</p>}
-        {story.links.length > 0 && (
+        {id === "mail" ? <Contact /> : (
+          <p>
+            <Words of={story.text} />
+          </p>
+        )}
+        {(story.links.length > 0 || story.work) && (
           <div className="story-links">
             {story.links.map((l) => (
               <a key={l.href} {...linkTo(l.href)}>
                 {l.label}
               </a>
             ))}
+            {story.work && <WorkLink id={story.work} />}
           </div>
         )}
-        <button type="button" className="close" aria-label="Close" onClick={onClose}>
+        <button type="button" className="close" tabIndex={0} aria-label="Close" onClick={onClose}>
           <svg viewBox="0 0 14 14" aria-hidden="true">
             <path d="M1 1l12 12M13 1L1 13" />
           </svg>

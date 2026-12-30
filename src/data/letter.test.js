@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { letter, stories } from "./letter.js";
 import { jobs, projects } from "./long.js";
+import { work } from "./work.js";
 import { OBJECTS } from "../lib/objects.js";
 
 const phrases = letter.flat().filter((p) => typeof p === "object");
@@ -34,5 +35,18 @@ test("links are absolute, except the résumé", () => {
 });
 
 test("job title does not mention a contract", () => {
-  assert.ok(!/contract/i.test(JSON.stringify({ letter, stories, jobs })));
+  assert.ok(!/contract/i.test(JSON.stringify({ letter, stories, jobs, work })));
+});
+
+test("each work page can be reached from its story and from Long, and says the same role and dates there", () => {
+  for (const [id, page] of Object.entries(work)) {
+    const story = Object.values(stories).find((s) => s.work === id);
+    const job = jobs.find((j) => j.work === id);
+    assert.ok(story && job, id);
+    assert.equal(job.object, page.object);
+    assert.equal(stories[page.object], story);
+    assert.deepEqual([job.role, job.dates], [page.role, page.dates]);
+    assert.ok(story.facts.some((f) => f.value.startsWith(page.role)) && story.facts.some((f) => f.value === page.dates), id);
+    assert.match(page.site.href, /^https:\/\//);
+  }
 });

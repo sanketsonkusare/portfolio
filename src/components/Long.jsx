@@ -2,16 +2,10 @@ import { about, github, jobs, projects, studies, tools } from "../data/long.js";
 import { linkTo } from "../lib/links.js";
 import GitHubActivity from "./GitHubActivity.jsx";
 import Object3D from "./Object3D.jsx";
-
-const Part = ({ title, link, children }) => (
-  <section className="part">
-    <div className="part-head">
-      <h2>{title}</h2>
-      {link}
-    </div>
-    <div>{children}</div>
-  </section>
-);
+import Part from "./Part.jsx";
+import Points from "./Points.jsx";
+import WorkLink from "./WorkLink.jsx";
+import Words from "./Words.jsx";
 
 const Rows = ({ items }) =>
   items.map((r) => (
@@ -56,11 +50,10 @@ export default function Long({ open = true, load = true }) {
               </div>
               <p>{job.role}</p>
             </div>
-            <ul>
-              {job.points.map((p) => (
-                <li key={p}>{p}</li>
-              ))}
-            </ul>
+            <div className="job-more">
+              <Points of={job.points} />
+              {job.work && <WorkLink id={job.work} />}
+            </div>
           </article>
         ))}
       </Part>
@@ -68,7 +61,9 @@ export default function Long({ open = true, load = true }) {
         {projects.map((p) => (
           <div className="project" key={p.name}>
             <h3>{p.name}</h3>
-            <p>{p.text}</p>
+            <p>
+              <Words of={p.text} />
+            </p>
             <div>
               {p.links.map((l) => (
                 <a key={l.href} {...linkTo(l.href)} aria-label={`${p.name}: ${l.label}`}>

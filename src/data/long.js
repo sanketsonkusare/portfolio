@@ -9,6 +9,7 @@ export const github = "sanketsonkusare";
 export const jobs = [
   {
     object: "devrev",
+    work: "devrev",
     company: "DevRev",
     role: "Forward Deployed Engineer",
     dates: "apr 26-present",
@@ -21,23 +22,25 @@ export const jobs = [
   },
   {
     object: "voice",
+    work: "scrobits",
     company: "Scrobits Technologies",
     role: "AI Engineer",
     dates: "aug 25-mar 26",
     points: [
-      "A voice assistant that changes the website from spoken requests, in production.",
-      "A support chatbot made of several agents, with 95% routing accuracy and 40% lower latency.",
-      "Enterprise RAG with FastAPI, LangGraph and Pinecone. It serves many customers and hands over to a person when needed.",
+      "A voice assistant that gives a short answer, then opens the right page of the website at the right section.",
+      "A support chatbot that any website can add with one line of code. It hands you to a person when it gets stuck.",
+      "Enterprise RAG with FastAPI, LangGraph and Pinecone. It keeps the documents of each customer apart.",
       "A WhatsApp assistant built with LangChain and Gemini."
     ]
   },
   {
     object: "pose",
+    work: "manastik",
     company: "Manastik",
     role: "Machine Learning Intern",
     dates: "nov 23-apr 24",
     points: [
-      "A MediaPipe pose model running on TFLite, with 93% accuracy.",
+      "A MediaPipe pose model running on TFLite. It got 93% right on 150 test images.",
       "A repetition counter trained on more than 10,000 images.",
       "Three posture scores based on yoga standards."
     ]
@@ -57,7 +60,7 @@ export const jobs = [
 export const projects = [
   {
     name: "Aroven",
-    text: "Training, nutrition and check-ins for coaches and athletes",
+    text: ["Training, nutrition and check-ins for coaches and athletes. I’m building it with ", { text: "@aditipolkam", href: "https://aditipolkam.me/" }],
     links: [
       {
         label: "Website",

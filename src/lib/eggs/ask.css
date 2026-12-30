@@ -1,0 +1,117 @@
+/* The page can be asked things, see ask.js. It all stands in the place of AutoVoyce's story. */
+
+/* The names' colour and their marks. The rest of the words turn to ink too, which the veil makes up for. */
+.asking .letter .paragraph > p,
+.asking .letter .phrase,
+.asking .letter .end {
+  color: var(--ink) !important;
+}
+.asking .letter .phrase {
+  background-color: transparent !important;
+}
+.asking .letter .phrase .object {
+  opacity: 1 !important;
+}
+.veil {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.asking .close {
+  z-index: 1; /* above the conversation, which fills the place */
+}
+.asking .story-text > :not(.ask, .close) {
+  transition: opacity 0.3s;
+}
+.asking-now .story-text > :not(.ask, .close) {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.2s,
+    visibility 0s 0.2s;
+}
+.ask {
+  position: absolute;
+  inset: 0 0 auto;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.asking-now .ask {
+  opacity: 1;
+  transition: opacity 0.4s 0.15s;
+}
+.story-text .ask p {
+  margin: 0;
+}
+.ask-asked {
+  min-height: 1.55em;
+  padding-right: 32px;
+  font-size: 13px;
+  color: var(--mut);
+}
+.ask-said {
+  flex: 1;
+  padding-bottom: 12px;
+}
+.ask-said p {
+  font-size: 18px;
+  line-height: 1.38;
+  letter-spacing: -0.012em;
+  text-wrap: pretty;
+}
+.ask-line {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+  transition: border-color 0.2s;
+}
+.ask-line:focus-within {
+  border-color: color-mix(in srgb, var(--ink) 34%, var(--page));
+}
+.ask-line input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--ink);
+  caret-color: var(--ink);
+  border-radius: 0;
+}
+.ask-ghost {
+  position: absolute;
+  left: 0;
+  right: 48px;
+  overflow: hidden;
+  white-space: pre;
+  color: var(--mut);
+  pointer-events: none;
+}
+.ask-ghost > * {
+  font: inherit;
+}
+.ask-ghost i {
+  visibility: hidden;
+}
+.ask-line button {
+  padding: 8px 0 8px 8px;
+  font-weight: 540;
+  color: var(--ink);
+}
+@media (hover: none) and (pointer: coarse) {
+  /* Safari enlarges the whole page for a line of smaller letters. */
+  .ask-line {
+    font-size: 16px;
+  }
+}

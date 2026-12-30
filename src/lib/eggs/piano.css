@@ -1,0 +1,47 @@
+/* The graph as an instrument, see piano.js. */
+.activity {
+  --glow: #6f96ff;
+  --lit: #2b62ff;
+}
+[data-theme="dark"] .activity {
+  --glow: #7f9eff;
+  --lit: #f0f4ff;
+}
+.activity-scroll,
+.activity-foot {
+  position: relative;
+}
+.activity svg {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.piano-light {
+  position: absolute;
+  pointer-events: none;
+}
+/* The day being played stands where the total was. */
+.piano-day {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+/* One leaves before the other comes, so the two never mix. */
+.activity-foot[data-played] > span:first-child {
+  transition: opacity 0.25s 0.12s;
+}
+.activity-foot[data-played] > .piano-day {
+  transition: opacity 0.12s;
+}
+.activity-foot[data-played="now"] > span:first-child {
+  opacity: 0;
+  transition: opacity 0.06s;
+}
+.activity-foot[data-played="now"] > .piano-day {
+  opacity: 1;
+  transition: opacity 0.12s 0.05s;
+}
