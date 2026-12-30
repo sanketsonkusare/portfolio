@@ -23,7 +23,7 @@ test("questions lead to questions that exist, and their topics are in the letter
 });
 
 test("it gets loose, short and misspelt questions", () => {
-  const cases = { "bench?": "bench", "ur deadlift": "best", "whats your best lfit": "best", "how much u squat bro": "squat", "where r u from": "from", "tea or cofee": "coffee", "chai?": "coffee", "what music do you play": "play", "do u know python": "tools", "whats aroven": "building", "are you hiring": "hire", "email": "write", "girlfriend?": "private", "how old r u": "private", "is this chat gpt": "real", "which college": "studies", "what do you do for a living": "now", "flute": "play", "HELLO!!": "hello" };
+  const cases = { "bench?": "bench", "ur deadlift": "best", "whats your best lfit": "best", "how much u squat bro": "squat", "where r u from": "from", "tea or cofee": "coffee", "chai?": "coffee", "what music do you play": "play", "do u know python": "tools", "whats aroven": "building", "are you hiring": "hire", "email": "write", "girlfriend?": "private", "how old r u": "private", "is this chat gpt": "real", "which college": "studies", "what do you do for a living": "now", "flute": "play", "who made this": "made", "did you make this website?": "made", "who desinged this site": "made", "how does a website listen": "voice", "HELLO!!": "hello" };
   for (const [text, id] of Object.entries(cases)) assert.equal(asks(text), id, text);
 });
 
