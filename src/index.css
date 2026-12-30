@@ -54,7 +54,7 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
-h1, h2, h3, p, ul, dl, dd {
+h1, h2, h3, h4, p, ul, dl, dd {
   margin: 0;
   padding: 0;
   font: inherit;
@@ -362,18 +362,14 @@ main {
   gap: 4px 22px;
   margin-top: 10px;
 }
-.story a,
-.project a,
-.part-head a {
+:is(.story, .project, .part-head, .job, .work) a {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
   text-underline-offset: 0.25em;
   transition: text-decoration-color 0.2s;
 }
-.story a:hover,
-.project a:hover,
-.part-head a:hover {
+:is(.story, .project, .part-head, .job, .work) a:hover {
   text-decoration-color: currentColor;
 }
 .close,
@@ -410,6 +406,9 @@ nav a,
 .part-head a,
 .dates,
 .project a,
+.job a,
+.trail,
+.aside,
 .activity-foot {
   font-size: var(--small);
   letter-spacing: 0;
@@ -445,7 +444,7 @@ nav a,
   gap: 20px;
   margin-bottom: 0.9em;
 }
-.part-head h2 {
+.part-head > :first-child {
   color: var(--ink);
   font-weight: 540;
 }
@@ -548,6 +547,7 @@ nav a,
 }
 .job h3,
 .project h3,
+.piece h4,
 .row b {
   color: var(--ink);
   font-weight: 500;
@@ -565,15 +565,19 @@ nav a,
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-.job ul {
+.job-more {
   grid-column: 2;
   margin-top: 0.6em;
 }
-.job li {
+.job-more a {
+  display: inline-block;
+  margin-top: 0.8em;
+}
+.points li {
   position: relative;
   padding-left: 1.15em;
 }
-.job li::before {
+.points li::before {
   content: "";
   position: absolute;
   left: 0.1em;
@@ -583,7 +587,7 @@ nav a,
   border-radius: 50%;
   background: var(--ink);
 }
-.job li + li {
+.points li + li {
   margin-top: 0.65em;
 }
 .project {
@@ -606,6 +610,68 @@ nav a,
 }
 .row + .row {
   margin-top: 0.95em;
+}
+
+/* ---- a work page */
+.work {
+  font-size: var(--body);
+  line-height: 1.62;
+  letter-spacing: -0.008em;
+}
+.work .part-head,
+.work-head h2 {
+  font-size: var(--text);
+  letter-spacing: -0.017em;
+}
+.trail {
+  display: flex;
+  justify-content: space-between;
+}
+.trail a {
+  padding-block: 8px; /* easier to hit */
+}
+.trail.last {
+  margin-top: 3em;
+}
+.work-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+  margin-top: 1.6em;
+}
+.work-head .object {
+  margin: 0;
+  height: 1.3em;
+  font-size: 50px;
+}
+.work-head h2 {
+  color: var(--ink);
+  font-weight: 540;
+  outline: none; /* it only takes the focus so that the keyboard goes on from here */
+}
+.work-intro {
+  margin: 1.6em 0 3em;
+}
+.work-intro > p:first-child {
+  color: var(--ink);
+}
+.aside {
+  text-align: left;
+  margin-top: 0.8em;
+}
+.running p + p,
+.piece p + p {
+  margin-top: 0.8em;
+}
+.piece + .piece {
+  margin-top: 1.5em;
+}
+.piece .points {
+  margin-top: 0.35em;
+}
+.piece .points li + li {
+  margin-top: 0.3em;
 }
 
 /* ---- header and footer: wider than the text, each closed off by one thin line */
@@ -668,6 +734,9 @@ footer.bar {
   text-decoration-color: transparent !important;
   transition: none !important;
 }
+.morphing :focus-visible {
+  outline-color: transparent !important;
+}
 .morphing .ground > * {
   opacity: 0;
 }
@@ -677,15 +746,18 @@ footer.bar {
 .landing :not(.activity-scroll, .legend i, :has(> svg)) {
   transition: none !important;
 }
-.job li::before,
+.points li::before,
 .activity-scroll,
 .legend i {
   transition: opacity 0.35s;
 }
-.morphing .job li::before,
+.morphing .points li::before,
 .morphing .activity-scroll,
 .morphing .legend i {
   opacity: 0;
+}
+.morphing .points li::before {
+  transition: none; /* gone at once: these dots belong to the page that is still to come */
 }
 .bar nav,
 .bar .theme-toggle {
@@ -1076,7 +1148,7 @@ footer.bar {
   .job-object {
     font-size: 27px;
   }
-  .job ul {
+  .job-more {
     grid-column: 1 / -1;
   }
 }
@@ -1123,10 +1195,10 @@ footer.bar {
 /* What is nothing but a background colour would vanish where the visitor sets the colours. */
 @media (forced-colors: active) {
   .legend i,
-  .job li::before {
+  .points li::before {
     forced-color-adjust: none;
   }
-  .job li::before {
+  .points li::before {
     background: CanvasText;
   }
   .activity text {

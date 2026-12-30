@@ -78,7 +78,8 @@
   <script>
     // Some hosts answer every address with the front page. If this is the wrong version, start empty.
     (function (root) {
-      var wanted = /^\/(long|experience|projects)\/?$/.test(location.pathname) ? "long" : "short";
+      var work = /^\/work\/(devrev|scrobits|manastik)\/?$/.exec(location.pathname);
+      var wanted = work ? work[1] : /^\/(long|experience|projects)\/?$/.test(location.pathname) ? "long" : "short";
       if (root.dataset.view && root.dataset.view !== wanted) {
         root.textContent = "";
         delete root.dataset.view;

@@ -8,7 +8,7 @@ const LONGEST = 22;
 
 const press = (selector) => document.querySelector(selector)?.click();
 const theme = (wanted) => () => document.documentElement.dataset.theme !== wanted && press(".theme-toggle");
-const view = (wanted) => () => document.getElementById(`view-${wanted}`)?.hidden && press(".view-toggle");
+const view = (wanted) => () => dispatchEvent(new CustomEvent("travel", { detail: wanted })); // to App.jsx
 /** Opens the story of a phrase, going back to the short page first if need be. */
 const story = (id) => () => {
   const away = document.getElementById("view-short").hidden;

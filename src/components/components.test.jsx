@@ -36,7 +36,7 @@ test("a story shows its facts and links; the mail story has a copy button and so
   assert.doesNotMatch(mail, /Copy the address|>LinkedIn</);
 });
 test("the header shows the name and the theme button", () => {
-  const html = render(<Header theme="light" onToggleTheme={noop} view="short" onChangeView={noop} />);
+  const html = render(<Header theme="light" onToggleTheme={noop} next="long" onChangeView={noop} />);
   assert.match(html, /<h1>.*aria-label="Play the opening again".*Sanket Sonkusare<\/span><\/h1>/);
   assert.match(html, /Switch to dark theme/);
 });
@@ -72,12 +72,12 @@ test("the GitHub graph draws one square per day, with a total", () => {
   assert.match(render(<GitHubActivity username="sanketsonkusare" />), /Loading/);
 });
 
-test("every link opens in a new tab, except email and the phrases that open a story", () => {
+test("every link opens in a new tab, except email the phrases that open a story, and the work pages", () => {
   const pages = render(<App />) + render(<Story id="mail" story={stories.mail} onClose={noop} />) + render(<Story id="aroven" story={stories.aroven} onClose={noop} />);
   const links = pages.match(/<a [^>]*>/g);
   assert.ok(links.length > 20);
   for (const a of links) {
-    const stays = /href="(mailto:|#)/.test(a);
+    const stays = /href="(mailto:|#|\/work\/)/.test(a);
     assert.equal(/target="_blank"/.test(a) && /rel="noopener noreferrer"/.test(a), !stays, a);
   }
 });
@@ -86,4 +86,16 @@ test("Aroven names who builds it with me, with a link, on both pages", () => {
   const link = /href="https:\/\/aditipolkam\.me\/"[^>]*>@aditipolkam</;
   assert.match(render(<Story id="aroven" story={stories.aroven} onClose={noop} />), link);
   assert.match(render(<App path="/long" />), link);
+});
+
+test("a work page shows every part, leads back and on, and only its own text is there", () => {
+  const html = render(<App path="/work/scrobits" />);
+  assert.doesNotMatch(html, /id="view-scrobits"[^>]*hidden/);
+  for (const t of ["In short", "Why it’s needed", "How it fits together", "What I did", "The hard parts", "Results"]) assert.ok(html.includes(`>${t}</h3>`), t);
+  assert.equal(html.match(/href="\/"[^>]*>Back</g).length, 2);
+  assert.match(html, /href="\/work\/manastik"[^>]*>Next: Manastik</);
+  assert.match(html, /aria-label="Long version"/);
+  assert.match(html, /id="view-devrev"[^>]*hidden=""><\/div>/);
+  const last = render(<App path="/work/manastik" />);
+  assert.doesNotMatch(last, /Next:|The hard parts/);
 });

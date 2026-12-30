@@ -4,7 +4,9 @@ import { writeTheme, otherTheme } from "./theme.js";
 import { curve, ease, ride, spun } from "./intro.js";
 import { borrow, pairLetters } from "./morph.js";
 import { asleep } from "./night.js";
-import { pathFor, viewFor } from "./paths.js";
+import { readFileSync } from "node:fs";
+import { work } from "../data/work.js";
+import { isWork, nextWork, pathFor, titleFor, viewFor } from "./paths.js";
 
 const memory = (initial = {}) => {
   const data = { ...initial };
@@ -26,6 +28,19 @@ test("/long and the old page links open the Long view", () => {
   for (const v of ["short", "long"]) assert.equal(viewFor(pathFor(v)), v);
   for (const p of ["/experience", "/projects", "/projects/"]) assert.equal(viewFor(p), "long", p);
   for (const p of ["/", "/blogs", "/experience/x"]) assert.equal(viewFor(p), "short", p);
+});
+test("each work page has its own address and title, and leads to the next until the last", () => {
+  const ids = Object.keys(work);
+  assert.deepEqual(ids, ["devrev", "scrobits", "manastik"]);
+  for (const id of ids) {
+    assert.ok(isWork(id));
+    assert.equal(viewFor(pathFor(id)), id);
+    assert.equal(viewFor(`/work/${id}/`), id);
+    assert.ok(titleFor(id).startsWith(work[id].company));
+  }
+  assert.deepEqual(ids.map(nextWork), ["scrobits", "manastik", undefined]);
+  for (const p of ["/work", "/work/", "/work/rubixe", "/work/toString", "/work/devrev/x"]) assert.equal(viewFor(p), "short", p);
+  assert.ok(readFileSync("index.html", "utf8").includes(`work\\/(${ids.join("|")})`), "index.html knows the same pages");
 });
 
 test("letters pair up in reading order; spares split from or merge into one that has a partner", () => {

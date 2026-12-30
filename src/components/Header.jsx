@@ -4,7 +4,7 @@ import Logo from "./Logo.jsx";
 import ThemeToggle from "./ThemeToggle.jsx";
 import ViewToggle from "./ViewToggle.jsx";
 
-export default function Header({ theme, onToggleTheme, view, onChangeView }) {
+export default function Header({ theme, onToggleTheme, next, onChangeView }) {
   return (
     <header className="bar">
       <h1>
@@ -14,7 +14,7 @@ export default function Header({ theme, onToggleTheme, view, onChangeView }) {
         <span>{person.name}</span>
       </h1>
       <div className="controls">
-        <ViewToggle view={view} onChange={onChangeView} />
+        <ViewToggle next={next} onChange={onChangeView} />
         <ThemeToggle theme={theme} onToggle={onToggleTheme} />
       </div>
     </header>
