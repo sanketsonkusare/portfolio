@@ -41,6 +41,29 @@ export function pairLetters(from, to) {
 const objectsIn = (root) =>
   [...root.querySelectorAll(".object")].map((el) => ({ el, id: el.dataset.object, place: el.getBoundingClientRect() })).filter((o) => o.place.width);
 
+/** The large object of the open story in `root`, if there is one. It stands for the small one of its name. */
+function stageIn(root) {
+  const story = root.querySelector(".fold.open .story");
+  const ground = story?.querySelector(".ground");
+  return ground?.offsetWidth ? { id: ground.dataset.object, ground, ...stageOf(story) } : null;
+}
+
+/** The phrase whose story is open. */
+const pressed = (root) => root.querySelector('.phrase[aria-expanded="true"]');
+
+/** Leaves the colour behind an element for a moment, to fade where it stood. */
+function fadeColor(el) {
+  const { backgroundColor, clipPath, borderRadius } = getComputedStyle(el);
+  return [...el.getClientRects()].map(({ left, top, width, height }) => {
+    const copy = document.createElement("div");
+    Object.assign(copy.style, { position: "fixed", left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px`, backgroundColor, clipPath, borderRadius, pointerEvents: "none", opacity: 0 });
+    document.body.append(copy);
+    const fade = copy.animate({ opacity: [1, 0] }, { duration: 260, easing: "ease-out" });
+    fade.onfinish = fade.oncancel = () => copy.remove();
+    return fade;
+  });
+}
+
 const easing = "cubic-bezier(0.76, 0, 0.24, 1)";
 
 /** Moves each new object from where its twin was. Objects without a twin fade in. Returns the animations. */
@@ -59,6 +82,16 @@ function pictureOf({ el, id, place }) {
   const picture = el.firstElementChild;
   const scale = place.width / el.offsetWidth;
   return { id, picture, x: place.left + picture.offsetLeft * scale, y: place.top + picture.offsetTop * scale, size: picture.offsetWidth * scale };
+}
+
+/** The pictures of an object that changes its size a lot. The small one leads; the sharp one takes over while it is large. */
+function resizing(small, large, from, to, growing) {
+  const total = FLIGHT + SPREAD;
+  const sharp = (time) => (growing ? clamp((time / total) * 3) : 1 - clamp((time / total) * 3 - 2));
+  return [
+    { picture: small, from, to, alpha: growing ? () => 1 : (time) => clamp(2 - 2 * sharp(time)) }, // there before the other goes, or the page shines through
+    { picture: large, from, to, alpha: sharp },
+  ];
 }
 
 const fadeOut = (time) => 1 - clamp(time / 180);
@@ -165,13 +198,14 @@ function fly({ host, area, letters, pictures, hide, reveal = true, others = [] }
 /**
  * Runs `update`, which swaps the view `from` for `to`, and flies the letters between them.
  * @param {HTMLElement} from  @param {HTMLElement} to  @param {() => void} update
+ * @param {number} [top]  how far down the new view is scrolled
  */
-export function morph(from, to, update) {
+export function morph(from, to, update, top = 0) {
   running.finish?.();
   document.documentElement.classList.remove("arriving");
   const swap = () => {
     flushSync(update);
-    scrollTo(0, 0);
+    scrollTo(0, top);
   };
   if (still()) return swap();
 
@@ -180,13 +214,31 @@ export function morph(from, to, update) {
   const oldLetters = lettersIn(from, true);
   const oldObjects = objectsIn(from);
   const oldPictures = oldObjects.map(pictureOf);
+  const oldStage = stageIn(from);
+  const others = oldStage ? [oldStage.ground, pressed(from)].filter(Boolean).flatMap(fadeColor) : [];
   swap();
   const newObjects = objectsIn(to);
+  const newStage = stageIn(to);
   const pairs = pairLetters(oldLetters, lettersIn(to, true));
-  const gone = oldPictures.filter((p) => !newObjects.some((o) => o.id === p.id)); // these fade out where they stood
+  // A large object shrinks into the small one of its name; the one it stood beside gives way. And back again.
+  const shrinks = oldStage && newObjects.find((o) => o.id === oldStage.id);
+  const grows = newStage && oldPictures.find((p) => p.id === newStage.id);
+  const gone = oldPictures.filter((p) => !newObjects.some((o) => o.id === p.id) || p.id === shrinks?.id); // these fade out where they stood
+  const pictures = gone.map((p) => ({ picture: p.picture, from: p, to: p, alpha: fadeOut }));
+  if (oldStage && !shrinks) pictures.push({ picture: oldStage.picture, from: oldStage, to: oldStage, alpha: fadeOut });
+  if (shrinks) {
+    const small = pictureOf(shrinks);
+    pictures.push(...resizing(small.picture, oldStage.picture, oldStage, small, false));
+    others.push(shrinks.el.animate({ opacity: [0, 0] }, { duration: FLIGHT + SPREAD })); // the canvas shows it until then
+  }
+  if (grows) pictures.push(...resizing(grows.picture, newStage.picture, grows, newStage, true));
+  if (newStage) {
+    others.push(newStage.ground.animate({ opacity: [0, 0, 1] }, { duration: FLIGHT + SPREAD }));
+    if (pressed(to)) others.push(pressed(to).animate([{ backgroundColor: "transparent" }, { backgroundColor: "transparent", offset: 0.6 }, {}], { duration: FLIGHT + SPREAD }));
+  }
 
   const [w, h] = [document.documentElement.clientWidth, innerHeight];
-  const others = flyObjects(oldObjects, newObjects);
+  others.push(...flyObjects(oldObjects, newObjects.filter((o) => o !== shrinks)));
   const footerIs = footer.getBoundingClientRect().top;
   if (footerIs > h) others.push(footer.animate({ transform: [`translateY(${footerWas - footerIs}px)`, `translateY(${h - footerIs}px)`] }, { duration: 260, easing: "ease-in" }));
   else if (footerWas > h) others.push(footer.animate({ opacity: [0, 0, 1] }, { duration: FLIGHT + SPREAD }));
@@ -195,7 +247,7 @@ export function morph(from, to, update) {
     host: document.body,
     area: { x: 0, y: 0, w, h },
     letters: pairs.map((p) => ({ from: p.from, to: p.to, kind: kindOf(p) })),
-    pictures: gone.map((p) => ({ picture: p.picture, from: p, to: p, alpha: fadeOut })),
+    pictures,
     hide: to,
     others,
   });
@@ -276,15 +328,9 @@ export function morphStory(section, phrase, opening, update, inPlace = false) {
     );
   }
 
-  const total = FLIGHT + SPREAD;
   const seed = { x: large.x + large.size * 0.2, y: large.y + large.size * 0.3, size: large.size * 0.6 };
   const [start, end] = inPlace ? [seed, large] : opening ? [small, large] : [large, small];
-  // The small picture is always loaded, so it leads; the sharp one takes over as it grows.
-  const sharp = (time) => (opening ? clamp((time / total) * 3) : 1 - clamp((time / total) * 3 - 2));
-  const pictures = [
-    { picture: small.picture, from: start, to: end, alpha: opening ? () => 1 : (time) => 1 - sharp(time) },
-    { picture: large.picture, from: start, to: end, alpha: sharp },
-  ];
+  const pictures = resizing(small.picture, large.picture, start, end, opening);
   if (inPlace) pictures.shift();
   if (opening && old) pictures.unshift({ picture: oldStage.picture, from: oldStage, to: oldStage, alpha: fadeOut });
 
