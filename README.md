@@ -17,6 +17,7 @@ npm test          # node:test via scripts/test.mjs (uses the esbuild that ships 
 
 - `src/data/letter.js`: the letter, and the story that opens under each phrase.
 - `src/data/long.js`: the Long view: about, work, projects, GitHub user name, studies and tools.
+- `src/data/work.js`: the detailed page for each company, at `/work/devrev`, `/work/scrobits` and `/work/manastik`. To add one, add it here with a matching `work: "<id>"` in its story and its job in Long, and put its id in the address check near the end of `index.html`.
 - `src/index.css`: the three text sizes are `--text`, `--body` and `--small`, at the top.
 - `src/data/contact.js`: name, email and social links.
 - `public/resume.pdf`: replace the file to update the résumé.
@@ -32,8 +33,8 @@ npm test          # node:test via scripts/test.mjs (uses the esbuild that ships 
 - `src/lib/pieces.js` takes the page apart for the animations: letters, objects, icons and lines.
 - `src/lib/pace.js` keeps those animations in step with the clock on any screen (30 to 144 Hz) and any computer. When frames come late it draws a little coarser and leaves out some blur; the opening gives way to the page if even that is far too slow.
 - `src/lib/night.js`: from midnight to six in Bengaluru the footer says I am probably asleep.
-- `src/lib/morph.js` flies the letters and objects between Short (`/`) and Long (`/long`), and between a pressed phrase and its story. It draws them on one canvas, then hands over to the real text.
-- `scripts/prerender.mjs` runs at the end of `npm run build`. It writes the text and styles into `index.html` and `long/index.html`, so the letter shows before any script has run.
+- `src/lib/morph.js` flies the letters and objects between Short (`/`), Long (`/long`) and the work pages, and between a pressed phrase and its story. The large object of an open story shrinks into the small one on the next page, and grows again on the way back. `src/App.jsx` sends every link between these pages, and the browser's Back and Forward, through it, and brings you back to where you were scrolled. It draws them on one canvas, then hands over to the real text.
+- `scripts/prerender.mjs` runs at the end of `npm run build`. It writes the text and styles into an `index.html` for every page, so the words show before any script has run. The work pages also get their own title, summary and address for search engines.
 - `src/lib/pictures.js`: the front views of all objects share one small file, `public/objects/fronts.webp`, which loads first. The sheets with every angle follow one at a time. If you change an object, rebuild `fronts.webp` too (middle angle of each `<id>-s.webp`, 132 px each, in the order listed there).
 - `src/lib/intro.js` is the opening: the logo spins up with real motion blur, shakes because it is out of balance (a small physics simulation), the page's letters fly off it to their places, and it glides to the header, all in one movement. It plays once per visit on the front page, any key, tap or scroll skips it, and pressing the logo plays it again. The timings are at the top of the file.
 - `src/lib/arrive.js` lets all objects settle in together once they can be shown.
