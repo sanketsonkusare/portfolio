@@ -4,6 +4,7 @@ import GitHubActivity from "./GitHubActivity.jsx";
 import Object3D from "./Object3D.jsx";
 import Part from "./Part.jsx";
 import Points from "./Points.jsx";
+import WorkLink from "./WorkLink.jsx";
 import Words from "./Words.jsx";
 
 const Rows = ({ items }) =>
@@ -51,6 +52,7 @@ export default function Long({ open = true, load = true }) {
             </div>
             <div className="job-more">
               <Points of={job.points} />
+              {job.work && <WorkLink id={job.work} />}
             </div>
           </article>
         ))}

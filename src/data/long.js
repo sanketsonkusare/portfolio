@@ -9,6 +9,7 @@ export const github = "sanketsonkusare";
 export const jobs = [
   {
     object: "devrev",
+    work: "devrev",
     company: "DevRev",
     role: "Forward Deployed Engineer",
     dates: "apr 26-present",
@@ -21,6 +22,7 @@ export const jobs = [
   },
   {
     object: "voice",
+    work: "scrobits",
     company: "Scrobits Technologies",
     role: "AI Engineer",
     dates: "aug 25-mar 26",
@@ -33,6 +35,7 @@ export const jobs = [
   },
   {
     object: "pose",
+    work: "manastik",
     company: "Manastik",
     role: "Machine Learning Intern",
     dates: "nov 23-apr 24",

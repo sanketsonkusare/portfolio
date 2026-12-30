@@ -3,6 +3,7 @@ import { contactLinks, person } from "../data/contact.js";
 import { linkTo } from "../lib/links.js";
 import ContactIcon from "./ContactIcon.jsx";
 import Stage from "./Stage.jsx";
+import WorkLink from "./WorkLink.jsx";
 import Words from "./Words.jsx";
 
 /** The email address with a copy button beside it, then the social links as icons. */
@@ -82,13 +83,14 @@ export default function Story({ id, story, onClose, onWin }) {
             <Words of={story.text} />
           </p>
         )}
-        {story.links.length > 0 && (
+        {(story.links.length > 0 || story.work) && (
           <div className="story-links">
             {story.links.map((l) => (
               <a key={l.href} {...linkTo(l.href)}>
                 {l.label}
               </a>
             ))}
+            {story.work && <WorkLink id={story.work} />}
           </div>
         )}
         <button type="button" className="close" tabIndex={0} aria-label="Close" onClick={onClose}>

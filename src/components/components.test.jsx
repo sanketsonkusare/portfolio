@@ -99,3 +99,9 @@ test("a work page shows every part, leads back and on, and only its own text is 
   const last = render(<App path="/work/manastik" />);
   assert.doesNotMatch(last, /Next:|The hard parts/);
 });
+
+test("the story and the Long view both link to the detailed work", () => {
+  const link = /<a href="\/work\/devrev" aria-label="See my detailed work at DevRev">See my detailed work</;
+  assert.match(render(<Story id="devrev" story={stories.devrev} onClose={noop} />), link);
+  assert.match(render(<App path="/long" />), link);
+});

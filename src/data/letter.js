@@ -16,7 +16,7 @@ export const letter = [
 
 // What opens under a paragraph when its phrase is pressed. `tint` is the highlight and the ground
 // behind the object. An entry with `href` is a plain link and has no story.
-// A `text` with a link in it is a list of its parts.
+// A `text` with a link in it is a list of its parts. `work` is the work page that tells more, see work.js.
 export const stories = {
   me: {
     tint: "#f8f0df",
@@ -52,7 +52,8 @@ export const stories = {
       }
     ],
     text: "Customers keep their data in BigQuery, Snowflake and Postgres. I build what brings it into DevRev. One of my workflows replaced three separate connectors. It has registered 167 datasets without a failure.",
-    links: []
+    links: [],
+    work: "devrev"
   },
   voice: {
     tint: "#eef0f2",
@@ -70,7 +71,8 @@ export const stories = {
       }
     ],
     text: "You ask out loud. It gives a short answer, then opens the right page at the right section. I also built a support chatbot there. It hands you to a person when it gets stuck.",
-    links: []
+    links: [],
+    work: "scrobits"
   },
   pose: {
     tint: "#f5f1e8",
@@ -88,7 +90,8 @@ export const stories = {
       }
     ],
     text: "It finds your joints, recognises the pose and scores it while you hold it. It is part of an app for people with dementia, and got 93% right in testing.",
-    links: []
+    links: [],
+    work: "manastik"
   },
   aroven: {
     tint: "#fbeae9",
