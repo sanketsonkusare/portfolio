@@ -69,7 +69,7 @@ export const stories = {
         value: "aug 25-mar 26"
       }
     ],
-    text: "You say what you want, and the page changes to match. I also built a support chatbot there. It sent 95% of questions to the right place and cut the response time by 40%.",
+    text: "You ask out loud. It gives a short answer, then opens the right page at the right section. I also built a support chatbot there. It hands you to a person when it gets stuck.",
     links: []
   },
   pose: {
@@ -87,7 +87,7 @@ export const stories = {
         value: "nov 23-apr 24"
       }
     ],
-    text: "It finds your joints, recognises the pose and scores it while you hold it. It runs live inside a yoga app, with 93% accuracy.",
+    text: "It finds your joints, recognises the pose and scores it while you hold it. It is part of an app for people with dementia, and got 93% right in testing.",
     links: []
   },
   aroven: {
