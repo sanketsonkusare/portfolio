@@ -13,7 +13,7 @@ export const EGGS = {
   plane: { name: "Paper plane", hint: "Paper can do more than lie there.", object: "cv" },
   bulb: { name: "Lights out", hint: "That switch was not made for this much switching." },
   heart: { name: "In rhythm", hint: "Every athlete has a pulse.", object: "aroven" },
-  video: { name: "Now playing", hint: "That play button plays.", object: "auto" },
+  ask: { name: "Asked and answered", hint: "That play button takes questions.", object: "auto" },
   piano: { name: "A year in notes", hint: "On the long page, some days sound better than others." },
   shake: { name: "All shaken up", hint: "Grab it, and give it a good shake." },
   console: { name: "Under the hood", hint: "Developers know where to look.", keyboard: true },

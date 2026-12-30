@@ -223,6 +223,21 @@ export function borrow(letters, ...sources) {
   });
 }
 
+/**
+ * Changes a text, and lets the letters of the new one fly there out of other texts, which keep theirs.
+ * @param {HTMLElement} target  holds the text  @param {HTMLElement[]} sources  the first that has a letter gives it
+ * @param {() => void} update
+ */
+export function flyWords(target, sources, update) {
+  running.finish?.();
+  const old = still() ? [] : lettersIn(target);
+  update();
+  if (still()) return;
+  const letters = borrow(lettersIn(target), ...sources.map((s) => lettersIn(s))).map(({ letter, twin }) => ({ from: twin, to: letter, kind: twin ? "splits" : "arrives" }));
+  const area = { x: 0, y: 0, w: document.documentElement.clientWidth, h: innerHeight };
+  fly({ host: document.body, area, letters: [...old.map((l) => ({ from: l, to: null, kind: "leaves" })), ...letters], pictures: [], hide: target });
+}
+
 function stageOf(story) {
   const picture = story.querySelector(".ground > *");
   const { left: x, top: y, width: size } = picture.getBoundingClientRect();

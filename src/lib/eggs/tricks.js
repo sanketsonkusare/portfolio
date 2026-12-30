@@ -393,6 +393,6 @@ const fetched = (load) => (stage) => {
   };
 };
 const heartbeat = fetched(() => import("./heartbeat.js").then((m) => m.heartbeat));
-const video = fetched(() => import("./video.js").then((m) => m.video));
+const ask = fetched(() => import("./ask.js").then((m) => m.ask));
 
-export const tricks = { lift: dumbbell, flute, pose, devrev: chain, mail: envelope, aroven: heartbeat, auto: video };
+export const tricks = { lift: dumbbell, flute, pose, devrev: chain, mail: envelope, aroven: heartbeat, auto: ask };
