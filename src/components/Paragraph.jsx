@@ -57,6 +57,7 @@ export default function Paragraph({ parts, firstOrder, onOpen }) {
       if (id) setShown(id);
     });
   const close = () => {
+    if (!active) return; // it is folding away already
     phrases.current[active]?.focus({ preventScroll: true });
     change(null);
   };
